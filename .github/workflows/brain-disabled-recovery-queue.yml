@@ -219,11 +219,28 @@ jobs:
             [ -n "$target" ] || continue
             relay=false
             if [ "$index" -eq "$last_index" ]; then relay=true; fi
+            observation_only="$(python3 - "$target" <<'PY'
+          import json
+          import sys
+          target = str(sys.argv[1]).strip().casefold().replace("_", "-")
+          catalog = json.load(open("provider_catalog.json", encoding="utf-8"))
+          current_disabled = set()
+          for item in catalog.get("providers") or []:
+              if not isinstance(item, dict):
+                  continue
+              scraper = item.get("scraper") if isinstance(item.get("scraper"), dict) else item
+              provider = str(item.get("canonicalId") or scraper.get("id") or "").strip().casefold().replace("_", "-")
+              filename = str(scraper.get("filename") or "")
+              if provider and (scraper.get("enabled") is False or filename.startswith("provider-disabled/")):
+                  current_disabled.add(provider)
+          print("false" if target in current_disabled else "true")
+          PY
+          )"
             gh workflow run brain-disabled-recovery-lab.yml \
               --repo "$GITHUB_REPOSITORY" --ref main \
               -f provider="$target" -f budget_minutes="$BUDGET" \
-              -f relay_queue="$relay"
-            echo "FIELD_DISABLED_RECOVERY_QUEUE_DISPATCH provider=$target production=false publication=false relay=$relay"
+              -f relay_queue="$relay" -f observation_only="$observation_only"
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_DISPATCH provider=$target production=false publication=false relay=$relay observation_only=$observation_only"
           done
           echo "FIELD_DISABLED_RECOVERY_QUEUE_WAVE dispatched=${#targets[@]}"
 

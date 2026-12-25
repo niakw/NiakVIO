@@ -3721,6 +3721,99 @@ def repair_executable_mutation_observed(repair: dict[str, Any]) -> bool:
     return False
 
 
+def repair_has_accepted_or_provisional(repair: dict[str, Any]) -> bool:
+    """Return True when the validated repair report records any accepted event."""
+    if not isinstance(repair, dict):
+        return False
+    try:
+        accepted_total = int(repair.get("accepted") or 0)
+    except (TypeError, ValueError):
+        accepted_total = 0
+    if accepted_total > 0:
+        return True
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    for round_row in report.get("rounds") or []:
+        if not isinstance(round_row, dict):
+            continue
+        for event in round_row.get("accepted") or []:
+            if isinstance(event, dict) and (
+                durable_accepted_event(event) or provisional_accepted_event(event)
+            ):
+                return True
+    return False
+
+
+def identical_candidate_repair_event(
+    repair: dict[str, Any],
+    *,
+    parent_sha256: str = "",
+    previous_sha256: tuple[str, ...] | list[str] = (),
+) -> dict[str, Any] | None:
+    """Find a generated attempt whose candidate bytes equal the parent or an earlier candidate."""
+    parent = str(parent_sha256 or "").strip().casefold()
+    known = {parent} if re.fullmatch(r"[0-9a-f]{64}", parent) else set()
+    for value in previous_sha256 or ():
+        sha = str(value or "").strip().casefold()
+        if re.fullmatch(r"[0-9a-f]{64}", sha):
+            known.add(sha)
+    if not known or not isinstance(repair, dict):
+        return None
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    for index, round_row in enumerate(report.get("rounds") or [], start=1):
+        if not isinstance(round_row, dict):
+            continue
+        for attempt in round_row.get("attempts") or []:
+            if not isinstance(attempt, dict):
+                continue
+            if str(attempt.get("status") or "").strip().casefold() != "generated":
+                continue
+            repair_sha = str(
+                attempt.get("repair_sha256")
+                or attempt.get("candidate_sha256")
+                or attempt.get("sha256")
+                or ""
+            ).strip().casefold()
+            if not re.fullmatch(r"[0-9a-f]{64}", repair_sha):
+                continue
+            row_parent = str(attempt.get("parent_sha256") or "").strip().casefold()
+            if not re.fullmatch(r"[0-9a-f]{64}", row_parent):
+                row_parent = ""
+            same_parent = bool(row_parent and row_parent in known and repair_sha == row_parent)
+            same_known = repair_sha in known
+            if not (same_parent or same_known):
+                continue
+            raw_round = round_row.get("round")
+            round_number = raw_round if isinstance(raw_round, int) else index
+            return {
+                "reason": "no_candidate_byte_change",
+                "round": round_number,
+                "profile": str(attempt.get("profile") or ""),
+                "parentSha256": row_parent or parent,
+                "candidateSha256": repair_sha,
+                "repairKey": str(attempt.get("repair_key") or ""),
+                "identicalToParent": bool(same_parent or (not row_parent and repair_sha == parent)),
+                "proofAuthority": False,
+                "publicationAuthority": False,
+            }
+    return None
+
+
+def no_candidate_byte_change_stop(
+    repair: dict[str, Any],
+    *,
+    parent_sha256: str = "",
+    previous_sha256: tuple[str, ...] | list[str] = (),
+) -> dict[str, Any] | None:
+    """Stop repeated attempts only for an unchanged generated candidate with no accepted repair."""
+    if repair_has_accepted_or_provisional(repair):
+        return None
+    return identical_candidate_repair_event(
+        repair,
+        parent_sha256=parent_sha256,
+        previous_sha256=previous_sha256,
+    )
+
+
 def repair_has_successful_player_frontier(repair: dict[str, Any]) -> bool:
     """Don't rediscover a domain after an executed child has reached its player.
 
@@ -4292,6 +4385,7 @@ def main() -> int:
     write_json(phase_learning_state_path, phase_learning_state)
 
     interrupted_provider = ""
+    no_candidate_byte_change_details: list[dict[str, Any]] = []
     lab_session = (
         LearningLabSession(work_deadline)
         if source_family_parser_ready or any(pid not in source_contract_frontier for pid in order)
@@ -4445,6 +4539,13 @@ def main() -> int:
             provider_attempts: list[dict[str, Any]] = []
             seen_experiment_identities: set[tuple[str, ...]] = set()
             seen_no_executable_mechanisms: set[tuple[str, ...]] = set()
+            seen_candidate_shas: set[str] = set()
+            staged_initial_sha = str(
+                (staged_candidates.get(provider_id) or {}).get("sha256") or ""
+            ).strip().casefold()
+            if re.fullmatch(r"[0-9a-f]{64}", staged_initial_sha):
+                seen_candidate_shas.add(staged_initial_sha)
+            no_candidate_byte_change: dict[str, Any] | None = None
             final_lab: dict[str, Any] | None = None
             resolved = False
             provisional_strict_replay = False
@@ -4708,6 +4809,9 @@ def main() -> int:
                         str(current_candidate.get("sha256") or "")
                         if isinstance(current_candidate, dict) else ""
                     )
+                    current_parent_sha256 = current_parent_sha256.strip().casefold()
+                    if re.fullmatch(r"[0-9a-f]{64}", current_parent_sha256):
+                        seen_candidate_shas.add(current_parent_sha256)
                     followup = choose_causal_followup(
                         phase_learning_state,
                         provider_id,
@@ -4873,6 +4977,10 @@ def main() -> int:
                     )
                     break
                 merge_target_candidate(full_registry_path, target_path, provider_id)
+                merged_candidate = candidate_map(load_json(target_path, {})).get(provider_id) or {}
+                merged_sha256 = str(merged_candidate.get("sha256") or "").strip().casefold()
+                if re.fullmatch(r"[0-9a-f]{64}", merged_sha256):
+                    seen_candidate_shas.add(merged_sha256)
                 brain_plans = ((repair["report"].get("brain") or {}).get("plans") or {})
                 provider_plan: dict[str, Any] = {}
                 for key, value in brain_plans.items():
@@ -5000,6 +5108,50 @@ def main() -> int:
                             flush=True,
                         )
                         continue
+                    break
+
+                identical_change = no_candidate_byte_change_stop(
+                    repair,
+                    parent_sha256=current_parent_sha256,
+                    previous_sha256=tuple(sorted(seen_candidate_shas)),
+                )
+                if identical_change is not None:
+                    no_candidate_byte_change = {
+                        **identical_change,
+                        "provider": provider_id,
+                        "attempt": attempt_no,
+                    }
+                    no_candidate_byte_change_details.append(copy.deepcopy(no_candidate_byte_change))
+                    no_change_lab = {
+                        "status": "not_executed_no_candidate_byte_change",
+                        "reason": "no_candidate_byte_change",
+                        "candidateSha256": identical_change["candidateSha256"],
+                        "proofAuthority": False,
+                        "publicationAuthority": False,
+                    }
+                    provider_attempts.append({
+                        "attempt": attempt_no,
+                        "repairAccepted": repair["accepted"],
+                        "attemptedProfiles": repair["attemptedProfiles"],
+                        "attemptedMethods": repair["attemptedMethods"],
+                        "lab": no_change_lab,
+                        "reason": "no_candidate_byte_change",
+                    })
+                    state["attemptCount"] = attempt_no
+                    state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
+                    state["lastStatus"] = "no_candidate_byte_change"
+                    state["lastFixture"] = ""
+                    state["lastClients"] = {}
+                    attempts_this_phase += 1
+                    print(
+                        "FIELD_BRAIN_NO_CANDIDATE_BYTE_CHANGE "
+                        f"provider={provider_id} attempt={attempt_no} "
+                        f"sha256={identical_change['candidateSha256']} "
+                        f"profile={identical_change.get('profile') or 'unknown'} "
+                        "reason=no_candidate_byte_change attempts_stopped=true "
+                        "proof_authority=false publication=false",
+                        flush=True,
+                    )
                     break
 
                 full_registry = load_json(full_registry_path, {})
@@ -5368,6 +5520,10 @@ def main() -> int:
                 "resolved": resolved,
                 "strictReplayRequired": provisional_strict_replay,
                 "provisionalCandidate": provisional_descriptor or {},
+                "noCandidateByteChange": copy.deepcopy(no_candidate_byte_change or {}),
+                "noCandidateByteChangeReason": (
+                    "no_candidate_byte_change" if no_candidate_byte_change else ""
+                ),
                 "attempts": provider_attempts,
                 "finalLab": final_lab,
             })
@@ -5413,6 +5569,14 @@ def main() -> int:
     ]
     queue["strictReplayCandidates"] = strict_replay_candidates
     queue["strictReplayProviderCount"] = len(strict_replay_candidates)
+    no_candidate_byte_change_providers = unique([
+        str(row.get("provider") or "")
+        for row in no_candidate_byte_change_details
+        if isinstance(row, dict) and str(row.get("provider") or "")
+    ])
+    queue["noCandidateByteChangeProviders"] = no_candidate_byte_change_providers
+    queue["noCandidateByteChangeProviderCount"] = len(no_candidate_byte_change_providers)
+    queue["noCandidateByteChangeDetails"] = copy.deepcopy(no_candidate_byte_change_details)
     queue["retryProviders"] = unique(retry_next)
     queue["pendingProviders"] = interleave(
         queue["retryProviders"],
@@ -5537,6 +5701,9 @@ def main() -> int:
         "retryProviders": queue["retryProviders"],
         "strictReplayCandidates": strict_replay_candidates,
         "strictReplayProviderCount": len(strict_replay_candidates),
+        "noCandidateByteChangeProviders": queue["noCandidateByteChangeProviders"],
+        "noCandidateByteChangeProviderCount": queue["noCandidateByteChangeProviderCount"],
+        "noCandidateByteChangeDetails": queue["noCandidateByteChangeDetails"],
         "hiddenFailureProviders": hidden_core_failures,
         "isolatedProviderRefreshFailures": queue["isolatedProviderRefreshFailures"],
         "results": run_results,
@@ -5560,6 +5727,9 @@ def main() -> int:
         "mode": "learning_queue",
         "rounds": combined_rounds,
         "queue": queue,
+        "noCandidateByteChangeProviders": queue["noCandidateByteChangeProviders"],
+        "noCandidateByteChangeProviderCount": queue["noCandidateByteChangeProviderCount"],
+        "noCandidateByteChangeDetails": queue["noCandidateByteChangeDetails"],
         "accepted_repairs": sum(
             sum(durable_accepted_event(event) for event in row.get("accepted") or [])
             for row in combined_rounds if isinstance(row, dict)

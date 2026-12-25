@@ -1,0 +1,814 @@
+{
+  "schemaVersion": 1,
+  "fixtureAuthority": "real-github-actions-artifact-excerpt-v1",
+  "provenance": {
+    "provider": "wookafr",
+    "runId": "51826159881",
+    "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+    "artifactId": 17864908438,
+    "artifactName": "brain-disabled-recovery-wookafr-51826159881",
+    "artifactDigest": "sha256:8e40f957c0840a59be9e74378db2a88f037edf88bed1e5c60a9bb472f7dca229",
+    "artifactCreatedAt": "2026-12-25T18:17:58Z",
+    "sourceFiles": [
+      "brain-disabled-recovery/health/health-results.json",
+      "brain-disabled-recovery/reconstruction-health/health-results.json",
+      "brain-disabled-recovery/candidate-proof.json",
+      "brain-disabled-recovery/outcome-proof.json",
+      "brain-disabled-recovery/transport-gate.json",
+      "brain-disabled-recovery/brain-llm/recovery-disposition.json",
+      "brain-disabled-recovery/brain-llm/guidance.json",
+      "staging-disabled-recovery/candidates.json",
+      "staging-disabled-recovery-reconstruction/candidates.json"
+    ],
+    "projection": "Health rows keep gate inputs plus selected evidence/test host fields: disabled baseline bytes are healthy with 2 playable streams and 0 identity; reconstructed candidate bytes are degraded with 0 playable streams and 0 identity. Disposition, transport gate, guidance, candidate proof and outcome proof keep their fields verbatim except unused metadata keys. Candidate refs keep initial and reconstructed SHA/local paths; no URLs or credentials."
+  },
+  "disposition": {
+    "schemaVersion": 2,
+    "provider": "wookafr",
+    "brainGuidanceRows": 1,
+    "brainAbstained": false,
+    "aggregateHealthHealthy": false,
+    "currentDisabledHealthHealthy": false,
+    "declaredLanes": [
+      "movie",
+      "tv"
+    ],
+    "identityVerifiedLanes": [],
+    "missingIdentityVerifiedLanes": [
+      "movie",
+      "tv"
+    ],
+    "observedStatuses": [
+      "degraded"
+    ],
+    "residentialTransportActive": true,
+    "transportInconclusive": false,
+    "crossFixtureDuplicateDuration": false,
+    "baselineCandidateMismatch": false,
+    "observedHealthSha256": "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a",
+    "learningCandidateSha256": "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a",
+    "guidanceSuppressedByTransport": false,
+    "guidanceSuppressedByPayloadConflict": false,
+    "guidanceSuppressedByBaselineMismatch": false,
+    "repairRequired": true,
+    "publicationAuthority": false,
+    "directMutationAuthority": false,
+    "nextAction": "bounded_learning_repair"
+  },
+  "transportGate": {
+    "schemaVersion": 1,
+    "provider": "wookafr",
+    "transportInconclusive": false,
+    "observedStatuses": [
+      "healthy"
+    ],
+    "failureClasses": [
+      "content-lookup-completed-no-streams"
+    ],
+    "brainRequired": true,
+    "brainLlmCalled": false,
+    "repairAllowed": true,
+    "repairSkipped": false,
+    "nextAction": "brain_recovery_required",
+    "deterministicTransportLane": false,
+    "providerMutationAttempted": false,
+    "proofAuthority": false,
+    "directMutationAuthority": false,
+    "publicationAuthority": false
+  },
+  "guidance": {
+    "brainLlmSha": "381abb0c41cb8573718e1f73764532c2a8a86ede",
+    "directMutationAuthority": false,
+    "minConfidence": 0.8,
+    "proofAuthority": false,
+    "providerCount": 1,
+    "publicationAuthority": false,
+    "rawMutationContentRetained": false,
+    "rows": [
+      {
+        "confidence": 0.99,
+        "experiment": {
+          "aliasSearch": true,
+          "documentRequestMining": true,
+          "maxDepth": 5,
+          "maxEmbeds": 18,
+          "maxPages": 28,
+          "maxRecipePasses": 5,
+          "recipePolicy": "current_plus_provider_peer",
+          "responseSalvage": true,
+          "roleOrder": [
+            "search",
+            "detail",
+            "api",
+            "episode",
+            "player",
+            "source",
+            "other"
+          ],
+          "routePolicy": "owned_plus_peer_generic",
+          "sessionBootstrap": false,
+          "terminalOnly": false
+        },
+        "experimentFingerprint": "349c0093378317abbca9ef60268dd956f78cf02c45d6fe39ce746752d1079e99",
+        "failureClass": "content-identity-gap",
+        "priorOnly": true,
+        "profile": "identity_alias_search_traversal_v1",
+        "providerId": "wookafr",
+        "strategy": "bind-catalogue-result-to-requested-identity",
+        "targetLayer": "provider"
+      }
+    ],
+    "schemaVersion": 2,
+    "sourceSha": "6367cf71964abefca90773ac2cda8d30a0b2c50e"
+  },
+  "candidate": {
+    "initial": {
+      "canonical_id": "wookafr",
+      "sha256": "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e",
+      "local_path": "providers/wookafr--nuvio--0e418d356676d6a0.js",
+      "disabled_recovery_exact_bytes": true,
+      "production_execution_allowed": false,
+      "publication_allowed": false
+    },
+    "reconstructed": {
+      "canonical_id": "wookafr",
+      "sha256": "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a",
+      "local_path": "providers/gowaru/wookafr.js"
+    }
+  },
+  "health": {
+    "schema_version": 68,
+    "mode": "deep",
+    "candidate_count": 1,
+    "counts": {
+      "healthy": 1,
+      "reachable": 0,
+      "blocked": 0,
+      "degraded": 0,
+      "no_streams": 0,
+      "provider_unreachable": 0,
+      "runtime_error": 0,
+      "unavailable": 0,
+      "excluded": 0
+    },
+    "results": [
+      {
+        "candidate_profile": {
+          "anime": false,
+          "supported_types": [
+            "movie",
+            "tv"
+          ],
+          "required_fixture_categories": [
+            "movie",
+            "tv"
+          ],
+          "derived_locale": "en-US",
+          "has_settings": false,
+          "manifest_claims": {
+            "max_height": null,
+            "accepted_languages": [],
+            "supported_types": [
+              "movie",
+              "tv"
+            ],
+            "formats": [],
+            "description_present": false,
+            "curation_score": 0,
+            "quality_signals": []
+          }
+        },
+        "canonical_id": "wookafr",
+        "evidence": {
+          "accepted_subtitles_advertised": 0,
+          "accepted_subtitles_reachable": 0,
+          "activation_fixture_phase": "fallback",
+          "disallowed_streams": 0,
+          "distinct_reachable_hosts": 2,
+          "duration_identity_mismatch_count": 0,
+          "effective_max_height": 360,
+          "failure_classes": [
+            "content_lookup_completed_no_streams"
+          ],
+          "fallback_fixtures_tested": 5,
+          "fallback_triggered": true,
+          "fixtures_tested": 2,
+          "healthy_fixture_ratio": 1,
+          "healthy_fixtures": 2,
+          "identity_contradiction_count": 0,
+          "identity_unverified_streams": 2,
+          "identity_verified_streams": 0,
+          "malformed_request_count": 0,
+          "manifest_curation_score": 0,
+          "manifest_description_present": false,
+          "max_bandwidth": 584050,
+          "payload_verified_streams": 2,
+          "playable_duration_identity_mismatch_count": 0,
+          "playable_fixtures": 2,
+          "playable_identity_contradiction_count": 0,
+          "primary_fixtures_tested": 2,
+          "provider_median_latency_ms": 19356,
+          "provider_score": 100,
+          "provider_server_accessible": true,
+          "provider_server_successful_response": true,
+          "provider_status": "reachable",
+          "reported_max_height": 360,
+          "settings_profiles_producing_streams": 2,
+          "settings_profiles_tested": 7,
+          "stream_median_latency_ms": 879,
+          "stream_quality_score": 72,
+          "stream_status": "healthy",
+          "streams_playable": 2,
+          "streams_rejected_duration": 0,
+          "streams_rejected_identity": 0,
+          "streams_rejected_policy": 0,
+          "streams_rejected_slow": 0,
+          "streams_rejected_unreachable": 0,
+          "total_fixtures_executed": 7,
+          "verified_max_height": 360,
+          "zero_stream_preflight_enabled": false
+        },
+        "key": "disabled-recovery:wookafr",
+        "mode": "deep",
+        "provider_score": 100,
+        "provider_status": "reachable",
+        "score": 100,
+        "sha256": "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e",
+        "source": "disabled-recovery-v1",
+        "status": "healthy",
+        "tests": [
+          {
+            "fixture": {
+              "tmdbId": "157336",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Interstellar",
+              "title": "Interstellar",
+              "year": 2014,
+              "category": "movie",
+              "expectedDurationMinutes": 169,
+              "expectedDurationSource": "configured"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "1396",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Breaking Bad S01E01",
+              "title": "Breaking Bad",
+              "year": 2008,
+              "category": "tv",
+              "expectedDurationMinutes": 58,
+              "expectedDurationSource": "configured"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "577922",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Tenet",
+              "title": "Tenet",
+              "year": 2020,
+              "category": "movie",
+              "expectedDurationMinutes": 150,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "872585",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Oppenheimer",
+              "title": "Oppenheimer",
+              "year": 2023,
+              "category": "movie",
+              "expectedDurationMinutes": 181,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "27205",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Inception",
+              "title": "Inception",
+              "year": 2010,
+              "category": "movie",
+              "expectedDurationMinutes": 148,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "healthy",
+            "streams_returned": 1,
+            "streams_playable": 1,
+            "streams_probed": 1,
+            "streams_reachable": 1,
+            "raw_stream_count": 1,
+            "failure_class": null,
+            "host_results": [
+              {
+                "short_vod_preview": false,
+                "content_identity_reason": "catalogue_id_unverified",
+                "kind": "hls",
+                "media_duration_seconds": 3773.770000000059,
+                "duration_identity_mismatch": false,
+                "host": "strm8.uqload.vc",
+                "playback_verified": true,
+                "content_identity_status": "unknown",
+                "payload_verified": true
+              }
+            ]
+          },
+          {
+            "fixture": {
+              "tmdbId": "1399",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Game of Thrones S01E01",
+              "title": "Game of Thrones",
+              "year": 2011,
+              "category": "tv",
+              "expectedDurationMinutes": 62,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "100088",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "The Last of Us S01E01",
+              "title": "The Last of Us",
+              "year": 2023,
+              "category": "tv",
+              "expectedDurationMinutes": 81,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "healthy",
+            "streams_returned": 1,
+            "streams_playable": 1,
+            "streams_probed": 1,
+            "streams_reachable": 1,
+            "raw_stream_count": 1,
+            "failure_class": null,
+            "host_results": [
+              {
+                "short_vod_preview": false,
+                "content_identity_reason": "catalogue_id_unverified",
+                "kind": "hls",
+                "media_duration_seconds": 3773.770000000059,
+                "duration_identity_mismatch": false,
+                "host": "strm5.uqload.vc",
+                "playback_verified": true,
+                "content_identity_status": "unknown",
+                "payload_verified": true
+              }
+            ]
+          }
+        ],
+        "upstream_id": "wookafr"
+      }
+    ]
+  },
+  "candidateHealth": {
+    "schema_version": 68,
+    "mode": "deep",
+    "candidate_count": 1,
+    "counts": {
+      "healthy": 0,
+      "reachable": 0,
+      "blocked": 0,
+      "degraded": 1,
+      "no_streams": 0,
+      "provider_unreachable": 0,
+      "runtime_error": 0,
+      "unavailable": 0,
+      "excluded": 0
+    },
+    "results": [
+      {
+        "candidate_profile": {
+          "anime": false,
+          "supported_types": [
+            "movie",
+            "tv"
+          ],
+          "required_fixture_categories": [
+            "movie",
+            "tv"
+          ],
+          "derived_locale": "fr-FR",
+          "has_settings": false,
+          "manifest_claims": {
+            "max_height": null,
+            "accepted_languages": [
+              "fr"
+            ],
+            "supported_types": [
+              "movie",
+              "tv"
+            ],
+            "formats": [
+              "m3u8",
+              "mp4"
+            ],
+            "description_present": true,
+            "curation_score": 5,
+            "quality_signals": []
+          }
+        },
+        "canonical_id": "wookafr",
+        "evidence": {
+          "accepted_subtitles_advertised": 0,
+          "accepted_subtitles_reachable": 0,
+          "activation_fixture_phase": "fallback",
+          "disallowed_streams": 0,
+          "distinct_reachable_hosts": 0,
+          "duration_identity_mismatch_count": 0,
+          "effective_max_height": null,
+          "failure_classes": [
+            "content_lookup_completed_no_streams",
+            "stream_not_playback_verified"
+          ],
+          "fallback_fixtures_tested": 6,
+          "fallback_triggered": true,
+          "fixtures_tested": 6,
+          "healthy_fixture_ratio": 0,
+          "healthy_fixtures": 0,
+          "identity_contradiction_count": 0,
+          "identity_unverified_streams": 0,
+          "identity_verified_streams": 0,
+          "malformed_request_count": 0,
+          "manifest_curation_score": 5,
+          "manifest_description_present": true,
+          "max_bandwidth": null,
+          "payload_verified_streams": 0,
+          "playable_duration_identity_mismatch_count": 0,
+          "playable_fixtures": 0,
+          "playable_identity_contradiction_count": 0,
+          "primary_fixtures_tested": 2,
+          "provider_median_latency_ms": null,
+          "provider_score": 100,
+          "provider_server_accessible": true,
+          "provider_server_successful_response": true,
+          "provider_status": "reachable",
+          "reported_max_height": null,
+          "settings_profiles_producing_streams": 1,
+          "settings_profiles_tested": 8,
+          "stream_median_latency_ms": null,
+          "stream_quality_score": 0,
+          "stream_status": "degraded",
+          "streams_playable": 0,
+          "streams_rejected_duration": 0,
+          "streams_rejected_identity": 0,
+          "streams_rejected_policy": 0,
+          "streams_rejected_slow": 0,
+          "streams_rejected_unreachable": 0,
+          "total_fixtures_executed": 8,
+          "verified_max_height": null,
+          "zero_stream_preflight_enabled": false
+        },
+        "key": "gowaru:wookafr",
+        "mode": "deep",
+        "provider_score": 100,
+        "provider_status": "reachable",
+        "score": 100,
+        "sha256": "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a",
+        "source": "gowaru",
+        "status": "degraded",
+        "tests": [
+          {
+            "fixture": {
+              "tmdbId": "157336",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Interstellar",
+              "title": "Interstellar",
+              "year": 2014,
+              "category": "movie",
+              "expectedDurationMinutes": 169,
+              "expectedDurationSource": "configured"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "1396",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Breaking Bad S01E01",
+              "title": "Breaking Bad",
+              "year": 2008,
+              "category": "tv",
+              "expectedDurationMinutes": 58,
+              "expectedDurationSource": "configured"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "577922",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Tenet",
+              "title": "Tenet",
+              "year": 2020,
+              "category": "movie",
+              "expectedDurationMinutes": 150,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "872585",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Oppenheimer",
+              "title": "Oppenheimer",
+              "year": 2023,
+              "category": "movie",
+              "expectedDurationMinutes": 181,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "27205",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Inception",
+              "title": "Inception",
+              "year": 2010,
+              "category": "movie",
+              "expectedDurationMinutes": 148,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "1399",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Game of Thrones S01E01",
+              "title": "Game of Thrones",
+              "year": 2011,
+              "category": "tv",
+              "expectedDurationMinutes": 62,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "100088",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "The Last of Us S01E01",
+              "title": "The Last of Us",
+              "year": 2023,
+              "category": "tv",
+              "expectedDurationMinutes": 81,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "no_streams",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "streams_reachable": 0,
+            "raw_stream_count": 0,
+            "failure_class": "content_lookup_completed_no_streams",
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "66732",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Stranger Things S01E01",
+              "title": "Stranger Things",
+              "year": 2016,
+              "category": "tv",
+              "expectedDurationMinutes": 48,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "degraded",
+            "streams_returned": 1,
+            "streams_playable": 0,
+            "streams_probed": 1,
+            "streams_reachable": 0,
+            "raw_stream_count": 1,
+            "failure_class": "stream_not_playback_verified",
+            "host_results": [
+              {
+                "short_vod_preview": false,
+                "content_identity_reason": "catalogue_id_unverified",
+                "kind": "hls",
+                "media_duration_seconds": 2850.9999870000024,
+                "duration_identity_mismatch": false,
+                "host": "wookafr.boston",
+                "playback_verified": false,
+                "content_identity_status": "unknown",
+                "payload_verified": true
+              }
+            ]
+          }
+        ],
+        "upstream_id": "wookafr"
+      }
+    ]
+  },
+  "candidateProof": {
+    "schemaVersion": 1,
+    "proofVerified": false,
+    "status": "candidate_proof_rejected",
+    "reasons": [
+      "accepted_repair_missing",
+      "disabled_source_sha_mismatch",
+      "health_not_conclusive",
+      "health_not_healthy",
+      "insufficient_identity_verified_streams",
+      "insufficient_payload_verified_streams",
+      "insufficient_playable_streams",
+      "missing_identity_verified_lanes"
+    ],
+    "candidateKey": "gowaru:wookafr",
+    "candidateSha256": "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a",
+    "disabledBaselineSha256": "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e",
+    "disabledSourceSha256": "",
+    "healthSha256": "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a",
+    "healthFile": "brain-disabled-recovery/output/providers/wookafr/attempt-3/repair-round-0-baseline/health-results.json",
+    "healthStatus": "degraded",
+    "healthCiClassification": "inconclusive",
+    "declaredLanes": [
+      "movie",
+      "tv"
+    ],
+    "identityVerifiedLanes": [],
+    "missingIdentityVerifiedLanes": [
+      "movie",
+      "tv"
+    ],
+    "crossFixtureDuplicateDuration": false,
+    "transportInconclusive": false,
+    "acceptedRepairEvents": 0,
+    "acceptedRepairMatches": 0,
+    "streamsPlayable": 0,
+    "payloadVerifiedStreams": 0,
+    "identityVerifiedStreams": 0,
+    "proofAuthority": false,
+    "mutationAuthority": false,
+    "publicationAuthority": false,
+    "productionExecutionAllowed": false
+  },
+  "outcomeProof": {
+    "schemaVersion": 1,
+    "authority": "disabled-recovery-outcome-proof-v1",
+    "provider": "wookafr",
+    "runId": "51826159881",
+    "sourceSha": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+    "outcome": "brain_observed_no_accepted_repair",
+    "transportInconclusive": false,
+    "brainLlmCalled": true,
+    "brainRequired": true,
+    "nextAction": "bounded_learning_repair",
+    "repairRequired": true,
+    "acceptedRepairs": 0,
+    "healthObserved": true,
+    "healthStatus": "healthy",
+    "streamsPlayable": 2,
+    "identityVerifiedStreams": 0,
+    "crossFixtureDuplicateDuration": false,
+    "candidateProofVerified": false,
+    "candidateProofStatus": "candidate_proof_rejected",
+    "candidateProofReasons": [
+      "accepted_repair_missing",
+      "disabled_source_sha_mismatch",
+      "health_not_conclusive",
+      "health_not_healthy",
+      "insufficient_identity_verified_streams",
+      "insufficient_payload_verified_streams",
+      "insufficient_playable_streams",
+      "missing_identity_verified_lanes"
+    ],
+    "candidateSha256": "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a",
+    "disabledBaselineSha256": "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e",
+    "reasons": [
+      "accepted_repair_missing",
+      "disabled_source_sha_mismatch",
+      "health_not_conclusive",
+      "health_not_healthy",
+      "insufficient_identity_verified_streams",
+      "insufficient_payload_verified_streams",
+      "insufficient_playable_streams",
+      "missing_identity_verified_lanes"
+    ],
+    "proofAuthority": false,
+    "executionAuthority": false,
+    "mutationAuthority": false,
+    "publicationAuthority": false,
+    "productionExecutionAllowed": false
+  }
+}

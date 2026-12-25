@@ -350,3 +350,53 @@ ingéré indique donc `brainLlmCalled=true` et `learningLaunched=true`.
 - **Tests** : 9 observations au total, 6 providers observés
   (`allwish`, `coflix`, `moviesmod`, `vidfast`, `vostfree`, `wookafr`),
   18 non observés, 24 entrées historiques inchangées.
+
+## Troisième lot : vérité des octets candidats, extraction, clôture et automatisation
+
+- **Santé candidat séparée de la santé de base** : la preuve uniforme
+  (`outcome-proof.json`), l'ingestion et le tableau de bord enregistrent
+  désormais `candidateHealthObserved`, `candidateHealthStatus`,
+  `candidateStreamsPlayable`, `candidateIdentityVerifiedStreams`,
+  `candidateSha256` et `candidateProofVerified`. Pour le run `wookafr`
+  `51826159881`, la santé de base reste `healthy` avec 2 flux (octets
+  désactivés `0e418d35…`) tandis que le candidat reconstruit `20912463…` est
+  `degraded` avec 0 flux jouable et 0 identité vérifiée. L'ancienne preuve
+  uniforme ne montrait que la santé de base ; le tableau de bord affiche
+  maintenant les deux colonnes et bloque sur
+  `reconstructed_candidate_not_playable`.
+- **Extraction `wookafr`** : le wrapper `wookafr_current_runtime_v2.py`
+  retournait le premier flux `/wp-json/smp/v1/hls` avant d'interroger les
+  serveurs `/play` alternatifs. Il collecte maintenant le flux direct ou sa
+  variante master puis les seeds `/play` (priorité `lecteurvideo`), avec le test
+  Node `tests/wookafr_current_runtime_resolve_seeds_test.py`. Une nouvelle
+  observation bornée reste nécessaire pour obtenir une preuve positive réelle.
+- **Arrêt Learning sans changement d'octets** :
+  `scripts/run_brain_learning_queue.py` arrête les tentatives répétées quand un
+  candidat généré a le même SHA que le parent ou un candidat précédent sans
+  réparation acceptée (`no_candidate_byte_change`), avec rapport et compteurs
+  dédiés ; test `tests/brain_learning_no_change_stop_test.py`.
+- **Voie historique observation seule** : l'entrée
+  `observation_only=true` du lab historique écrit une disposition
+  `observation_only_historical_asset` sans reconstruction, sans Brain LLM et
+  sans Learning (`brainLlmCalled=false`, `repairSkipped=true`). La file
+  automatique transmet cette entrée pour les actifs historiques absents du
+  catalogue. Test `tests/disabled_recovery_observation_only_test.py`.
+- **Ingestion automatique avec digest** :
+  `scripts/ingest_disabled_recovery_artifact.py` accepte
+  `--expected-artifact-digest` et compare le SHA-256 du ZIP téléchargé avant
+  toute écriture. Le workflow `disabled-recovery-artifact-ingest.yml` réagit à
+  la fin réussie du lab, récupère l'artefact, vérifie le digest, ingère
+  l'observation, régénère le tableau de bord et l'audit de file, puis pousse
+  uniquement ces sorties sans toucher aux manifests, octets ou catalogue.
+- **Sixième fixture réelle** : `wookafr-51826159881.json` (artefact
+  `17864908438`, digest `sha256:8e40f957…`) contient la santé de base, la santé
+  candidate, la disposition, la guidance, la preuve candidat et la preuve
+  uniforme réelles. Le test de régression rejoue la disposition sur la santé
+  candidate et vérifie la séparation des deux santés.
+- **Plan de clôture historique** :
+  `scripts/plan_disabled_recovery_historical_closure.py` produit
+  `automation/disabled-recovery-historical-closure.json` et
+  `docs/BRAIN_DISABLED_RECOVERY_HISTORICAL_CLOSURE_2026-12-25.md` : 24 entrées,
+  12 retraits proposés, 11 observations seules restantes et 1 candidat
+  `wookafr` conservé pour réparation d'extraction ; aucune suppression, aucune
+  réactivation et aucun Brain requis (`brainLlmRequiredCount=0`).

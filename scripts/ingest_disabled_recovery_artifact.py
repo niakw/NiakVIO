@@ -10,6 +10,7 @@ provider and run id.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -20,6 +21,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OBSERVATIONS = ROOT / "automation/disabled-recovery-observations.json"
 HEALTH_FILE = "brain-disabled-recovery/health/health-results.json"
+CANDIDATE_HEALTH_FILE = "brain-disabled-recovery/reconstruction-health/health-results.json"
+CANDIDATE_PROOF_FILE = "brain-disabled-recovery/candidate-proof.json"
 DISPOSITION_FILE = "brain-disabled-recovery/brain-llm/recovery-disposition.json"
 COMPLETE_FILE = "brain-disabled-recovery/health/observation-complete.txt"
 GATE_FILE = "brain-disabled-recovery/transport-gate.json"
@@ -116,11 +119,20 @@ def read_artifact(
     *,
     artifact_zip: Path | None,
     artifact_dir: Path | None,
-) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None, dict[str, bytes]]:
+) -> tuple[
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any] | None,
+    dict[str, bytes],
+    dict[str, Any] | None,
+    dict[str, Any] | None,
+]:
     raw_health: bytes
     raw_disposition: bytes
     raw_complete: bytes
     raw_gate: bytes | None = None
+    raw_candidate_health: bytes | None = None
+    raw_candidate_proof: bytes | None = None
     output_files: dict[str, bytes] = {}
 
     if artifact_zip is not None:
@@ -155,6 +167,10 @@ def read_artifact(
             raw_complete = zip_reader(COMPLETE_FILE)
             if GATE_FILE in names:
                 raw_gate = zip_reader(GATE_FILE)
+            if CANDIDATE_HEALTH_FILE in names:
+                raw_candidate_health = zip_reader(CANDIDATE_HEALTH_FILE)
+            if CANDIDATE_PROOF_FILE in names:
+                raw_candidate_proof = zip_reader(CANDIDATE_PROOF_FILE)
             output_files = {
                 name: zip_reader(name)
                 for name in sorted(names)
@@ -182,6 +198,10 @@ def read_artifact(
         raw_complete = dir_reader(COMPLETE_FILE)
         if _safe_dir_path(root, GATE_FILE).is_file():
             raw_gate = dir_reader(GATE_FILE)
+        if _safe_dir_path(root, CANDIDATE_HEALTH_FILE).is_file():
+            raw_candidate_health = dir_reader(CANDIDATE_HEALTH_FILE)
+        if _safe_dir_path(root, CANDIDATE_PROOF_FILE).is_file():
+            raw_candidate_proof = dir_reader(CANDIDATE_PROOF_FILE)
         output_files = _dir_output_files(root)
     else:
         raise IngestError("one artifact source is required")
@@ -196,11 +216,25 @@ def read_artifact(
         raise IngestError("observation-complete.txt is empty")
 
     gate = parse_json_object(raw_gate, "transport-gate.json") if raw_gate is not None else None
+    candidate_health = (
+        parse_json_object(raw_candidate_health, "reconstruction-health/health-results.json")
+        if raw_candidate_health is not None
+        else None
+    )
+    candidate_proof = (
+        parse_json_object(raw_candidate_proof, "candidate-proof.json")
+        if raw_candidate_proof is not None
+        else None
+    )
     check_authority(disposition, "recovery-disposition.json")
     check_authority(health, "health-results.json")
     if gate is not None:
         check_authority(gate, "transport-gate.json")
-    return health, disposition, gate, output_files
+    if candidate_health is not None:
+        check_authority(candidate_health, "reconstruction-health/health-results.json")
+    if candidate_proof is not None:
+        check_authority(candidate_proof, "candidate-proof.json")
+    return health, disposition, gate, output_files, candidate_health, candidate_proof
 
 
 def find_health_row(health: dict[str, Any], provider: str) -> dict[str, Any]:
@@ -231,6 +265,8 @@ def build_entry(
     disposition: dict[str, Any],
     gate: dict[str, Any] | None,
     output_files: dict[str, bytes],
+    candidate_health: dict[str, Any] | None,
+    candidate_proof: dict[str, Any] | None,
     run_id: str,
     source_commit: str,
     requested_provider: str | None,
@@ -304,6 +340,52 @@ def build_entry(
     transport_inconclusive = bool(disposition.get("transportInconclusive")) or bool(
         gate.get("transportInconclusive") if gate else False
     )
+    candidate_observed = False
+    candidate_evidence: dict[str, Any] = {}
+    if candidate_health is not None:
+        candidate_row = find_health_row(candidate_health, provider)
+        candidate_status = str(candidate_row.get("status") or "").strip()
+        if not candidate_status:
+            raise IngestError("reconstruction health row has no status")
+        candidate_observed = True
+        candidate_evidence = (
+            candidate_row.get("evidence") if isinstance(candidate_row.get("evidence"), dict) else {}
+        )
+    else:
+        candidate_status = ""
+
+    def nonnegative_int(value: Any) -> int | None:
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return max(0, int(value))
+        return None
+
+    candidate_streams = (
+        nonnegative_int(candidate_evidence.get("streams_playable"))
+        if candidate_observed
+        else None
+    )
+    candidate_identity = (
+        nonnegative_int(candidate_evidence.get("identity_verified_streams"))
+        if candidate_observed
+        else None
+    )
+    proof_verified = bool(candidate_proof.get("proofVerified")) if candidate_proof else False
+    if candidate_proof:
+        candidate_proof_status = str(
+            candidate_proof.get("status") or ("verified" if proof_verified else "not_verified")
+        )
+        candidate_sha = str(candidate_proof.get("candidateSha256") or "").strip().casefold()
+    else:
+        candidate_proof_status = (
+            "not_applicable_transport" if transport_inconclusive else "not_verified"
+        )
+        candidate_sha = ""
+    if candidate_observed:
+        candidate_row_sha = (
+            str(candidate_row.get("sha256") or "").strip().casefold()
+        )
+        if not candidate_sha:
+            candidate_sha = candidate_row_sha
 
     entry: dict[str, Any] = {
         "provider": provider,
@@ -324,6 +406,13 @@ def build_entry(
             "repairSkipped": repair_skipped,
             "deterministicTransportLane": deterministic_transport_lane,
             "learningLaunched": learning_launched,
+            "candidateHealthObserved": candidate_observed,
+            "candidateHealthStatus": candidate_status,
+            "candidateStreamsPlayable": candidate_streams,
+            "candidateIdentityVerifiedStreams": candidate_identity,
+            "candidateSha256": candidate_sha,
+            "candidateProofVerified": proof_verified,
+            "candidateProofStatus": candidate_proof_status,
             "evidence": {
                 "streamsPlayable": streams_playable,
                 "transportInconclusive": transport_inconclusive,
@@ -395,6 +484,7 @@ def main() -> int:
     parser.add_argument("--observations", type=Path, default=DEFAULT_OBSERVATIONS)
     parser.add_argument("--artifact-id")
     parser.add_argument("--artifact-digest")
+    parser.add_argument("--expected-artifact-digest")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
 
@@ -415,11 +505,31 @@ def main() -> int:
             r"(?:sha256:)?[0-9a-fA-F]{64}", artifact_digest
         ):
             raise IngestError("artifact digest must be a SHA-256 value")
+        expected_digest = (
+            str(args.expected_artifact_digest).strip()
+            if args.expected_artifact_digest is not None
+            else None
+        )
+        if expected_digest is not None and not re.fullmatch(
+            r"(?:sha256:)?[0-9a-fA-F]{64}", expected_digest
+        ):
+            raise IngestError("expected artifact digest must be a SHA-256 value")
         provider_arg = str(args.provider).strip() if args.provider is not None else None
         if provider_arg == "":
             raise IngestError("provider must not be empty")
+        if expected_digest is not None:
+            if args.artifact_zip is None:
+                raise IngestError("expected artifact digest requires --artifact-zip")
+            actual_digest = hashlib.sha256(args.artifact_zip.read_bytes()).hexdigest()
+            normalized_expected = expected_digest.casefold().removeprefix("sha256:")
+            if actual_digest != normalized_expected:
+                raise IngestError("artifact zip digest does not match expected digest")
+            if artifact_digest is not None:
+                normalized_metadata = artifact_digest.casefold().removeprefix("sha256:")
+                if normalized_metadata != normalized_expected:
+                    raise IngestError("artifact digest metadata does not match expected digest")
 
-        health, disposition, gate, output_files = read_artifact(
+        health, disposition, gate, output_files, candidate_health, candidate_proof = read_artifact(
             artifact_zip=args.artifact_zip,
             artifact_dir=args.artifact_dir,
         )
@@ -428,6 +538,8 @@ def main() -> int:
             disposition=disposition,
             gate=gate,
             output_files=output_files,
+            candidate_health=candidate_health,
+            candidate_proof=candidate_proof,
             run_id=run_id,
             source_commit=source_commit,
             requested_provider=provider_arg,

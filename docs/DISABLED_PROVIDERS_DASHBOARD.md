@@ -12,39 +12,39 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 ## Providers désactivés actuels
 
-| Provider | État | Preuve | Santé | Blocage | Learning | Prochain run |
-|---|---|---|---|---|---|---|
-| videasy | disabled | aucune preuve de lecture ; SHA fichier=171067a77cdd ; statut=live_unverified | inconnue | upstream_shutdown | non lancé | disabled_lifecycle_review_at_purge_after |
-| hdfull | disabled | aucune preuve de lecture ; SHA fichier=3a76641949ba ; statut=pending_learning | inconnue | operator_secrets_required | non lancé | operator_supplies_github_secrets_then_onboarding_quick_lab |
+| Provider | État | Preuve | Santé de base | Santé candidat | Blocage | Learning | Prochain run |
+|---|---|---|---|---|---|---|---|
+| videasy | disabled | aucune preuve de lecture ; SHA fichier=171067a77cdd ; statut=live_unverified | inconnue | non observé | upstream_shutdown | non lancé | disabled_lifecycle_review_at_purge_after |
+| hdfull | disabled | aucune preuve de lecture ; SHA fichier=3a76641949ba ; statut=pending_learning | inconnue | non observé | operator_secrets_required | non lancé | operator_supplies_github_secrets_then_onboarding_quick_lab |
 
 ## File d'observation des octets désactivés
 
-| Provider | Statut file | Santé | Dernière observation | Blocage | Learning | Prochain run |
-|---|---|---|---|---|---|---|
-| 4khdhub | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| allwish | éligible | no_streams | run 51816152141 : candidate_baseline_replay | repair_remained_on_disabled_baseline | non lancé | diagnose_baseline_replay_before_any_learning_repair |
-| anime-ultime | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| animekai | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| animesalt | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| animesultra | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| animevostfr | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| chillflix | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| coflix | éligible | unavailable | run 51826159844 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
-| flemmix | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| kehflix | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| moviebox | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| moviesmod | éligible | blocked | run 51822928358 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
-| persianstremio | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| playimdb | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| uhdmovies | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| vidfast | éligible | blocked | run 51826160064 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
-| vidlove | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| vidrock | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| voiranime | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| voiranime-homes | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| voiranime-rip | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| vostfree | éligible | provider_unreachable | run 51826159933 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
-| wookafr | éligible | healthy | run 51826159881 : bounded_learning_repair | recorded_disposition_bounded_learning_repair | lancé | review_recorded_disposition_manually |
+| Provider | Statut file | Santé de base | Santé candidat | Dernière observation | Blocage | Learning | Prochain run |
+|---|---|---|---|---|---|---|---|
+| 4khdhub | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| allwish | éligible | no_streams | non observé | run 51816152141 : candidate_baseline_replay | repair_remained_on_disabled_baseline | non lancé | diagnose_baseline_replay_before_any_learning_repair |
+| anime-ultime | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| animekai | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| animesalt | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| animesultra | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| animevostfr | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| chillflix | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| coflix | éligible | unavailable | non observé | run 51826159844 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
+| flemmix | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| kehflix | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| moviebox | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| moviesmod | éligible | blocked | non observé | run 51822928358 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
+| persianstremio | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| playimdb | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| uhdmovies | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| vidfast | éligible | blocked | non observé | run 51826160064 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
+| vidlove | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| vidrock | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| voiranime | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| voiranime-homes | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| voiranime-rip | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| vostfree | éligible | provider_unreachable | non observé | run 51826159933 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
+| wookafr | éligible | healthy | degraded (0 flux) | run 51826159881 : bounded_learning_repair | reconstructed_candidate_not_playable | lancé | repair_candidate_stream_extraction_before_new_bounded_repair |
 
 ## Sources
 

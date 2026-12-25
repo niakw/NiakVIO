@@ -39,6 +39,7 @@ def main() -> int:
     parser.add_argument("--disposition", type=Path, default=None)
     parser.add_argument("--candidate-proof", type=Path, default=None)
     parser.add_argument("--health", type=Path, default=None)
+    parser.add_argument("--candidate-health", type=Path, default=None)
     parser.add_argument("--repair-report", type=Path, default=None)
     parser.add_argument("--brain-llm-called", choices=("auto", "true", "false"), default="auto")
     parser.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", ""))
@@ -49,6 +50,7 @@ def main() -> int:
     disposition = load(args.disposition)
     candidate_proof = load(args.candidate_proof)
     health = load(args.health)
+    candidate_health = load(args.candidate_health)
     repair_report = load(args.repair_report)
 
     transport = gate.get("transportInconclusive") is True
@@ -56,6 +58,40 @@ def main() -> int:
     row = rows[0] if rows and isinstance(rows[0], dict) else {}
     health_status = str(row.get("status") or "")
     evidence = row.get("evidence") if isinstance(row.get("evidence"), dict) else {}
+    candidate_rows = (
+        candidate_health.get("results")
+        if isinstance(candidate_health.get("results"), list)
+        else []
+    )
+    candidate_row = (
+        candidate_rows[0]
+        if candidate_rows and isinstance(candidate_rows[0], dict)
+        else {}
+    )
+    candidate_observed = bool(candidate_row)
+    candidate_health_status = str(candidate_row.get("status") or "") if candidate_observed else ""
+    candidate_evidence = (
+        candidate_row.get("evidence")
+        if isinstance(candidate_row.get("evidence"), dict)
+        else {}
+    )
+    candidate_streams_playable = (
+        candidate_evidence.get("streams_playable") if candidate_observed else None
+    )
+    candidate_identity_verified = (
+        candidate_evidence.get("identity_verified_streams") if candidate_observed else None
+    )
+    candidate_health_failures = (
+        [str(item) for item in candidate_evidence.get("failure_classes") or []]
+        if candidate_observed
+        else []
+    )
+    candidate_row_sha = (
+        str(candidate_row.get("sha256") or "").strip().casefold() if candidate_observed else ""
+    )
+    observation_only = (
+        str(disposition.get("nextAction") or "").strip() == "observation_only_historical_asset"
+    )
 
     if args.brain_llm_called == "true":
         brain_called = True
@@ -75,24 +111,38 @@ def main() -> int:
         proof_sha = str(candidate_proof.get("candidateSha256") or "")
         baseline_sha = str(candidate_proof.get("disabledBaselineSha256") or "")
     else:
-        proof_status = "not_applicable_transport" if transport else "not_verified"
+        proof_status = (
+            "not_applicable_transport"
+            if transport
+            else ("not_applicable_observation_only" if observation_only else "not_verified")
+        )
         proof_sha = ""
         baseline_sha = ""
-        if not transport:
+        if not transport and not observation_only:
             proof_reasons = ["candidate_proof_not_present"]
 
+    candidate_sha = proof_sha or candidate_row_sha
     accepted = max(0, int(repair_report.get("accepted_repairs") or 0)) if repair_report else 0
     reasons: list[str] = []
     if transport:
         reasons.append("transport_inconclusive_deterministic_lane")
+    elif observation_only:
+        pass
     elif not candidate_proof:
         reasons.extend(proof_reasons)
     elif not proof_verified:
         reasons.extend(proof_reasons or ["candidate_proof_not_verified"])
+    if not transport and not observation_only and candidate_observed:
+        if candidate_health_status and candidate_health_status.casefold() != "healthy":
+            reasons.append(f"candidate_health_{candidate_health_status.casefold()}")
+        if candidate_streams_playable == 0:
+            reasons.append("candidate_zero_playable_streams")
     reasons = list(dict.fromkeys(reasons))
 
     if transport:
         outcome = "transport_inconclusive"
+    elif observation_only:
+        outcome = "observation_only_historical_asset"
     elif proof_verified:
         outcome = "repaired_candidate_proof_verified"
     elif accepted > 0:
@@ -110,6 +160,7 @@ def main() -> int:
         "sourceSha": str(args.source_sha or ""),
         "outcome": outcome,
         "transportInconclusive": transport,
+        "observationOnly": observation_only,
         "brainLlmCalled": brain_called,
         "brainRequired": gate.get("brainRequired") if "brainRequired" in gate else (not transport),
         "nextAction": str(disposition.get("nextAction") or gate.get("nextAction") or ""),
@@ -120,10 +171,15 @@ def main() -> int:
         "streamsPlayable": evidence.get("streams_playable"),
         "identityVerifiedStreams": evidence.get("identity_verified_streams"),
         "crossFixtureDuplicateDuration": disposition.get("crossFixtureDuplicateDuration"),
+        "candidateHealthObserved": candidate_observed,
+        "candidateHealthStatus": candidate_health_status,
+        "candidateStreamsPlayable": candidate_streams_playable,
+        "candidateIdentityVerifiedStreams": candidate_identity_verified,
+        "candidateHealthFailures": candidate_health_failures,
         "candidateProofVerified": proof_verified,
         "candidateProofStatus": proof_status,
         "candidateProofReasons": proof_reasons,
-        "candidateSha256": proof_sha,
+        "candidateSha256": candidate_sha,
         "disabledBaselineSha256": baseline_sha,
         "reasons": reasons,
         "proofAuthority": False,
@@ -137,6 +193,8 @@ def main() -> int:
     print(
         "FIELD_DISABLED_RECOVERY_OUTCOME_PROOF "
         f"provider={payload['provider']} outcome={outcome} "
+        f"candidate_health={candidate_health_status or 'unobserved'} "
+        f"candidate_streams={candidate_streams_playable} "
         f"candidate_proof={str(proof_verified).lower()} "
         f"accepted_repairs={accepted} proof_authority=false"
     )

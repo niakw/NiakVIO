@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "provider_patches"))
+
+from provider_patches import wookafr_current_runtime_v2 as patch
+
+src = patch.WRAPPER
+assert "return[pick]" not in src, "direct master playlist must not return before server seeds"
+assert "return[directPlay]" not in src, "direct play must not return before server seeds"
+assert "add(directSeed)" in src and "servers.sort" in src
+
+with tempfile.TemporaryDirectory() as tmp:
+    provider = Path(tmp) / "wookafr.js"
+    base = "module.exports={getStreams:async function(){return []}};\n"
+    provider.write_text(patch.apply(base, {}), encoding="utf-8")
+    harness = Path(tmp) / "harness.cjs"
+    harness.write_text(r'''
+const calls = [];
+let seedCapture = null;
+globalThis._crawlDirectMedia = async function (seeds, referer, depth) {
+  seedCapture = seeds.slice();
+  return seeds.map(url => ({url, name: "Wookafr", title: "Wookafr", provider: "wookafr", headers: {Referer: referer || ""}}));
+};
+function response(url, body, headers, ok=true, status=200) {
+  return {
+    ok, status, url,
+    headers: {get: name => String((headers || {})[String(name).toLowerCase()] || "")},
+    text: async () => String(body || ""),
+    json: async () => JSON.parse(String(body || "{}")),
+  };
+}
+globalThis.fetch = async function (url, options) {
+  const value = String(url);
+  calls.push(value);
+  const path = new URL(value).pathname;
+  if (path === "/" && value.includes("?s=")) {
+    return response(value, '<a href="/streaming/aventure/interstellar/">Interstellar</a>', {"content-type": "text/html"});
+  }
+  if (path === "/streaming/aventure/interstellar/") {
+    const smp = JSON.stringify({rest: "/wp-json/smp/v1/resolve", params: {pid: "1", title: "Interstellar", type: "movie"}}).replace(/"/g, "&quot;");
+    return response(value, `<div data-smp="${smp}"></div><a href="https://www.imdb.com/title/tt0816692/">IMDb</a><h1>Interstellar</h1><p>2014</p>`, {"content-type": "text/html"});
+  }
+  if (path === "/wp-json/smp/v1/resolve") {
+    return response(value, JSON.stringify({ok: true, key: "k", play: "https://wookafr.boston/wp-json/smp/v1/hls?r=1&u=2", servers: [{host: "lecteurvideo.com", i: 0}]}), {"content-type": "application/json"});
+  }
+  if (path === "/wp-json/smp/v1/hls") {
+    return response(value, "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nhttps://cdn.example/master.m3u8\n", {"content-type": "application/vnd.apple.mpegurl", "content-length": "79"});
+  }
+  if (path === "/wp-json/smp/v1/play") {
+    return response(value, JSON.stringify({ok: true, url: "https://lecteurvideo.com/embed/abc"}), {"content-type": "application/json"});
+  }
+  return response(value, "<html></html>", {"content-type": "text/html"});
+};
+(async () => {
+  const provider = require(process.argv[2]);
+  const rows = await provider.getStreams({tmdbId: "157336", mediaType: "movie", metadata: {title: "Interstellar", release_date: "2014-11-07", imdb_id: "tt0816692"}}, "movie");
+  const playRequested = calls.some(u => u.includes("/wp-json/smp/v1/play?"));
+  const seeds = seedCapture || [];
+  console.log(JSON.stringify({playRequested, seeds, rowUrls: (rows || []).map(x => x.url)}));
+})().catch(error => { console.error(error); process.exit(1); });
+''', encoding="utf-8")
+    result = subprocess.run(
+        ["node", str(harness), str(provider)],
+        cwd=ROOT, text=True, capture_output=True, timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout.strip().splitlines()[-1])
+    assert payload["playRequested"] is True, payload
+    assert any("lecteurvideo.com/embed/abc" in url for url in payload["seeds"]), payload
+    assert any("cdn.example/master.m3u8" in url or "/wp-json/smp/v1/hls?" in url for url in payload["seeds"]), payload
+
+print("Wookafr current runtime resolve-seeds test passed")

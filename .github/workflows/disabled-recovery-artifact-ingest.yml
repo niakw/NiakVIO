@@ -1,0 +1,223 @@
+name: BRAIN - Disabled Recovery Artifact Ingest
+
+on:
+  workflow_run:
+    workflows: ["BRAIN - Disabled Provider Recovery Lab"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed disabled recovery lab run id to ingest
+        required: true
+        type: string
+      provider:
+        description: Optional exact provider filter
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: niakvio-disabled-recovery-artifact-ingest-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+
+      - name: Resolve completed lab run and artifact metadata
+        id: resolve
+        shell: bash
+        env:
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          TRIGGER_HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name || github.repository }}
+          PROVIDER_INPUT: ${{ inputs.provider || '' }}
+        run: |
+          set -euo pipefail
+          if [ "$TRIGGER_HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]; then
+            echo "FIELD_DISABLED_RECOVERY_INGEST skipped=true reason=foreign-repository"
+            exit 0
+          fi
+          run_id="$(printf '%s' "$TRIGGER_RUN_ID" | tr -d '[:space:]')"
+          if ! printf '%s' "$run_id" | grep -Eq '^[0-9]+$'; then
+            echo "disabled recovery ingest requires a numeric lab run id" >&2
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > "$RUNNER_TEMP/run.json"
+          python3 - "$RUNNER_TEMP/run.json" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          from pathlib import Path
+          run = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if run.get("conclusion") != "success":
+              print("skip=true")
+              print("reason=lab-not-successful")
+          else:
+              print("skip=false")
+              print("run_id=" + str(run.get("id") or ""))
+              print("source_sha=" + str(run.get("head_sha") or ""))
+          PY
+          if [ "$(grep -c '^skip=true$' "$GITHUB_OUTPUT" || true)" -gt 0 ]; then
+            echo "FIELD_DISABLED_RECOVERY_INGEST skipped=true reason=lab-not-successful"
+            exit 0
+          fi
+          source_sha="$(grep '^source_sha=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2)"
+          if ! printf '%s' "$source_sha" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "lab run has no valid source commit" >&2
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          python3 - "$RUNNER_TEMP/artifacts.json" "$run_id" "$PROVIDER_INPUT" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re, sys
+          from pathlib import Path
+          artifacts = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("artifacts") or []
+          run_id = sys.argv[2]
+          provider_filter = str(sys.argv[3] or "").strip().casefold().replace("_", "-")
+          matches = []
+          for artifact in artifacts:
+              if not isinstance(artifact, dict):
+                  continue
+              name = str(artifact.get("name") or "")
+              pattern = r"brain-disabled-recovery-([a-z0-9._-]+)-" + re.escape(run_id)
+              match = re.fullmatch(pattern, name)
+              if not match:
+                  continue
+              provider = match.group(1).strip().casefold().replace("_", "-")
+              if provider_filter and provider != provider_filter:
+                  continue
+              if artifact.get("expired") is True:
+                  continue
+              digest = str(artifact.get("digest") or "").strip().casefold()
+              if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+                  continue
+              artifact_id = str(artifact.get("id") or "")
+              if not artifact_id.isdigit():
+                  continue
+              matches.append((name, provider, artifact_id, digest))
+          if len(matches) != 1:
+              raise SystemExit(
+                  f"expected exactly one disabled recovery artifact for run {run_id}, found {len(matches)}"
+              )
+          name, provider, artifact_id, digest = matches[0]
+          print("artifact_name=" + name)
+          print("provider=" + provider)
+          print("artifact_id=" + artifact_id)
+          print("artifact_digest=" + digest)
+          PY
+
+      - name: Download artifact and verify zip digest
+        if: steps.resolve.outputs.skip != 'true'
+        shell: bash
+        env:
+          RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          ARTIFACT_ID: ${{ steps.resolve.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.resolve.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          gh api -H "Accept: application/vnd.github+json" \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+            > "$RUNNER_TEMP/disabled-recovery-artifact.zip"
+          test -s "$RUNNER_TEMP/disabled-recovery-artifact.zip"
+          actual="sha256:$(sha256sum "$RUNNER_TEMP/disabled-recovery-artifact.zip" | awk '{print $1}')"
+          if [ "$actual" != "$ARTIFACT_DIGEST" ]; then
+            echo "artifact zip digest mismatch: expected=$ARTIFACT_DIGEST actual=$actual" >&2
+            exit 1
+          fi
+          echo "FIELD_DISABLED_RECOVERY_INGEST_DIGEST verified=true digest=$actual"
+
+      - name: Ingest verified artifact into observations
+        if: steps.resolve.outputs.skip != 'true'
+        shell: bash
+        env:
+          RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          SOURCE_SHA: ${{ steps.resolve.outputs.source_sha }}
+          PROVIDER: ${{ steps.resolve.outputs.provider }}
+          ARTIFACT_ID: ${{ steps.resolve.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.resolve.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ingest_disabled_recovery_artifact.py \
+            --artifact-zip "$RUNNER_TEMP/disabled-recovery-artifact.zip" \
+            --run-id "$RUN_ID" \
+            --source-commit "$SOURCE_SHA" \
+            --provider "$PROVIDER" \
+            --artifact-id "$ARTIFACT_ID" \
+            --artifact-digest "$ARTIFACT_DIGEST" \
+            --expected-artifact-digest "$ARTIFACT_DIGEST" \
+            --apply
+          test -s automation/disabled-recovery-observations.json
+
+      - name: Regenerate dashboard and queue audit
+        if: steps.resolve.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/build_disabled_providers_dashboard.py
+          test -s automation/disabled-providers-dashboard.json
+          test -s docs/DISABLED_PROVIDERS_DASHBOARD.md
+          python3 scripts/audit_disabled_recovery_queue.py \
+            --root . \
+            --json-output automation/disabled-recovery-queue-audit.json \
+            --markdown-output docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
+          test -s automation/disabled-recovery-queue-audit.json
+          test -s docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
+
+      - name: Prove automation stayed non-publishing
+        if: steps.resolve.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            manifest.json \
+            vf/manifest.json \
+            provider-overrides.json \
+            PROVENANCE.json \
+            provider_catalog.json \
+            providers \
+            provider-disabled
+          echo "FIELD_DISABLED_RECOVERY_INGEST_NON_PUBLISHING production=false publication=false"
+
+      - name: Commit and push observations plus dashboard
+        if: steps.resolve.outputs.skip != 'true'
+        shell: bash
+        env:
+          RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          PROVIDER: ${{ steps.resolve.outputs.provider }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            automation/disabled-recovery-observations.json \
+            automation/disabled-providers-dashboard.json \
+            docs/DISABLED_PROVIDERS_DASHBOARD.md \
+            automation/disabled-recovery-queue-audit.json \
+            docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
+          if git diff --cached --quiet; then
+            echo "FIELD_DISABLED_RECOVERY_INGEST_COMMIT skipped=true reason=no-changes"
+            exit 0
+          fi
+          git commit -m "Automate disabled recovery artifact ingestion for ${PROVIDER} run ${RUN_ID}"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "FIELD_DISABLED_RECOVERY_INGEST_COMMIT pushed=true provider=${PROVIDER} run=${RUN_ID}"
+
+      - name: Skip summary
+        if: steps.resolve.outputs.skip == 'true'
+        shell: bash
+        run: echo "FIELD_DISABLED_RECOVERY_INGEST skipped=true reason=lab-not-successful"

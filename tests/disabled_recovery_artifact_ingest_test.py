@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -63,6 +64,22 @@ def write_artifact_dir(
             json.dumps(fixture["transportGate"], ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+    if fixture.get("candidateHealth") is not None:
+        candidate_health_dir = root / "brain-disabled-recovery/reconstruction-health"
+        candidate_health_dir.mkdir(parents=True, exist_ok=True)
+        (candidate_health_dir / "health-results.json").write_text(
+            json.dumps(fixture["candidateHealth"], ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        (candidate_health_dir / "observation-complete.txt").write_text(
+            f"provider={fixture['provenance']['provider']} run={fixture['provenance']['runId']} lane=reconstructed-candidate\n",
+            encoding="utf-8",
+        )
+    if fixture.get("candidateProof") is not None:
+        (root / "brain-disabled-recovery/candidate-proof.json").write_text(
+            json.dumps(fixture["candidateProof"], ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
     for relative, payload in (extra_output or {}).items():
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -101,6 +118,7 @@ def snapshot(root: Path) -> dict[str, bytes]:
 
 
 wookafr_fixture = load_fixture("wookafr-51815216819")
+wookafr_candidate_fixture = load_fixture("wookafr-51826159881")
 moviesmod_fixture = load_fixture("moviesmod-51818921062")
 
 with tempfile.TemporaryDirectory() as tmp_name:
@@ -181,6 +199,13 @@ with tempfile.TemporaryDirectory() as tmp_name:
         "repairSkipped": True,
         "deterministicTransportLane": False,
         "learningLaunched": False,
+        "candidateHealthObserved": False,
+        "candidateHealthStatus": "",
+        "candidateStreamsPlayable": None,
+        "candidateIdentityVerifiedStreams": None,
+        "candidateSha256": "",
+        "candidateProofVerified": False,
+        "candidateProofStatus": "not_verified",
         "evidence": {
             "streamsPlayable": 2,
             "transportInconclusive": False,
@@ -237,6 +262,86 @@ with tempfile.TemporaryDirectory() as tmp_name:
     stored = json.loads(observations.read_text(encoding="utf-8"))
     assert len(stored["observations"]) == 3, stored["observations"]
     moviesmod_entry = stored["observations"][2]
+
+    zip_digest = "sha256:" + hashlib.sha256(moviesmod_zip.read_bytes()).hexdigest()
+    digest_observations = tmp / "digest-observations.json"
+    digest_ok = run_ingest(
+        [
+            "--artifact-zip",
+            str(moviesmod_zip),
+            "--run-id",
+            moviesmod_fixture["provenance"]["runId"],
+            "--source-commit",
+            moviesmod_fixture["provenance"]["sourceCommit"],
+            "--provider",
+            "moviesmod",
+            "--artifact-id",
+            str(moviesmod_fixture["provenance"]["artifactId"]),
+            "--artifact-digest",
+            zip_digest,
+            "--expected-artifact-digest",
+            zip_digest,
+            "--observations",
+            str(digest_observations),
+        ]
+    )
+    assert digest_ok.returncode == 0, digest_ok.stderr
+    assert not digest_observations.exists(), "digest dry-run wrote observations"
+
+    digest_bad = run_ingest(
+        [
+            "--artifact-zip",
+            str(moviesmod_zip),
+            "--run-id",
+            moviesmod_fixture["provenance"]["runId"],
+            "--source-commit",
+            moviesmod_fixture["provenance"]["sourceCommit"],
+            "--observations",
+            str(digest_observations),
+            "--expected-artifact-digest",
+            "sha256:" + "0" * 64,
+            "--apply",
+        ]
+    )
+    assert digest_bad.returncode != 0, digest_bad.stdout
+    assert "digest does not match" in digest_bad.stderr, digest_bad.stderr
+    assert not digest_observations.exists()
+
+    digest_metadata_bad = run_ingest(
+        [
+            "--artifact-zip",
+            str(moviesmod_zip),
+            "--run-id",
+            moviesmod_fixture["provenance"]["runId"],
+            "--source-commit",
+            moviesmod_fixture["provenance"]["sourceCommit"],
+            "--observations",
+            str(digest_observations),
+            "--artifact-digest",
+            "sha256:" + "1" * 64,
+            "--expected-artifact-digest",
+            zip_digest,
+        ]
+    )
+    assert digest_metadata_bad.returncode != 0, digest_metadata_bad.stdout
+    assert "metadata does not match" in digest_metadata_bad.stderr, digest_metadata_bad.stderr
+
+    digest_dir_bad = run_ingest(
+        [
+            "--artifact-dir",
+            str(artifact_dir),
+            "--run-id",
+            wookafr_fixture["provenance"]["runId"],
+            "--source-commit",
+            wookafr_fixture["provenance"]["sourceCommit"],
+            "--observations",
+            str(digest_observations),
+            "--expected-artifact-digest",
+            zip_digest,
+        ]
+    )
+    assert digest_dir_bad.returncode != 0, digest_dir_bad.stdout
+    assert "requires --artifact-zip" in digest_dir_bad.stderr, digest_dir_bad.stderr
     assert moviesmod_entry == {
         "provider": "moviesmod",
         "runId": "51818921062",
@@ -251,6 +356,13 @@ with tempfile.TemporaryDirectory() as tmp_name:
         "repairSkipped": True,
         "deterministicTransportLane": True,
         "learningLaunched": False,
+        "candidateHealthObserved": False,
+        "candidateHealthStatus": "",
+        "candidateStreamsPlayable": None,
+        "candidateIdentityVerifiedStreams": None,
+        "candidateSha256": "",
+        "candidateProofVerified": False,
+        "candidateProofStatus": "not_applicable_transport",
         "evidence": {
             "streamsPlayable": 0,
             "transportInconclusive": True,
@@ -287,6 +399,52 @@ with tempfile.TemporaryDirectory() as tmp_name:
         ]
     )
     assert output_applied.returncode == 0, output_applied.stderr
+    candidate_dir = tmp / "wookafr-candidate-artifact"
+    write_artifact_dir(
+        candidate_dir,
+        wookafr_candidate_fixture,
+        extra_output={
+            "brain-disabled-recovery/output/learning-queue-summary.json": {
+                "processedProviders": ["wookafr"],
+                "processedProviderCount": 1,
+            },
+        },
+    )
+    candidate_observations = tmp / "candidate-observations.json"
+    candidate_applied = run_ingest(
+        [
+            "--artifact-dir",
+            str(candidate_dir),
+            "--run-id",
+            wookafr_candidate_fixture["provenance"]["runId"],
+            "--source-commit",
+            wookafr_candidate_fixture["provenance"]["sourceCommit"],
+            "--provider",
+            "wookafr",
+            "--artifact-id",
+            str(wookafr_candidate_fixture["provenance"]["artifactId"]),
+            "--artifact-digest",
+            wookafr_candidate_fixture["provenance"]["artifactDigest"],
+            "--observations",
+            str(candidate_observations),
+            "--apply",
+        ]
+    )
+    assert candidate_applied.returncode == 0, candidate_applied.stderr
+    candidate_entry = json.loads(candidate_observations.read_text(encoding="utf-8"))["observations"][0]
+    assert candidate_entry["provider"] == "wookafr"
+    assert candidate_entry["healthStatus"] == "healthy", candidate_entry
+    assert candidate_entry["evidence"]["streamsPlayable"] == 2, candidate_entry
+    assert candidate_entry["candidateHealthObserved"] is True, candidate_entry
+    assert candidate_entry["candidateHealthStatus"] == "degraded", candidate_entry
+    assert candidate_entry["candidateStreamsPlayable"] == 0, candidate_entry
+    assert candidate_entry["candidateIdentityVerifiedStreams"] == 0, candidate_entry
+    assert candidate_entry["candidateSha256"] == "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a", candidate_entry
+    assert candidate_entry["candidateProofVerified"] is False, candidate_entry
+    assert candidate_entry["candidateProofStatus"] == "candidate_proof_rejected", candidate_entry
+    assert candidate_entry["disposition"] == "bounded_learning_repair", candidate_entry
+    assert candidate_entry["learningLaunched"] is True, candidate_entry
+
     output_entry = json.loads(output_observations.read_text(encoding="utf-8"))["observations"][0]
     assert output_entry["learningLaunched"] is True, output_entry
     assert output_entry["evidence"]["learningSkipped"] is False, output_entry

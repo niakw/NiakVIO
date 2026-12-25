@@ -104,6 +104,38 @@ def observation_blocker_and_next(observation: dict[str, Any] | None) -> tuple[di
                 "reason": "Repeat only the deterministic observation until transport is conclusive.",
             },
         )
+    if disposition == "observation_only_historical_asset":
+        return (
+            {
+                "code": "historical_observation_only",
+                "detail": f"Run {run_id}: historical asset observed without reconstruction, Brain or repair; baseline bytes remain disabled.",
+            },
+            {
+                "action": "prepare_historical_retire_or_keep_decision",
+                "automated": False,
+                "requiresBrainLlm": False,
+                "reason": "Decide retire or keep from observation-only health; no mass Brain campaign is scheduled.",
+            },
+        )
+    if observation.get("candidateHealthObserved") is True:
+        candidate_status = canon(observation.get("candidateHealthStatus"))
+        candidate_streams = observation.get("candidateStreamsPlayable")
+        if candidate_status and candidate_status != "healthy" or candidate_streams == 0:
+            streams_label = (
+                str(candidate_streams) if isinstance(candidate_streams, (int, float)) else "inconnu"
+            )
+            return (
+                {
+                    "code": "reconstructed_candidate_not_playable",
+                    "detail": f"Run {run_id}: reconstructed candidate health={candidate_status or 'inconnue'} with {streams_label} playable streams; disabled baseline health stays separate.",
+                },
+                {
+                    "action": "repair_candidate_stream_extraction_before_new_bounded_repair",
+                    "automated": False,
+                    "requiresBrainLlm": False,
+                    "reason": "Candidate bytes produced no playable stream; diagnose extraction before another Brain or Learning run.",
+                },
+            )
     return (
         {
             "code": f"recorded_disposition_{disposition or 'unknown'}",
@@ -245,7 +277,17 @@ def build_dashboard(root: Path = ROOT) -> dict[str, Any]:
                 "proofRunId": proof_run_id,
                 "verifiedLanes": verified_lanes,
                 "lastObservation": observation,
+                "candidateHealthObserved": bool(observation.get("candidateHealthObserved")) if observation else False,
+                "candidateHealthStatus": observation.get("candidateHealthStatus") if observation else None,
+                "candidateStreamsPlayable": observation.get("candidateStreamsPlayable") if observation else None,
+                "candidateSha256": observation.get("candidateSha256") if observation else None,
+                "candidateProofVerified": bool(observation.get("candidateProofVerified")) if observation else False,
             },
+            "candidateHealthObserved": bool(observation.get("candidateHealthObserved")) if observation else False,
+            "candidateHealthStatus": observation.get("candidateHealthStatus") if observation else None,
+            "candidateStreamsPlayable": observation.get("candidateStreamsPlayable") if observation else None,
+            "candidateSha256": observation.get("candidateSha256") if observation else None,
+            "candidateProofVerified": bool(observation.get("candidateProofVerified")) if observation else False,
             "blocker": blocker,
             "nextRun": next_run,
             "productionExecutionAllowed": False,
@@ -298,7 +340,17 @@ def build_dashboard(root: Path = ROOT) -> dict[str, Any]:
             "evidence": {
                 "lastObservation": observation,
                 "latestDisposition": observation.get("disposition") if observation else None,
+                "candidateHealthObserved": bool(observation.get("candidateHealthObserved")) if observation else False,
+                "candidateHealthStatus": observation.get("candidateHealthStatus") if observation else None,
+                "candidateStreamsPlayable": observation.get("candidateStreamsPlayable") if observation else None,
+                "candidateSha256": observation.get("candidateSha256") if observation else None,
+                "candidateProofVerified": bool(observation.get("candidateProofVerified")) if observation else False,
             },
+            "candidateHealthObserved": bool(observation.get("candidateHealthObserved")) if observation else False,
+            "candidateHealthStatus": observation.get("candidateHealthStatus") if observation else None,
+            "candidateStreamsPlayable": observation.get("candidateStreamsPlayable") if observation else None,
+            "candidateSha256": observation.get("candidateSha256") if observation else None,
+            "candidateProofVerified": bool(observation.get("candidateProofVerified")) if observation else False,
             "blocker": blocker,
             "nextRun": next_run,
             "productionExecutionAllowed": bool(row.get("productionExecutionAllowed")),
@@ -352,6 +404,17 @@ def cell(value: object) -> str:
     return str(value if value not in (None, "") else "—").replace("|", "/").replace("\n", " ")
 
 
+def candidate_health_label(observation: dict[str, Any] | None) -> str:
+    if not isinstance(observation, dict):
+        return "non observé"
+    if observation.get("candidateHealthObserved") is not True:
+        return "non observé (observation seule)" if observation.get("disposition") == "observation_only_historical_asset" else "non observé"
+    status = str(observation.get("candidateHealthStatus") or "inconnue")
+    streams = observation.get("candidateStreamsPlayable")
+    streams_label = str(streams) if isinstance(streams, (int, float)) else "?"
+    return f"{status} ({streams_label} flux)"
+
+
 def render_markdown(payload: dict[str, Any]) -> str:
     summary = payload["summary"]
     lines = [
@@ -369,8 +432,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "",
         "## Providers désactivés actuels",
         "",
-        "| Provider | État | Preuve | Santé | Blocage | Learning | Prochain run |",
-        "|---|---|---|---|---|---|---|",
+        "| Provider | État | Preuve | Santé de base | Santé candidat | Blocage | Learning | Prochain run |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for item in payload["currentDisabled"]:
         evidence = item["evidence"]
@@ -388,6 +451,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
                     cell(item["status"]),
                     cell(proof),
                     cell(item.get("healthStatus") or "inconnue"),
+                    cell(candidate_health_label(item["evidence"].get("lastObservation"))),
                     cell(item["blocker"]["code"]),
                     cell("lancé" if item["learningLaunched"] else "non lancé"),
                     cell(item["nextRun"]["action"]),
@@ -400,8 +464,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
             "",
             "## File d'observation des octets désactivés",
             "",
-            "| Provider | Statut file | Santé | Dernière observation | Blocage | Learning | Prochain run |",
-            "|---|---|---|---|---|---|---|",
+            "| Provider | Statut file | Santé de base | Santé candidat | Dernière observation | Blocage | Learning | Prochain run |",
+            "|---|---|---|---|---|---|---|---|",
         ]
     )
     for item in payload["recoveryQueue"]:
@@ -418,6 +482,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
                     cell(item["provider"]),
                     cell("éligible" if item["brainLabEligible"] else "non éligible"),
                     cell(item.get("healthStatus") or "inconnue"),
+                    cell(candidate_health_label(observation)),
                     cell(observed),
                     cell(item["blocker"]["code"]),
                     cell("lancé" if item["learningLaunched"] else "non lancé"),

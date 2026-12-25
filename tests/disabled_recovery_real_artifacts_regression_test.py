@@ -19,6 +19,7 @@ assert [p.name for p in paths] == [
     "moviesmod-51818921062.json",
     "moviesmod-51822928358.json",
     "wookafr-51815216819.json",
+    "wookafr-51826159881.json",
 ], paths
 
 fixtures = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in paths}
@@ -38,18 +39,26 @@ for name, fixture in fixtures.items():
     assert fixture["candidate"]["initial"]["disabled_recovery_exact_bytes"] is True
     assert fixture["candidate"]["initial"]["production_execution_allowed"] is False
     assert fixture["candidate"]["initial"]["publication_allowed"] is False
+    for extra_key in ("candidateHealth", "candidateProof"):
+        if fixture.get(extra_key) is not None:
+            assert fixture[extra_key], (name, extra_key)
+    if fixture.get("candidateProof"):
+        for flag in ("proofAuthority", "mutationAuthority", "publicationAuthority"):
+            assert fixture["candidateProof"][flag] is False, (name, flag)
+            assert fixture["candidateProof"]["productionExecutionAllowed"] is False, name
 
 for name, fixture in fixtures.items():
     disposition = fixture["disposition"]
     provider = fixture["provenance"]["provider"]
+    classification_health = fixture.get("candidateHealth") or fixture["health"]
     replayed = classify(
-        fixture["health"],
+        classification_health,
         fixture["guidance"],
         provider,
         residential_transport_active=bool(disposition["residentialTransportActive"]),
         candidate_sha=str(disposition.get("learningCandidateSha256") or ""),
     )
-    if fixture.get("transportGate"):
+    if (fixture.get("transportGate") or {}).get("transportInconclusive") is True:
         gate, transport_disposition = classify_transport_gate(
             fixture["health"], provider, residential_transport_active=True
         )
@@ -105,5 +114,28 @@ assert moviesmod_51822928358["disposition"]["repairSkipped"] is True
 assert moviesmod_51822928358["health"]["results"][0]["status"] == "blocked"
 assert moviesmod_51822928358["candidate"]["reconstructed"] is None
 assert moviesmod_51822928358["candidate"]["initial"]["sha256"] == "1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8"
+
+wookafr_51826159881 = fixtures["wookafr-51826159881"]
+assert wookafr_51826159881["provenance"]["artifactId"] == 17864908438
+assert wookafr_51826159881["health"]["results"][0]["status"] == "healthy"
+assert wookafr_51826159881["health"]["results"][0]["evidence"]["streams_playable"] == 2
+assert wookafr_51826159881["candidateHealth"]["results"][0]["status"] == "degraded"
+assert wookafr_51826159881["candidateHealth"]["results"][0]["sha256"] == "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a"
+assert wookafr_51826159881["candidateHealth"]["results"][0]["evidence"]["streams_playable"] == 0
+assert wookafr_51826159881["candidateHealth"]["results"][0]["evidence"]["identity_verified_streams"] == 0
+assert wookafr_51826159881["disposition"]["nextAction"] == "bounded_learning_repair"
+assert wookafr_51826159881["disposition"]["repairRequired"] is True
+assert wookafr_51826159881["disposition"]["observedHealthSha256"] == "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a"
+assert wookafr_51826159881["disposition"]["learningCandidateSha256"] == "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a"
+assert wookafr_51826159881["candidate"]["initial"]["sha256"] == "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e"
+assert wookafr_51826159881["candidate"]["reconstructed"]["sha256"] == "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a"
+assert wookafr_51826159881["candidateProof"]["proofVerified"] is False
+assert wookafr_51826159881["candidateProof"]["status"] == "candidate_proof_rejected"
+assert wookafr_51826159881["candidateProof"]["candidateSha256"] == "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a"
+assert wookafr_51826159881["candidateProof"]["disabledBaselineSha256"] == "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e"
+assert wookafr_51826159881["candidateProof"]["healthStatus"] == "degraded"
+assert wookafr_51826159881["candidateProof"]["streamsPlayable"] == 0
+assert wookafr_51826159881["outcomeProof"]["healthStatus"] == "healthy"
+assert wookafr_51826159881["outcomeProof"]["streamsPlayable"] == 2
 
 print("Disabled recovery real artifact regression fixtures passed")

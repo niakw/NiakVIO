@@ -31,6 +31,7 @@ def run(root: Path, files: dict[str, dict], extra: list[str] | None = None) -> s
         "disposition": "--disposition",
         "proof": "--candidate-proof",
         "health": "--health",
+        "candidateHealth": "--candidate-health",
         "repair": "--repair-report",
     }
     for name, flag in flags.items():
@@ -90,6 +91,36 @@ with tempfile.TemporaryDirectory() as tmp:
 
 with tempfile.TemporaryDirectory() as tmp:
     result = run(Path(tmp), {
+        "disposition": {"nextAction": "bounded_learning_repair", "repairRequired": True, "brainGuidanceRows": 1},
+        "health": {"results": [{"status": "healthy", "sha256": "a" * 64, "evidence": {"streams_playable": 2, "identity_verified_streams": 0}}]},
+        "candidateHealth": {"results": [{"status": "degraded", "sha256": "b" * 64, "evidence": {"streams_playable": 0, "identity_verified_streams": 0, "failure_classes": ["content_lookup_completed_no_streams"]}}]},
+        "repair": {"accepted_repairs": 0, "rounds": []},
+    }, ["--brain-llm-called", "true"])
+    assert result["outcome"] == "brain_observed_no_accepted_repair", result
+    assert result["healthStatus"] == "healthy" and result["streamsPlayable"] == 2, result
+    assert result["candidateHealthObserved"] is True, result
+    assert result["candidateHealthStatus"] == "degraded", result
+    assert result["candidateStreamsPlayable"] == 0, result
+    assert result["candidateIdentityVerifiedStreams"] == 0, result
+    assert result["candidateSha256"] == "b" * 64, result
+    assert result["candidateProofVerified"] is False, result
+    assert result["candidateHealthFailures"] == ["content_lookup_completed_no_streams"], result
+    assert "candidate_health_degraded" in result["reasons"], result
+    assert "candidate_zero_playable_streams" in result["reasons"], result
+
+with tempfile.TemporaryDirectory() as tmp:
+    result = run(Path(tmp), {
+        "disposition": {"nextAction": "observation_only_historical_asset", "repairRequired": False, "brainGuidanceRows": 0, "brainLlmCalled": False, "repairSkipped": True},
+        "health": {"results": [{"status": "unavailable", "evidence": {"streams_playable": 0}}]},
+    }, ["--brain-llm-called", "false"])
+    assert result["outcome"] == "observation_only_historical_asset", result
+    assert result["observationOnly"] is True, result
+    assert result["candidateProofStatus"] == "not_applicable_observation_only", result
+    assert result["reasons"] == [], result
+    assert result["brainLlmCalled"] is False, result
+
+with tempfile.TemporaryDirectory() as tmp:
+    result = run(Path(tmp), {
         "disposition": {"nextAction": "bounded_learning_repair", "proofAuthority": True},
     })
     assert isinstance(result, subprocess.CompletedProcess) and result.returncode != 0, result
@@ -120,6 +151,7 @@ assert "CANDIDATE_HEALTH_PATH: ${{ steps.candidate_health.outputs.path || 'brain
 assert '--health "$CANDIDATE_HEALTH_PATH"' in learning_block
 outcome_block = WORKFLOW.split(outcome_marker, 1)[1].split("      - name:", 1)[0]
 assert "scripts/build_disabled_recovery_outcome_proof.py" in outcome_block
+assert "add_optional --candidate-health brain-disabled-recovery/reconstruction-health/health-results.json" in outcome_block
 assert "brain-disabled-recovery/outcome-proof.json" in outcome_block
 assert "steps.observe_disabled_bytes.outcome == 'success'" in outcome_block
 upload_block = WORKFLOW.split("uses: actions/upload-artifact", 1)[1].split("      - name:", 1)[0]

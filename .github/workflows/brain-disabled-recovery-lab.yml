@@ -19,6 +19,11 @@ on:
         required: false
         default: false
         type: boolean
+      observation_only:
+        description: Historical observation-only lane; skip reconstruction, Brain LLM and Learning
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths:
@@ -117,6 +122,7 @@ jobs:
         env:
           INPUT_PROVIDER: ${{ inputs.provider || '' }}
           INPUT_BUDGET: ${{ inputs.budget_minutes || '' }}
+          INPUT_OBSERVATION_ONLY: ${{ inputs.observation_only }}
         run: |
           set -euo pipefail
           python - <<'PY' >> "$GITHUB_OUTPUT"
@@ -127,10 +133,16 @@ jobs:
           raw=os.environ.get("INPUT_PROVIDER") or cfg.get("provider") or "wookafr"
           provider=re.sub(r"[^a-z0-9._-]+","-",str(raw).strip().casefold()).strip("-")
           budget=str(os.environ.get("INPUT_BUDGET") or cfg.get("budgetMinutes") or 15)
+          raw_observation_only=str(os.environ.get("INPUT_OBSERVATION_ONLY") or "").strip().casefold()
+          if raw_observation_only:
+              observation_only=raw_observation_only in {"1","true","yes","on"}
+          else:
+              observation_only=bool(cfg.get("observationOnly") or cfg.get("observation_only"))
           if not provider:
               raise SystemExit("disabled recovery target provider is required")
           print("provider="+provider)
           print("budget_minutes="+budget)
+          print("observation_only="+("true" if observation_only else "false"))
           PY
 
       - name: Build exact disabled-byte observation stage
@@ -266,8 +278,26 @@ jobs:
             --github-output "$GITHUB_OUTPUT"
           test -s brain-disabled-recovery/transport-gate.json
 
+      - name: Write historical observation-only disposition
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only == 'true'
+        shell: bash
+        env:
+          PROVIDER: ${{ steps.target.outputs.provider }}
+        run: |
+          set -euo pipefail
+          residential_args=()
+          if [ "${NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL:-0}" = "1" ]; then
+            residential_args+=(--residential-active)
+          fi
+          python scripts/write_disabled_recovery_observation_only_disposition.py \
+            --provider "$PROVIDER" \
+            --health brain-disabled-recovery/health/health-results.json \
+            "${residential_args[@]}" \
+            --output brain-disabled-recovery/brain-llm/recovery-disposition.json
+          test -s brain-disabled-recovery/brain-llm/recovery-disposition.json
+
       - name: Build clean Brain reconstruction stage
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -290,7 +320,7 @@ jobs:
 
       - name: Resolve validated source-pinned Brain LLM revision
         id: brain_llm_pin
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -299,7 +329,7 @@ jobs:
           echo "FIELD_DISABLED_RECOVERY_BRAIN_PIN sha=$sha source=validated-gitlink"
 
       - name: Checkout pinned Brain LLM synthesis authority
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO-Brain-LLM
@@ -309,14 +339,14 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned Brain LLM package
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install -e brain-llm
 
       - name: Build bounded Brain LLM public memory
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -333,7 +363,7 @@ jobs:
           test -s brain-disabled-recovery/brain-llm/public-documents.jsonl
 
       - name: Download and verify official llama.cpp runtime
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -353,7 +383,7 @@ jobs:
 
       - name: Start bounded Brain LLM advisor
         id: brain_llm_server
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         timeout-minutes: 12
         shell: bash
         run: |
@@ -382,7 +412,7 @@ jobs:
           exit 1
 
       - name: Restore residential exit for provider recovery replay
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         timeout-minutes: 3
         shell: bash
         run: |
@@ -406,7 +436,7 @@ jobs:
 
       - name: Observe clean reconstructed candidate bytes before classification
         id: candidate_health
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         continue-on-error: true
         shell: bash
         env:
@@ -440,7 +470,7 @@ jobs:
           echo "FIELD_DISABLED_RECOVERY_CANDIDATE_HEALTH observed=false fallback=disabled-baseline"
 
       - name: Build disabled recovery live evidence
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -455,7 +485,7 @@ jobs:
 
       - id: brain_census
         name: Prepare disabled recovery Brain census view
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -474,7 +504,7 @@ jobs:
 
       - id: brain_guidance
         name: Synthesize disabled-provider guidance through Brain LLM
-        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -607,7 +637,7 @@ jobs:
 
       - name: Run bounded Brain Learning recovery
         id: brain_learning
-        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -636,7 +666,7 @@ jobs:
 
       - name: Verify repaired candidate proof on exact candidate bytes
         id: candidate_proof
-        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.brain_learning.outcome == 'success' && steps.transport_gate.outputs.transport_inconclusive != 'true'
+        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.brain_learning.outcome == 'success' && steps.transport_gate.outputs.transport_inconclusive != 'true' && steps.target.outputs.observation_only != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -671,6 +701,7 @@ jobs:
             if [ -s "$path" ]; then args+=("$flag" "$path"); fi
           }
           add_optional --health brain-disabled-recovery/health/health-results.json
+          add_optional --candidate-health brain-disabled-recovery/reconstruction-health/health-results.json
           add_optional --transport-gate brain-disabled-recovery/transport-gate.json
           add_optional --disposition brain-disabled-recovery/brain-llm/recovery-disposition.json
           add_optional --candidate-proof brain-disabled-recovery/candidate-proof.json

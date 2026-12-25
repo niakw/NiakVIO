@@ -35,8 +35,14 @@ assert current["videasy"]["catalog"]["fileSha256"] == current["videasy"]["proven
 
 queue = {row["provider"]: row for row in payload["recoveryQueue"]}
 assert "wookafr" in queue and "allwish" in queue and "moviesmod" in queue
-assert queue["wookafr"]["blocker"]["code"] == "recorded_disposition_bounded_learning_repair"
-assert queue["wookafr"]["nextRun"]["action"] == "review_recorded_disposition_manually"
+assert queue["wookafr"]["blocker"]["code"] == "reconstructed_candidate_not_playable"
+assert queue["wookafr"]["nextRun"]["action"] == "repair_candidate_stream_extraction_before_new_bounded_repair"
+assert queue["wookafr"]["nextRun"]["requiresBrainLlm"] is False
+assert queue["wookafr"]["candidateHealthObserved"] is True
+assert queue["wookafr"]["candidateHealthStatus"] == "degraded"
+assert queue["wookafr"]["candidateStreamsPlayable"] == 0
+assert queue["wookafr"]["candidateSha256"] == "209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a"
+assert queue["wookafr"]["candidateProofVerified"] is False
 assert queue["wookafr"]["evidence"]["lastObservation"]["runId"] == "51826159881"
 assert queue["wookafr"]["evidence"]["lastObservation"]["disposition"] == "bounded_learning_repair"
 assert queue["wookafr"]["evidence"]["lastObservation"]["brainLlmCalled"] is True
@@ -82,7 +88,9 @@ assert "| hdfull |" in markdown and "| videasy |" in markdown
 assert "operator_secrets_required" in markdown
 assert "51818921062" not in markdown
 assert "51822928358" in markdown
-assert "| Santé |" in markdown and "| Learning |" in markdown
+assert "| Santé de base |" in markdown and "| Santé candidat |" in markdown
+assert "| Learning |" in markdown
+assert "degraded (0 flux)" in markdown
 assert markdown.count("non lancé") >= 25
 assert "Aucune activation, réparation ou publication" in markdown
 assert "secret" not in markdown.lower() or "operator_secrets_required" in markdown
