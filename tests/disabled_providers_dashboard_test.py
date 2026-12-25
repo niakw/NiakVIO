@@ -45,7 +45,9 @@ assert queue["allwish"]["evidence"]["lastObservation"]["brainGuidanceRows"] == 0
 assert queue["moviesmod"]["blocker"]["code"] == "transport_inconclusive"
 assert queue["moviesmod"]["nextRun"]["action"] == "replay_observation_with_residential_transport"
 assert queue["moviesmod"]["nextRun"]["requiresBrainLlm"] is False
-assert queue["moviesmod"]["evidence"]["lastObservation"]["runId"] == "51818921062"
+assert queue["moviesmod"]["evidence"]["lastObservation"]["runId"] == "51822928358"
+assert queue["moviesmod"]["evidence"]["lastObservation"]["artifactId"] == 17863330720
+assert queue["moviesmod"]["evidence"]["lastObservation"]["artifactDigest"].startswith("sha256:3b1f5885")
 assert queue["moviesmod"]["evidence"]["lastObservation"]["brainLlmCalled"] is False
 assert queue["moviesmod"]["evidence"]["lastObservation"]["deterministicTransportLane"] is True
 assert queue["4khdhub"]["nextRun"]["action"] == "schedule_bounded_disabled_bytes_observation"
@@ -65,7 +67,8 @@ assert "Tableau de bord — providers désactivés" in markdown
 assert "HDFull" not in markdown or "hdfull" in markdown
 assert "| hdfull |" in markdown and "| videasy |" in markdown
 assert "operator_secrets_required" in markdown
-assert "51818921062" in markdown
+assert "51818921062" not in markdown
+assert "51822928358" in markdown
 assert "| Santé |" in markdown and "| Learning |" in markdown
 assert markdown.count("non lancé") >= 26
 assert "Aucune activation, réparation ou publication" in markdown
