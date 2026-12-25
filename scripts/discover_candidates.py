@@ -50,6 +50,7 @@ DEFAULT_STAGE = ROOT / "staging"
 LKG_PATH = ROOT / "provider-lkg.json"
 PROVENANCE_PATH = ROOT / "PROVENANCE.json"
 OVERRIDES_PATH = ROOT / "provider-overrides.json"
+HUBS_PATH = ROOT / "provider-hubs.json"
 USER_AGENT = "Nuvio-Curated-Discovery/5.13 (+GitHub Actions)"
 URL_RE = re.compile(r"""https?://[^\s"\'`<>)]+""", re.I)
 INFRASTRUCTURE_HOSTS = {
@@ -839,6 +840,96 @@ def resolve_catalogue_learning_source(root: Path, entry: dict[str, Any]) -> tupl
     return source, not enabled
 
 
+def load_provider_hubs(root: Path = ROOT) -> dict[str, Any]:
+    try:
+        payload = json.loads((root / "provider-hubs.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    providers = payload.get("providers") if isinstance(payload, dict) else None
+    return providers if isinstance(providers, dict) else {}
+
+
+def disabled_recovery_manifest_entry(
+    provider_id: str,
+    stage_row: dict[str, Any],
+    overrides: dict[str, Any],
+    hubs: dict[str, Any],
+) -> dict[str, Any]:
+    """Build metadata only from current structured authority for an archived recovery candidate."""
+    stage_metadata = stage_row.get("metadata") if isinstance(stage_row.get("metadata"), dict) else {}
+    entry: dict[str, Any] = {"id": provider_id, "enabled": False}
+    for key in ("disabledRecovery", "disabledReason", "disabledFamily", "recoveryScopes"):
+        if key in stage_metadata:
+            entry[key] = stage_metadata[key]
+    entry["disabledRecovery"] = entry.get("disabledRecovery") is True or stage_row.get("disabled_recovery_exact_bytes") is True
+    patches = overrides.get("provider_patches") if isinstance(overrides.get("provider_patches"), dict) else {}
+    capabilities = overrides.get("provider_capabilities") if isinstance(overrides.get("provider_capabilities"), dict) else {}
+    patch = patches.get(provider_id) if isinstance(patches.get(provider_id), dict) else {}
+    capability = capabilities.get(provider_id) if isinstance(capabilities.get(provider_id), dict) else {}
+    hub = hubs.get(provider_id) if isinstance(hubs.get(provider_id), dict) else {}
+    entry["name"] = str(hub.get("name") or stage_metadata.get("name") or provider_id).strip() or provider_id
+    declared: set[str] = set()
+    for source in (
+        patch.get("published_types"),
+        capability.get("catalogue_types"),
+        stage_metadata.get("supportedTypes"),
+    ):
+        for value in source if isinstance(source, list) else []:
+            normalized = str(value or "").strip().casefold()
+            if normalized in {"movie", "tv", "anime"}:
+                declared.add(normalized)
+    if declared:
+        entry["supportedTypes"] = [value for value in ("movie", "tv", "anime") if value in declared]
+    entry.setdefault("formats", [])
+    entry.setdefault("contentLanguage", [])
+    entry.setdefault("hasSettings", False)
+    entry.setdefault("disabledPlatforms", [])
+    return entry
+
+
+def load_disabled_recovery_stage(
+    stage: Path,
+    requested: set[str],
+) -> dict[str, tuple[dict[str, Any], Path]]:
+    """Validate and index exact disabled recovery observation candidates for targeted fallback."""
+    root = stage.resolve()
+    registry_path = root / "candidates.json"
+    if not registry_path.is_file():
+        raise RuntimeError(f"disabled recovery stage with candidates.json required: {stage}")
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    if not isinstance(registry, dict) or registry.get("source") != "disabled-provider-recovery-v1":
+        raise RuntimeError("disabled recovery stage has invalid source authority")
+    for key in ("proofAuthority", "productionExecutionAllowed", "publicationAllowed"):
+        if registry.get(key) is not False:
+            raise RuntimeError(f"disabled recovery stage must keep {key}=false")
+    indexed: dict[str, tuple[dict[str, Any], Path]] = {}
+    for row in registry.get("candidates") or []:
+        if not isinstance(row, dict):
+            continue
+        provider_id = canonical_id(str(row.get("canonical_id") or row.get("upstream_id") or ""))
+        if not provider_id or provider_id not in requested:
+            continue
+        if row.get("source") != "disabled-recovery-v1" or row.get("disabled_recovery_exact_bytes") is not True:
+            raise RuntimeError(f"disabled recovery candidate lacks exact disabled-byte authority: {provider_id}")
+        if row.get("production_execution_allowed") is not False or row.get("publication_allowed") is not False:
+            raise RuntimeError(f"disabled recovery candidate escaped non-publishing policy: {provider_id}")
+        relative = Path(str(row.get("local_path") or ""))
+        if not str(relative) or relative.is_absolute():
+            raise RuntimeError(f"disabled recovery candidate local_path must be relative: {provider_id}")
+        source = (root / relative).resolve()
+        try:
+            source.relative_to(root)
+        except ValueError:
+            raise RuntimeError(f"disabled recovery candidate path escapes stage: {provider_id}") from None
+        if not source.is_file():
+            raise RuntimeError(f"disabled recovery candidate file missing: {provider_id}")
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        if digest != str(row.get("sha256") or "").strip().casefold():
+            raise RuntimeError(f"disabled recovery candidate hash drift: {provider_id}")
+        indexed[provider_id] = (row, source)
+    return indexed
+
+
 def reconstruction_manifest_entry(
     provider_id: str,
     entry: dict[str, Any],
@@ -1017,6 +1108,12 @@ def main() -> int:
         metavar="PROVIDER_ID",
         help="Optional exact canonical provider filter. May be repeated; lower-priority upstreams stop once every target is staged.",
     )
+    parser.add_argument(
+        "--disabled-recovery-stage",
+        type=Path,
+        default=None,
+        help="Optional exact-byte disabled recovery observation stage to rebuild targeted providers from static knowledge when upstream, catalogue and LKG do not provide them.",
+    )
     args = parser.parse_args()
     forced_reconstruction_ids = {canonical_id(value) for value in args.force_clean_reconstruction if canonical_id(value)}
     requested_provider_ids = {canonical_id(value) for value in args.provider if canonical_id(value)}
@@ -1029,6 +1126,14 @@ def main() -> int:
             parser.error(f"{targeted_id}: excluded institutional source cannot be targeted for Brain discovery")
     if args.local_catalog_only and (not args.clean_reconstruction or not requested_provider_ids):
         parser.error("--local-catalog-only requires --clean-reconstruction and at least one --provider")
+    if args.disabled_recovery_stage is not None and (
+        not args.clean_reconstruction or not requested_provider_ids
+    ):
+        parser.error("--disabled-recovery-stage requires --clean-reconstruction and at least one --provider")
+    disabled_recovery = (
+        load_disabled_recovery_stage(args.disabled_recovery_stage, requested_provider_ids)
+        if args.disabled_recovery_stage is not None else {}
+    )
 
     config = load_discovery_config()
     if args.local_catalog_only:
@@ -1523,6 +1628,109 @@ def main() -> int:
         })
         known_keys.add(key)
         seen_canonical_ids[provider_id] = {"source": "local-lkg", "key": key}
+
+    # Archived recovery providers may no longer exist in any configured upstream
+    # manifest or the active catalogue. Rebuild only the explicitly targeted ones
+    # from the exact disabled observation stage, using those bytes as static
+    # knowledge only and never as an executable legacy seed.
+    if disabled_recovery:
+        hubs = load_provider_hubs(ROOT)
+        recovery_dir = providers_dir / "disabled-recovery"
+        recovery_dir.mkdir(parents=True, exist_ok=True)
+        for provider_id in sorted(requested_provider_ids):
+            if provider_id in seen_canonical_ids or provider_id not in disabled_recovery:
+                continue
+            stage_row, source_path = disabled_recovery[provider_id]
+            entry = disabled_recovery_manifest_entry(provider_id, stage_row, overrides, hubs)
+            data = source_path.read_bytes()
+            if exclusion_reason(entry, data, exclusions):
+                raise RuntimeError(f"excluded non-provider identity in disabled recovery stage: {provider_id}")
+            upstream_digest = hashlib.sha256(data).hexdigest()
+            (
+                seed,
+                code_origin,
+                observed_site,
+                reconstruction_required,
+                knowledge,
+                provider_model,
+            ) = executable_seed(
+                provider_id,
+                entry,
+                data,
+                provenance_rows,
+                overrides,
+                clean_reconstruction=True,
+                force_clean_reconstruction=True,
+            )
+            clean_seed_origin = code_origin in {
+                "new-niakvio-clean-seed",
+                "pending-niakvio-clean-reconstruction-v2",
+            }
+            executable = compose_executable_seed(
+                provider_id,
+                entry,
+                seed,
+                observed_site,
+                provider_model,
+                overrides,
+            )
+            candidate_data, applied_patches = apply_overrides(
+                provider_id,
+                executable,
+                excluded_patch_scripts=(
+                    CLEAN_RECONSTRUCTION_EXCLUDED_PATCH_SCRIPTS
+                    if clean_seed_origin
+                    else None
+                ),
+            )
+            validate_javascript(candidate_data, f"niakvio:{provider_id}")
+            local_path = recovery_dir / f"{safe_fragment(provider_id)}.js"
+            local_path.write_bytes(candidate_data)
+            subprocess.run([
+                "node", str(ROOT / "scripts" / "validate_provider_artifact.cjs"), str(local_path)
+            ], check=True, capture_output=True, text=True)
+            digest = hashlib.sha256(candidate_data).hexdigest()
+            key = f"disabled-recovery:{provider_id}"
+            candidates.append({
+                "key": key,
+                "source": "disabled-recovery",
+                "source_name": "Disabled recovery exact-byte observation stage",
+                "source_priority": len(config.get("upstreams", {})) + 102,
+                "source_repository": config.get("repository", {}).get("name"),
+                "source_license": "GPL-3.0-only",
+                "source_license_evidence": "LICENSE",
+                "manifest_url": "staging-disabled-recovery/candidates.json",
+                "upstream_id": provider_id,
+                "canonical_id": provider_id,
+                "provider_url": str(stage_row.get("key") or key),
+                "observed_upstream_site": observed_site,
+                "local_path": str(local_path.relative_to(stage)),
+                "sha256": digest,
+                "upstream_sha256": upstream_digest,
+                "upstream_code_role": "knowledge-only",
+                "upstream_code_executed": False,
+                "upstream_knowledge": knowledge,
+                "clean_provider_model": provider_model,
+                "candidate_code_origin": code_origin,
+                "provider_base_reconstruction_required": bool(reconstruction_required),
+                "clean_reconstruction_mode": True,
+                "legacy_provider_js_executed_for_reconstruction": False,
+                "local_patches": applied_patches,
+                "stream_policy_markers": stream_policy_markers(entry, data, exclusions),
+                "baseline_origin": "disabled_recovery_stage_static_learning",
+                "catalogue_disabled": True,
+                "disabled_recovery_source_sha256": upstream_digest,
+                "disabled_recovery_source_stage": "staging-disabled-recovery",
+                "repair_allowed": False,
+                "publication_allowed": False,
+                "bytes": len(candidate_data),
+                "metadata": reconstruction_manifest_entry(provider_id, entry, overrides),
+                "baseline": True,
+                "lkg": False,
+                "lkg_verified_categories": [],
+            })
+            known_keys.add(key)
+            seen_canonical_ids[provider_id] = {"source": "disabled-recovery", "key": key}
 
     # Every duplicate has already been rejected at import time. Health/Repair
     # therefore receives exactly one candidate per canonical provider.

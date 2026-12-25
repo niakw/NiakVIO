@@ -257,7 +257,7 @@ jobs:
           PROVIDER: ${{ steps.target.outputs.provider }}
         run: |
           set -euo pipefail
-          python scripts/discover_candidates.py             --stage staging-disabled-recovery-reconstruction             --clean-reconstruction             --provider "$PROVIDER"
+          python scripts/discover_candidates.py             --stage staging-disabled-recovery-reconstruction             --clean-reconstruction             --provider "$PROVIDER"             --disabled-recovery-stage staging-disabled-recovery
           python scripts/build_provider_runtime_profiles.py             --stage staging-disabled-recovery-reconstruction             --apply-stage             --provider "$PROVIDER"             --ephemeral-overrides             --ephemeral-overrides-output staging-disabled-recovery-reconstruction/provider-overrides.ephemeral.json
           python scripts/normalize_terminal_quarantine_stage.py             --stage staging-disabled-recovery-reconstruction             --overrides staging-disabled-recovery-reconstruction/provider-overrides.ephemeral.json
           python scripts/validate_override_pipeline.py             --stage staging-disabled-recovery-reconstruction             --config staging-disabled-recovery-reconstruction/provider-overrides.ephemeral.json             --provider "$PROVIDER"
@@ -424,7 +424,7 @@ jobs:
           source_sha="$(git rev-parse HEAD)"
           test "$source_sha" = "$GITHUB_SHA"
           python brain-llm/scripts/route_batch_from_checkout.py \
-            --niakvio-root . \
+            --niakvio-root "$BRAIN_ROOT" \
             --experience brain-disabled-recovery/brain-llm/public-experience.jsonl \
             --mode brain \
             --provider "$PROVIDER" \

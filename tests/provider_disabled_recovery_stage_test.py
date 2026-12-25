@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import json, subprocess, sys, tempfile
+import hashlib, json, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -22,6 +22,8 @@ assert "--live-evidence brain-disabled-recovery/brain-llm/live-context.json" in 
 assert "reason=fixture_selection_incomplete" in workflow
 assert "Prepare disabled recovery Brain census view" in workflow
 assert "scripts/prepare_disabled_recovery_brain_root.py" in workflow
+reconstruction_step=workflow.split("Build clean Brain reconstruction stage",1)[1].split("      - name:",1)[0]
+assert "--disabled-recovery-stage staging-disabled-recovery" in reconstruction_step
 assert '--niakvio-root "$BRAIN_ROOT"' in workflow
 assert "BRAIN_ROOT: ${{ steps.brain_census.outputs.path }}" in workflow
 assert "Snapshot Nuvio client compatibility once before any residential exit" in workflow
@@ -32,6 +34,9 @@ assert "trap restore_production_state EXIT" in workflow
 assert workflow.index("Snapshot Nuvio client compatibility once before any residential exit") < workflow.index("Connect optional residential transport")
 assert "NIAKVIO_BRAIN_LLM_GUIDANCE=$GITHUB_WORKSPACE/brain-disabled-recovery/brain-llm/guidance.json" in workflow
 assert "disabled recovery Brain routing did not select exactly one target" in workflow
+route_invocation=workflow.split("python brain-llm/scripts/route_batch_from_checkout.py",1)[1].split("python - <<'PY'",1)[0]
+assert '--niakvio-root "$BRAIN_ROOT"' in route_invocation
+assert "--niakvio-root ." not in route_invocation
 assert "classify_disabled_recovery_disposition.py" in workflow
 assert "Brain LLM abstained despite deterministic runtime error" in classifier
 assert "currentDisabledHealthHealthy" in classifier
@@ -154,4 +159,69 @@ with tempfile.TemporaryDirectory() as tmp:
     assert identity_target["status"]=="CURRENT FAILURE",identity_target
     assert identity_target["failureClass"]=="content_identity_gap",identity_target
     assert identity_target["brainCheckRequired"] is True,identity_target
+with tempfile.TemporaryDirectory() as tmp:
+    # Step 17 must rebuild archived providers that are absent from every
+    # upstream manifest and the active catalogue, using the observation stage
+    # as static knowledge only (never as an executable legacy seed).
+    cases = {
+        "kehflix": {
+            "name": "Kehflix",
+            "supportedTypes": ["movie", "tv", "anime"],
+            "canonicalSupportedTypes": ["movie", "tv", "anime"],
+            "recoveryScopes": ["france", "global"],
+            "disabledFamily": "current-architecture-nonfunctional",
+            "disabledReason": "auto_off_current_architecture_nonfunctional",
+        },
+        "chillflix": {
+            "name": "Chillflix",
+            "supportedTypes": ["movie", "tv"],
+            "canonicalSupportedTypes": ["movie", "tv"],
+            "recoveryScopes": ["global"],
+            "disabledFamily": "current-architecture-nonfunctional",
+            "disabledReason": "auto_off_current_architecture_nonfunctional",
+        },
+    }
+    for provider, expected_metadata in cases.items():
+        recovery = Path(tmp) / f"recovery-{provider}"
+        subprocess.run(
+            [sys.executable, str(script), "--stage", str(recovery), "--provider", provider],
+            cwd=ROOT, check=True,
+        )
+        observation = json.loads((recovery / "candidates.json").read_text(encoding="utf-8"))
+        observation_row = observation["candidates"][0]
+        reconstructed = Path(tmp) / f"reconstructed-{provider}"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "discover_candidates.py"),
+             "--stage", str(reconstructed), "--clean-reconstruction", "--local-catalog-only",
+             "--provider", provider, "--disabled-recovery-stage", str(recovery)],
+            cwd=ROOT, text=True, capture_output=True, timeout=120,
+        )
+        assert result.returncode == 0, result.stdout[-1500:] + "\n" + result.stderr[-1500:]
+        stage = json.loads((reconstructed / "candidates.json").read_text(encoding="utf-8"))
+        assert stage["candidate_count"] == 1, stage
+        row = stage["candidates"][0]
+        assert row["key"] == f"disabled-recovery:{provider}"
+        assert row["canonical_id"] == provider
+        assert row["source"] == "disabled-recovery"
+        assert row["candidate_code_origin"] == "new-niakvio-clean-seed"
+        assert row["catalogue_disabled"] is True
+        assert row["repair_allowed"] is False
+        assert row["publication_allowed"] is False
+        assert row["upstream_code_executed"] is False
+        assert row["baseline_origin"] == "disabled_recovery_stage_static_learning"
+        assert row["metadata"]["id"] == provider
+        assert row["metadata"]["enabled"] is False
+        assert row["metadata"]["disabledRecovery"] is True
+        for key, value in expected_metadata.items():
+            assert row["metadata"].get(key) == value, (provider, key, row["metadata"].get(key))
+        assert row["disabled_recovery_source_sha256"] == observation_row["sha256"]
+        candidate_data = (reconstructed / row["local_path"]).read_bytes()
+        observation_data = (recovery / observation_row["local_path"]).read_bytes()
+        assert candidate_data != observation_data, "disabled observation bytes were reused as executable seed"
+        assert hashlib.sha256(candidate_data).hexdigest() == row["sha256"]
+        assert row["sha256"] != observation_row["sha256"]
+        assert b"NIAKVIO_PROVIDER_BASE_OWNED_V3" in candidate_data
+        assert f"/* NIAKVIO_PROVIDER_ID:{provider} */".encode() in candidate_data
+        assert f"PROVIDER.{provider.upper()}.CONFIG.V1".encode() in candidate_data
+
 print("Disabled provider recovery stage is exact-byte, isolated and non-publishing")
