@@ -1,0 +1,1234 @@
+{
+  "schemaVersion": 1,
+  "authority": "disabled-recovery-queue-audit-v1",
+  "readOnly": true,
+  "proofAuthority": false,
+  "executionAuthority": false,
+  "mutationAuthority": false,
+  "publicationAuthority": false,
+  "sources": {
+    "queue": "automation/provider-disabled-recovery-queue.json",
+    "catalog": "provider_catalog.json",
+    "manifest": "manifest.json",
+    "vfManifest": "vf/manifest.json",
+    "provenance": "PROVENANCE.json",
+    "lifecycle": "automation/provider-disabled-lifecycle.json",
+    "observations": "automation/disabled-recovery-observations.json",
+    "sourceCensusRunId": "51781261299",
+    "sourceLifecycleUpdatedAt": "2026-12-25",
+    "lifecycleUpdatedAt": "2026-12-25"
+  },
+  "summary": {
+    "queueCount": 24,
+    "eligibleCount": 24,
+    "classificationCounts": {
+      "current_disabled_catalog": 0,
+      "historical_asset_only": 24,
+      "needs_repair_or_retire": 0
+    },
+    "causeCounts": {
+      "provider_network_exception": 2,
+      "provider_network_http_error": 7,
+      "provider_network_zero_result": 7,
+      "provider_waf_challenge": 5,
+      "timeout": 3
+    },
+    "rawIssueCounts": {
+      "provider_network_exception": 1,
+      "provider_network_exception×2": 1,
+      "provider_network_http_error": 3,
+      "provider_network_http_error×2": 3,
+      "provider_network_http_error×3": 1,
+      "provider_network_zero_result": 2,
+      "provider_network_zero_result×2": 5,
+      "provider_waf_challenge": 3,
+      "provider_waf_challenge×2": 2,
+      "timeout": 1,
+      "timeout×2": 2
+    },
+    "observedCount": 3,
+    "unobservedCount": 21,
+    "observedProviders": [
+      "allwish",
+      "moviesmod",
+      "wookafr"
+    ],
+    "validAssetCount": 24,
+    "missingAssetCount": 0,
+    "shaMismatchCount": 0,
+    "presentInCatalogCount": 0,
+    "presentInManifestCount": 0,
+    "presentInVfManifestCount": 0,
+    "lifecycleCounts": {
+      "disabled": 0,
+      "archived": 24,
+      "absent": 0
+    }
+  },
+  "providers": [
+    {
+      "provider": "4khdhub",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_zero_result×2",
+        "dominantCause": "provider_network_zero_result",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_zero_result",
+          "tv=no_streams/provider_network_zero_result"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/4khdhub--nuvio--058e908353d2a4ca.js",
+        "expectedSha256": "058e908353d2a4caa26906359899955c3a6815d098af6796a528617e8e4a2af6",
+        "actualSha256": "058e908353d2a4caa26906359899955c3a6815d098af6796a528617e8e4a2af6",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "allwish",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_zero_result×2",
+        "dominantCause": "provider_network_zero_result",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_zero_result",
+          "tv=no_streams/provider_network_zero_result"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/allwish--nuvio--1a55b42d0d48d4c9.js",
+        "expectedSha256": "1a55b42d0d48d4c9915ab399bf9e3a90468a68a4767855c1a53db754e6acdcae",
+        "actualSha256": "1a55b42d0d48d4c9915ab399bf9e3a90468a68a4767855c1a53db754e6acdcae",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51816152141",
+        "sourceCommit": "08bc7d066",
+        "artifactId": null,
+        "artifactDigest": null,
+        "healthStatus": "no_streams",
+        "disposition": "candidate_baseline_replay",
+        "brainLlmCalled": true,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": null
+      },
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
+    },
+    {
+      "provider": "anime-ultime",
+      "family": "current-architecture-regression",
+      "disabledReason": "auto_off_current_architecture_regression",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_http_error",
+        "dominantCause": "provider_network_http_error",
+        "laneVerdicts": [
+          "anime=no_streams/provider_network_http_error"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/anime-ultime--nuvio--194ceccc97e8e190.js",
+        "expectedSha256": "194ceccc97e8e19032263d88b29db61839070d2dd9eabc5de99a77d9271ef3c0",
+        "actualSha256": "194ceccc97e8e19032263d88b29db61839070d2dd9eabc5de99a77d9271ef3c0",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "animekai",
+      "family": "current-architecture-regression",
+      "disabledReason": "auto_off_current_architecture_regression",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "timeout",
+        "dominantCause": "timeout",
+        "laneVerdicts": [
+          "anime=timeout"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/animekai--nuvio--0b9bd954c4bdaaf2.js",
+        "expectedSha256": "0b9bd954c4bdaaf2edbfdd98303880c64df8a84c6f69a4f18aa7d1341793d535",
+        "actualSha256": "0b9bd954c4bdaaf2edbfdd98303880c64df8a84c6f69a4f18aa7d1341793d535",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "animesalt",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_waf_challenge",
+        "dominantCause": "provider_waf_challenge",
+        "laneVerdicts": [
+          "anime=no_streams/provider_waf_challenge"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/animesalt--nuvio--44aba458ef5b5f16.js",
+        "expectedSha256": "44aba458ef5b5f162d0c15d2d1b868de4b7fa22cea34699bf67df79dbf40e18e",
+        "actualSha256": "44aba458ef5b5f162d0c15d2d1b868de4b7fa22cea34699bf67df79dbf40e18e",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "animesultra",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_zero_result",
+        "dominantCause": "provider_network_zero_result",
+        "laneVerdicts": [
+          "anime=no_streams/provider_network_zero_result"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/animesultra--nuvio--05480abea4c9b5ef.js",
+        "expectedSha256": "05480abea4c9b5ef61625a3890972784494943130f862c86f3b633b221873650",
+        "actualSha256": "05480abea4c9b5ef61625a3890972784494943130f862c86f3b633b221873650",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "animevostfr",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_zero_result",
+        "dominantCause": "provider_network_zero_result",
+        "laneVerdicts": [
+          "anime=no_streams/provider_network_zero_result"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/animevostfr--nuvio--21f3cecf7f899d69.js",
+        "expectedSha256": "21f3cecf7f899d69b04a5ef37c1b66a8812cc0f76dfd787e75e954a669078c9f",
+        "actualSha256": "21f3cecf7f899d69b04a5ef37c1b66a8812cc0f76dfd787e75e954a669078c9f",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "chillflix",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-16",
+      "purgeAfter": "2026-11-23",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_waf_challenge×2",
+        "dominantCause": "provider_waf_challenge",
+        "laneVerdicts": [
+          "movie=no_streams/provider_waf_challenge",
+          "tv=no_streams/provider_waf_challenge"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/chillflix--nuvio--099c07b44004acb1.js",
+        "expectedSha256": "099c07b44004acb172a6f3071da64a9cd99499ba7eb2a2f13fa4f640f838ee1f",
+        "actualSha256": "099c07b44004acb172a6f3071da64a9cd99499ba7eb2a2f13fa4f640f838ee1f",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "coflix",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "timeout×2",
+        "dominantCause": "timeout",
+        "laneVerdicts": [
+          "anime=timeout",
+          "movie=OK",
+          "tv=timeout"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/coflix--nuvio--529ffdd5019697e5.js",
+        "expectedSha256": "529ffdd5019697e5b3d5654d1931c2ee9dca73e6547c218b1c190a80909fd79e",
+        "actualSha256": "529ffdd5019697e5b3d5654d1931c2ee9dca73e6547c218b1c190a80909fd79e",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "flemmix",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_waf_challenge×2",
+        "dominantCause": "provider_waf_challenge",
+        "laneVerdicts": [
+          "movie=no_streams/provider_waf_challenge",
+          "tv=no_streams/provider_waf_challenge"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/flemmix--nuvio--64cc62c9ee2e2259.js",
+        "expectedSha256": "64cc62c9ee2e22594d78c00283676d221b0e61ffe7d595a57155674d3534eb08",
+        "actualSha256": "64cc62c9ee2e22594d78c00283676d221b0e61ffe7d595a57155674d3534eb08",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "kehflix",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_http_error×3",
+        "dominantCause": "provider_network_http_error",
+        "laneVerdicts": [
+          "anime=no_streams/provider_network_http_error",
+          "movie=no_streams/provider_network_http_error",
+          "tv=no_streams/provider_network_http_error"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/kehflix--nuvio--267a1fd010cfcbcd.js",
+        "expectedSha256": "267a1fd010cfcbcd7044905f7d4e3873aebd42ebe4fadcc9b31ab58c998eee89",
+        "actualSha256": "267a1fd010cfcbcd7044905f7d4e3873aebd42ebe4fadcc9b31ab58c998eee89",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "moviebox",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_zero_result×2",
+        "dominantCause": "provider_network_zero_result",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_zero_result",
+          "tv=no_streams/provider_network_zero_result"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/moviebox--nuvio--003b4b9ac7533e08.js",
+        "expectedSha256": "003b4b9ac7533e08a46553ddbe76920baa2ecf6c0998737a84bc85767ca3abcd",
+        "actualSha256": "003b4b9ac7533e08a46553ddbe76920baa2ecf6c0998737a84bc85767ca3abcd",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "moviesmod",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_http_error×2",
+        "dominantCause": "provider_network_http_error",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_http_error",
+          "tv=no_streams/provider_network_http_error"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/moviesmod--nuvio--1dd3cc8e0719e4ce.js",
+        "expectedSha256": "1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8",
+        "actualSha256": "1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51822928358",
+        "sourceCommit": "df351b1fb58259f985adc9d4abc7278f014aca05",
+        "artifactId": 17863330720,
+        "artifactDigest": "sha256:3b1f58851d966fbc205988000fb3ee68f8b24a07b1322d782b830143e67f61bd",
+        "healthStatus": "blocked",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
+    },
+    {
+      "provider": "persianstremio",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_http_error×2",
+        "dominantCause": "provider_network_http_error",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_http_error",
+          "tv=no_streams/provider_network_http_error"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/persianstremio--nuvio--3d215d8223a9865c.js",
+        "expectedSha256": "3d215d8223a9865c926151e05fca79667bf5b6aca46f00033ffffd8091945156",
+        "actualSha256": "3d215d8223a9865c926151e05fca79667bf5b6aca46f00033ffffd8091945156",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "playimdb",
+      "family": "current-architecture-regression",
+      "disabledReason": "auto_off_current_architecture_regression",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_zero_result×2",
+        "dominantCause": "provider_network_zero_result",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_zero_result",
+          "tv=no_streams/provider_network_zero_result"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/playimdb--nuvio--29e453fba63f0d4e.js",
+        "expectedSha256": "29e453fba63f0d4eacb023eb5c61d51623d4da4a876bb9450484d051e79c76d5",
+        "actualSha256": "29e453fba63f0d4eacb023eb5c61d51623d4da4a876bb9450484d051e79c76d5",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "uhdmovies",
+      "family": "current-architecture-regression",
+      "disabledReason": "auto_off_current_architecture_regression",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_waf_challenge",
+        "dominantCause": "provider_waf_challenge",
+        "laneVerdicts": [
+          "movie=no_streams/provider_waf_challenge"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/uhdmovies--nuvio--2288620ddd544268.js",
+        "expectedSha256": "2288620ddd5442682ca47cbb75fc7c342b99d2237a0e158ca165eeffe31d3302",
+        "actualSha256": "2288620ddd5442682ca47cbb75fc7c342b99d2237a0e158ca165eeffe31d3302",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "vidfast",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_http_error×2",
+        "dominantCause": "provider_network_http_error",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_http_error",
+          "tv=no_streams/provider_network_http_error"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/vidfast--nuvio--1a686ba7ae9ea71a.js",
+        "expectedSha256": "1a686ba7ae9ea71aed6d42a3c760080a293095cad7d6da51c04a4a48e033a007",
+        "actualSha256": "1a686ba7ae9ea71aed6d42a3c760080a293095cad7d6da51c04a4a48e033a007",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "vidlove",
+      "family": "current-architecture-regression",
+      "disabledReason": "auto_off_current_architecture_regression",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_exception×2",
+        "dominantCause": "provider_network_exception",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_exception",
+          "tv=no_streams/provider_network_exception"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/vidlove--nuvio--07c545c2905cda0f.js",
+        "expectedSha256": "07c545c2905cda0f2b2768515b725bce689a784c416bc274afcc30612e560a4a",
+        "actualSha256": "07c545c2905cda0f2b2768515b725bce689a784c416bc274afcc30612e560a4a",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "vidrock",
+      "family": "current-architecture-regression",
+      "disabledReason": "auto_off_current_architecture_regression",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_zero_result×2",
+        "dominantCause": "provider_network_zero_result",
+        "laneVerdicts": [
+          "movie=no_streams/provider_network_zero_result",
+          "tv=no_streams/provider_network_zero_result"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/vidrock--nuvio--4176371e61a1bcde.js",
+        "expectedSha256": "4176371e61a1bcde8822c986dd02344b82363c6b782f55f29bb5d95d1d717188",
+        "actualSha256": "4176371e61a1bcde8822c986dd02344b82363c6b782f55f29bb5d95d1d717188",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "voiranime",
+      "family": "current-architecture-regression",
+      "disabledReason": "auto_off_current_architecture_regression",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_exception",
+        "dominantCause": "provider_network_exception",
+        "laneVerdicts": [
+          "anime=no_streams/provider_network_exception"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/voiranime--nuvio--1e28736b3a1005e6.js",
+        "expectedSha256": "1e28736b3a1005e6816623ba36588eb851643a1f623cc26671f026456e1a7966",
+        "actualSha256": "1e28736b3a1005e6816623ba36588eb851643a1f623cc26671f026456e1a7966",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "voiranime-homes",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_http_error",
+        "dominantCause": "provider_network_http_error",
+        "laneVerdicts": [
+          "anime=no_streams/provider_network_http_error"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/voiranime-homes--nuvio--17c1538d0c1a1849.js",
+        "expectedSha256": "17c1538d0c1a1849d647d0951122f79322300d250e07544401967cfff73d88e9",
+        "actualSha256": "17c1538d0c1a1849d647d0951122f79322300d250e07544401967cfff73d88e9",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "voiranime-rip",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_network_http_error",
+        "dominantCause": "provider_network_http_error",
+        "laneVerdicts": [
+          "anime=no_streams/provider_network_http_error"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/voiranime-rip--nuvio--4fd3c2513e079a78.js",
+        "expectedSha256": "4fd3c2513e079a7878097a296389f50754fc636a761545e6865bdce657f26d99",
+        "actualSha256": "4fd3c2513e079a7878097a296389f50754fc636a761545e6865bdce657f26d99",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "vostfree",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "provider_waf_challenge",
+        "dominantCause": "provider_waf_challenge",
+        "laneVerdicts": [
+          "anime=no_streams/provider_waf_challenge"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/vostfree--nuvio--0e795114020104ae.js",
+        "expectedSha256": "0e795114020104ae43bb864168ce134227294a47dfe034029071a06b19dbcdea",
+        "actualSha256": "0e795114020104ae43bb864168ce134227294a47dfe034029071a06b19dbcdea",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": false,
+      "latestObservation": null,
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "bounded_observation_only_or_retire"
+    },
+    {
+      "provider": "wookafr",
+      "family": "current-architecture-nonfunctional",
+      "disabledReason": "auto_off_current_architecture_nonfunctional",
+      "disabledAt": "2026-11-14",
+      "purgeAfter": "2026-11-21",
+      "scopes": [
+        "france",
+        "global"
+      ],
+      "lastCensus": {
+        "status": "DISABLED",
+        "dominantIssue": "timeout×2",
+        "dominantCause": "timeout",
+        "laneVerdicts": [
+          "movie=timeout",
+          "tv=timeout"
+        ]
+      },
+      "asset": {
+        "path": "provider-disabled/wookafr--nuvio--0e418d356676d6a0.js",
+        "expectedSha256": "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e",
+        "actualSha256": "0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e",
+        "exists": true,
+        "shaMatches": true
+      },
+      "presence": {
+        "catalog": false,
+        "catalogEnabled": null,
+        "catalogFilename": null,
+        "manifest": false,
+        "manifestEnabled": null,
+        "manifestFilename": null,
+        "vfManifest": false,
+        "vfManifestEnabled": null,
+        "vfManifestFilename": null,
+        "provenance": true,
+        "lifecycle": true,
+        "lifecycleState": "archived",
+        "currentDisabledLifecycle": false
+      },
+      "brainLabEligible": true,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51815216819",
+        "sourceCommit": "0c4b964d0",
+        "artifactId": null,
+        "artifactDigest": null,
+        "healthStatus": "healthy",
+        "disposition": "cross_fixture_payload_conflict",
+        "brainLlmCalled": true,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": null
+      },
+      "classification": "historical_asset_only",
+      "reasons": [],
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
+    }
+  ]
+}

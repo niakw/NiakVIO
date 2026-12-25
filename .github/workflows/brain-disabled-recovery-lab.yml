@@ -404,6 +404,41 @@ jobs:
           fi
           echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=false skipped=true"
 
+      - name: Observe clean reconstructed candidate bytes before classification
+        id: candidate_health
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
+        continue-on-error: true
+        shell: bash
+        env:
+          PROVIDER: ${{ steps.target.outputs.provider }}
+          NUVIO_STAGE: staging-disabled-recovery-reconstruction
+          NUVIO_CANDIDATES_PATH: staging-disabled-recovery-reconstruction/candidates.json
+          NUVIO_HEALTH_OUTPUT: brain-disabled-recovery/reconstruction-health
+          NUVIO_HEALTH_RESULTS_FILENAME: health-results.json
+          NUVIO_HEALTH_PROVIDER_FILTER: ${{ steps.target.outputs.provider }}
+          NUVIO_WORKER_MEMORY_MB: "768"
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p brain-disabled-recovery/reconstruction-health
+          # The disabled bytes remain the static baseline. Learning must see
+          # health measured on the reconstructed candidate's exact bytes so a
+          # clean seed is never rejected for differing from the disabled SHA.
+          if python scripts/run_with_cloudflare_clearance.py \
+               --provider "$PROVIDER" \
+               -- node scripts/health_check.mjs --deep; then
+            if [ -s brain-disabled-recovery/reconstruction-health/health-results.json ]; then
+              printf 'provider=%s run=%s lane=reconstructed-candidate\n' "$PROVIDER" "$GITHUB_RUN_ID" \
+                > brain-disabled-recovery/reconstruction-health/observation-complete.txt
+              echo "path=brain-disabled-recovery/reconstruction-health/health-results.json" >> "$GITHUB_OUTPUT"
+              echo "FIELD_DISABLED_RECOVERY_CANDIDATE_HEALTH observed=true"
+              exit 0
+            fi
+          fi
+          echo "path=brain-disabled-recovery/health/health-results.json" >> "$GITHUB_OUTPUT"
+          echo "FIELD_DISABLED_RECOVERY_CANDIDATE_HEALTH observed=false fallback=disabled-baseline"
+
       - name: Build disabled recovery live evidence
         if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
@@ -445,6 +480,7 @@ jobs:
           PROVIDER: ${{ steps.target.outputs.provider }}
           BRAIN_LLM_SHA: ${{ steps.brain_llm_pin.outputs.sha }}
           BRAIN_ROOT: ${{ steps.brain_census.outputs.path }}
+          CANDIDATE_HEALTH_PATH: ${{ steps.candidate_health.outputs.path || 'brain-disabled-recovery/health/health-results.json' }}
         run: |
           set -euo pipefail
           source_sha="$(git rev-parse HEAD)"
@@ -529,7 +565,7 @@ jobs:
             candidate_args+=(--candidate-sha "$candidate_sha")
           fi
           python scripts/classify_disabled_recovery_disposition.py \
-            --health brain-disabled-recovery/health/health-results.json \
+            --health "$CANDIDATE_HEALTH_PATH" \
             --guidance brain-disabled-recovery/brain-llm/guidance.json \
             --provider "$PROVIDER" \
             "${residential_args[@]}" \
@@ -576,6 +612,7 @@ jobs:
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
           BUDGET: ${{ steps.target.outputs.budget_minutes }}
+          CANDIDATE_HEALTH_PATH: ${{ steps.candidate_health.outputs.path || 'brain-disabled-recovery/health/health-results.json' }}
         run: |
           set -euo pipefail
           # The Brain planner records lastMode in provider-overrides.json even
@@ -591,7 +628,7 @@ jobs:
           trap restore_production_state EXIT
           mkdir -p brain-disabled-recovery/output brain-disabled-recovery/input
           printf '{}\n' > brain-disabled-recovery/input/previous.json
-          python scripts/run_brain_learning_queue.py             --stage staging-disabled-recovery-reconstruction             --health brain-disabled-recovery/health/health-results.json             --previous-state brain-disabled-recovery/input/previous.json             --output-dir brain-disabled-recovery/output             --budget-minutes "$BUDGET"             --reserve-minutes 2             --stream-safety-cap 1             --provider "$PROVIDER"             --provider-filter "$PROVIDER"
+          python scripts/run_brain_learning_queue.py             --stage staging-disabled-recovery-reconstruction             --health "$CANDIDATE_HEALTH_PATH"             --previous-state brain-disabled-recovery/input/previous.json             --output-dir brain-disabled-recovery/output             --budget-minutes "$BUDGET"             --reserve-minutes 2             --stream-safety-cap 1             --provider "$PROVIDER"             --provider-filter "$PROVIDER"
           test -s brain-disabled-recovery/output/repair-report.json
           test -s brain-disabled-recovery/output/learning-queue-summary.json
           test -n "${NIAKVIO_BRAIN_LLM_GUIDANCE:-}"
@@ -612,6 +649,41 @@ jobs:
             --output-dir brain-disabled-recovery/output \
             --output brain-disabled-recovery/candidate-proof.json
           test -s brain-disabled-recovery/candidate-proof.json
+
+      - name: Write uniform disabled recovery outcome proof
+        id: outcome_proof
+        if: always() && steps.observe_disabled_bytes.outcome == 'success'
+        shell: bash
+        env:
+          PROVIDER: ${{ steps.target.outputs.provider }}
+          TRANSPORT_INCONCLUSIVE: ${{ steps.transport_gate.outputs.transport_inconclusive }}
+          GUIDANCE_OUTCOME: ${{ steps.brain_guidance.outcome }}
+        run: |
+          set -euo pipefail
+          args=(
+            --provider "$PROVIDER"
+            --output brain-disabled-recovery/outcome-proof.json
+            --run-id "$GITHUB_RUN_ID"
+            --source-sha "$GITHUB_SHA"
+          )
+          add_optional() {
+            local flag="$1" path="$2"
+            if [ -s "$path" ]; then args+=("$flag" "$path"); fi
+          }
+          add_optional --health brain-disabled-recovery/health/health-results.json
+          add_optional --transport-gate brain-disabled-recovery/transport-gate.json
+          add_optional --disposition brain-disabled-recovery/brain-llm/recovery-disposition.json
+          add_optional --candidate-proof brain-disabled-recovery/candidate-proof.json
+          add_optional --repair-report brain-disabled-recovery/output/repair-report.json
+          if [ "${TRANSPORT_INCONCLUSIVE:-}" = "true" ]; then
+            args+=(--brain-llm-called false)
+          elif [ "${GUIDANCE_OUTCOME:-}" = "success" ]; then
+            args+=(--brain-llm-called true)
+          else
+            args+=(--brain-llm-called false)
+          fi
+          python scripts/build_disabled_recovery_outcome_proof.py "${args[@]}"
+          test -s brain-disabled-recovery/outcome-proof.json
 
       - name: Print compact disabled recovery evidence
         if: always()
@@ -773,8 +845,11 @@ jobs:
             staging-disabled-recovery-reconstruction/providers/
             brain-disabled-recovery/health/health-results.json
             brain-disabled-recovery/health/observation-complete.txt
+            brain-disabled-recovery/reconstruction-health/health-results.json
+            brain-disabled-recovery/reconstruction-health/observation-complete.txt
             brain-disabled-recovery/transport-gate.json
             brain-disabled-recovery/candidate-proof.json
+            brain-disabled-recovery/outcome-proof.json
             brain-disabled-recovery/output/
             brain-disabled-recovery/brain-llm/
           if-no-files-found: warn

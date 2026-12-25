@@ -17,6 +17,7 @@ assert [p.name for p in paths] == [
     "allwish-51816152141.json",
     "moviesmod-51816753848.json",
     "moviesmod-51818921062.json",
+    "moviesmod-51822928358.json",
     "wookafr-51815216819.json",
 ], paths
 
@@ -95,5 +96,14 @@ assert moviesmod_latest["disposition"]["deterministicTransportLane"] is True
 assert moviesmod_latest["disposition"]["brainLlmCalled"] is False
 assert moviesmod_latest["disposition"]["repairSkipped"] is True
 assert moviesmod_latest["candidate"]["reconstructed"] is None
+
+moviesmod_51822928358 = fixtures["moviesmod-51822928358"]
+assert moviesmod_51822928358["disposition"]["nextAction"] == "transport_inconclusive_replay"
+assert moviesmod_51822928358["disposition"]["deterministicTransportLane"] is True
+assert moviesmod_51822928358["disposition"]["brainLlmCalled"] is False
+assert moviesmod_51822928358["disposition"]["repairSkipped"] is True
+assert moviesmod_51822928358["health"]["results"][0]["status"] == "blocked"
+assert moviesmod_51822928358["candidate"]["reconstructed"] is None
+assert moviesmod_51822928358["candidate"]["initial"]["sha256"] == "1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8"
 
 print("Disabled recovery real artifact regression fixtures passed")
