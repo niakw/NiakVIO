@@ -11,6 +11,7 @@ INGEST = (ROOT / "scripts/ingest_disabled_recovery_artifact.py").read_text(encod
 assert "name: BRAIN - Disabled Recovery Artifact Ingest" in WORKFLOW
 assert 'workflows: ["BRAIN - Disabled Provider Recovery Lab"]' in WORKFLOW
 assert "types: [completed]" in WORKFLOW
+assert "github.event.workflow_run.head_repository.full_name == github.repository" in WORKFLOW
 assert "workflow_dispatch:" in WORKFLOW and "run_id:" in WORKFLOW
 assert "contents: write" in WORKFLOW and "actions: read" in WORKFLOW
 assert "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" in WORKFLOW
