@@ -396,7 +396,54 @@ ingéré indique donc `brainLlmCalled=true` et `learningLaunched=true`.
 - **Plan de clôture historique** :
   `scripts/plan_disabled_recovery_historical_closure.py` produit
   `automation/disabled-recovery-historical-closure.json` et
-  `docs/BRAIN_DISABLED_RECOVERY_HISTORICAL_CLOSURE_2026-12-25.md` : 24 entrées,
-  12 retraits proposés, 11 observations seules restantes et 1 candidat
-  `wookafr` conservé pour réparation d'extraction ; aucune suppression, aucune
-  réactivation et aucun Brain requis (`brainLlmRequiredCount=0`).
+  `docs/BRAIN_DISABLED_RECOVERY_HISTORICAL_CLOSURE_2026-12-25.md`. Après
+  ingestion des observations réelles, les 24 entrées sont observées :
+  23 retraits d'actifs historiques proposés, 1 candidat `wookafr` conservé
+  pour réparation d'extraction, 0 observation seule restante ; aucune
+  suppression, aucune réactivation et aucun Brain requis
+  (`brainLlmRequiredCount=0`).
+
+### Résultats réels du troisième lot
+
+- **Observations** : `automation/disabled-recovery-observations.json` contient
+  33 observations ingérées (24 providers observés sur 24, 0 non observé).
+  Répartition : 22 `transport_inconclusive_replay`, 7
+  `observation_only_historical_asset`, 1 `cross_fixture_payload_conflict`,
+  1 `candidate_baseline_replay` et 1 `bounded_learning_repair` (l'ancien run
+  `wookafr` `51826159881`). Toutes les observations
+  `observation_only_historical_asset` ont `brainLlmCalled=false` et
+  `repairSkipped=true`.
+- **Tableau de bord** : `automation/disabled-providers-dashboard.json` indique
+  `currentDisabledProviders=2`, `queueTotal=24`, `observedProviders=24` ; les
+  colonnes santé de base et santé candidat restent séparées.
+- **Ingestion automatique** : le workflow a poussé avec succès les observations
+  `animesalt` (`51832716031`), `uhdmovies` (`51832716331`), `vidlove`
+  (`51832718793`) et `chillflix` (`51832716304`). Le groupe de concurrence
+  global faisait annuler les runs en attente quand plusieurs labs se
+  terminaient ensemble : 12 artefacts terminés n'ont pas été ingérés par le
+  workflow. Le workflow utilise maintenant un groupe de concurrence par run et
+  une boucle de push avec rebase, rejeu idempotent de l'artefact et
+  régénération des sorties. Les 12 artefacts manquants (dont `anime-ultime`,
+  `animevostfr`, `animesultra`, `vidrock`, `playimdb`, `vostfree`, `vidfast`,
+  `moviesmod`, `moviebox`, `coflix`, `allwish`, `4khdhub`) ont été ingérés
+  localement après vérification SHA-256 ; le test de contrat du workflow passe.
+- **Correction des drapeaux d'ingestion** : les drapeaux explicites
+  `brainLlmCalled` et `repairSkipped` de la disposition sont désormais
+  prioritaires sur le gate pré-Brain, et le workflow régénère aussi le plan de
+  clôture. Les tests ciblés sont verts après régénération.
+- **Automatisation vérifiée après correction** : le run d'ingestion
+  `51834844405` déclenché par la fin du lab `wookafr` a utilisé le nouveau
+  groupe de concurrence par run, vérifié le digest, ingéré l'observation,
+  régénéré le tableau de bord, l'audit et le plan de clôture, puis poussé le
+  commit `c9e799269`. Le run de lab `wookafr` `51832716147` est terminé
+  `success` (artefact `17866424110`, digest
+  `sha256:53754aae4d7c813685a17747b12f99cc1ac652286b49d50a7896fa8e82b1a9ea`).
+  Santé de base : `healthy`, 2 flux jouables (SHA désactivé `0e418d35…`).
+  Santé du candidat reconstruit : `no_streams`, 0 flux jouable, 0 identité
+  vérifiée (SHA candidat `d26cb606…`). Le Brain a été appelé (1 ligne de
+  guidance), Learning a produit 3 tentatives sans réparation acceptée, la
+  preuve candidat est `candidate_proof_rejected` et la disposition reste
+  `bounded_learning_repair`. La correction `/play` de l'extraction `wookafr`
+  est couverte par le test Node, mais ce run réel ne produit toujours aucune
+  réparation positive : le provider reste désactivé et aucune activation ou
+  publication n'a eu lieu.
