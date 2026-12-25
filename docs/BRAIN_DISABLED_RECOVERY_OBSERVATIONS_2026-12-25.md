@@ -148,7 +148,9 @@ Aucun n'a produit de réparation acceptée ni de publication.
 
 1. **Transport inconclusif** : `blocked`, `unavailable`,
    `provider_unreachable` et l'absence de requête provider n'ouvrent pas le
-   Learning ; la disposition devient `transport_inconclusive_replay`.
+   Learning ; la disposition devient `transport_inconclusive_replay`. La file
+   Learning enregistre aussi `baseline_transport_inconclusive` sans mutation,
+   même quand elle est appelée directement hors workflow.
 2. **SHA santé/candidat** : si la santé de base et le candidat n'ont pas le même
    SHA, le Learning est fermé (`candidate_baseline_replay` ou
    `identity_inconclusive_replay`). La file Learning enregistre

@@ -184,6 +184,13 @@ FAIR_HANDOFF_SMALL_COHORT_SECONDS = 120
 # workflow's bounded work deadline.
 FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 600
 
+TRANSPORT_INCONCLUSIVE_STATUSES = {"blocked", "unavailable", "provider-unreachable"}
+TRANSPORT_INCONCLUSIVE_FAILURES = {
+    "provider-http-blocked",
+    "provider-http-unavailable",
+    "no-provider-request-observed",
+}
+
 ANOMALY_SCORES = {
     "provider_unreachable": 120,
     "unavailable": 110,
@@ -249,6 +256,16 @@ def health_cross_fixture_duplicate_duration(row: dict[str, Any]) -> bool:
     return any(len(fixtures) >= 2 for fixtures in durations.values())
 
 
+def health_transport_inconclusive(row: dict[str, Any]) -> bool:
+    """Detect a transport-inconclusive health baseline."""
+    source = row if isinstance(row, dict) else {}
+    if norm(source.get("observed_status") or source.get("status")) in TRANSPORT_INCONCLUSIVE_STATUSES:
+        return True
+    evidence = source.get("evidence") if isinstance(source.get("evidence"), dict) else {}
+    failures = evidence.get("failure_classes") if isinstance(evidence.get("failure_classes"), list) else []
+    return any(norm(value) in TRANSPORT_INCONCLUSIVE_FAILURES for value in failures)
+
+
 def diagnostic(row: dict[str, Any]) -> dict[str, Any]:
     provider_id = norm(row.get("id") or row.get("canonical_id") or row.get("upstream_id"))
     status = str(row.get("observed_status") or row.get("status") or "").strip()
@@ -270,6 +287,7 @@ def diagnostic(row: dict[str, Any]) -> dict[str, Any]:
         "status": status,
         "health_sha256": str(row.get("sha256") or "").strip().casefold(),
         "health_cross_fixture_duplicate_duration": health_cross_fixture_duplicate_duration(row),
+        "health_transport_inconclusive": health_transport_inconclusive(row),
         "score": score,
         "needs_route_search": (
             status in {"provider_unreachable", "unavailable"}
@@ -432,6 +450,59 @@ def defer_baseline_candidate_mismatch(
         "attempts": [],
         "finalLab": None,
         "baselineCandidateMismatch": mismatch,
+        "providerMutationAttempted": False,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+    }
+
+
+def baseline_transport_inconclusive(published_info: dict[str, Any]) -> dict[str, Any] | None:
+    """Block Learning when the health baseline is transport-inconclusive."""
+    info = published_info if isinstance(published_info, dict) else {}
+    if info.get("health_transport_inconclusive") is not True:
+        return None
+    return {
+        "transportInconclusive": True,
+        "providerMutationAttempted": False,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+    }
+
+
+def defer_baseline_transport_inconclusive(
+    provider_id: str,
+    state: dict[str, Any],
+    info: dict[str, Any],
+    queue: dict[str, Any],
+    transport: dict[str, Any],
+) -> dict[str, Any]:
+    """Return a non-mutating run result for a transport-inconclusive baseline."""
+    if transport.get("providerMutationAttempted") is not False:
+        raise ValueError("unsafe baseline transport deferral")
+    state["lastStatus"] = "baseline_transport_inconclusive"
+    state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
+    queue["pendingProviders"] = [
+        pid for pid in queue.get("pendingProviders") or []
+        if pid != provider_id
+    ]
+    queue["completedInCycle"] = unique([
+        *(queue.get("completedInCycle") or []), provider_id,
+    ])
+    queue["baselineTransportDeferredProviders"] = unique([
+        *(queue.get("baselineTransportDeferredProviders") or []), provider_id,
+    ])
+    queue["baselineTransportDeferredProviderCount"] = len(
+        queue["baselineTransportDeferredProviders"]
+    )
+    return {
+        "provider": provider_id,
+        "coreHypothesis": info,
+        "routeSearch": None,
+        "routeRefresh": None,
+        "resolved": False,
+        "attempts": [],
+        "finalLab": None,
+        "baselineTransportInconclusive": transport,
         "providerMutationAttempted": False,
         "proofAuthority": False,
         "publicationAuthority": False,
@@ -4272,6 +4343,20 @@ def main() -> int:
             run_dir = output / "providers" / provider_id
             run_dir.mkdir(parents=True, exist_ok=True)
             info = info_by_id.get(provider_id, {"provider": provider_id, "status": "", "needs_route_search": False})
+            transport_inconclusive = baseline_transport_inconclusive(info)
+            if transport_inconclusive is not None:
+                run_results.append(defer_baseline_transport_inconclusive(
+                    provider_id, state, info, queue, transport_inconclusive
+                ))
+                processed.append(provider_id)
+                print(
+                    "FIELD_BRAIN_LEARNING_BASELINE_TRANSPORT "
+                    f"provider={provider_id} "
+                    "transport_inconclusive=true "
+                    "provider_mutations=0 proof_authority=false publication=false",
+                    flush=True,
+                )
+                continue
             payload_conflict = baseline_payload_conflict(info)
             if payload_conflict is not None:
                 run_results.append(defer_baseline_payload_conflict(
@@ -5454,6 +5539,8 @@ def main() -> int:
         "baselineCandidateMismatchDeferredProviderCount": len(queue.get("baselineCandidateMismatchDeferredProviders") or []),
         "baselinePayloadConflictDeferredProviders": queue.get("baselinePayloadConflictDeferredProviders") or [],
         "baselinePayloadConflictDeferredProviderCount": len(queue.get("baselinePayloadConflictDeferredProviders") or []),
+        "baselineTransportDeferredProviders": queue.get("baselineTransportDeferredProviders") or [],
+        "baselineTransportDeferredProviderCount": len(queue.get("baselineTransportDeferredProviders") or []),
         "deferredRepairProviders": queue["deferredRepairProviders"],
         "deferredRepairProviderCount": queue["deferredRepairProviderCount"],
         "clientRuntimeNetworkDeferredProviders": queue["clientRuntimeNetworkDeferredProviders"],

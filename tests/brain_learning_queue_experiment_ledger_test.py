@@ -801,6 +801,38 @@ same_fixture_row = {**duplicate_health_row, "tests": [
 ]}
 assert queue.baseline_payload_conflict(queue.diagnostic(same_fixture_row)) is None
 
+transport_health_row = {
+    **published_row,
+    "status": "blocked",
+    "evidence": {
+        "provider_server_accessible": True,
+        "provider_server_successful_response": False,
+        "failure_classes": ["provider_http_blocked"],
+    },
+}
+transport_info = queue.diagnostic(transport_health_row)
+assert transport_info["health_transport_inconclusive"] is True, transport_info
+assert queue.baseline_transport_inconclusive(published_info) is None
+for status in ("blocked", "unavailable", "provider_unreachable", "provider-unreachable"):
+    row = {**published_row, "status": status}
+    assert queue.baseline_transport_inconclusive(queue.diagnostic(row)) is not None, status
+for failure in ("provider_http_blocked", "provider_http_unavailable", "no_provider_request_observed"):
+    row = {**published_row, "evidence": {**published_row["evidence"], "failure_classes": [failure]}}
+    assert queue.baseline_transport_inconclusive(queue.diagnostic(row)) is not None, failure
+transport = queue.baseline_transport_inconclusive(transport_info)
+assert transport is not None and transport["providerMutationAttempted"] is False, transport
+transport_state = {}
+transport_queue = {"pendingProviders": ["moviesmod"], "completedInCycle": []}
+transport_result = queue.defer_baseline_transport_inconclusive(
+    "moviesmod", transport_state, transport_info, transport_queue, transport
+)
+assert transport_result["attempts"] == [], transport_result
+assert transport_result["finalLab"] is None, transport_result
+assert transport_result["providerMutationAttempted"] is False, transport_result
+assert transport_state["lastStatus"] == "baseline_transport_inconclusive", transport_state
+assert transport_queue["pendingProviders"] == [], transport_queue
+assert transport_queue["baselineTransportDeferredProviders"] == ["moviesmod"], transport_queue
+
 health_sha = "a" * 64
 published_row_with_sha = {**published_row, "sha256": health_sha}
 info_with_sha = queue.diagnostic(published_row_with_sha)
