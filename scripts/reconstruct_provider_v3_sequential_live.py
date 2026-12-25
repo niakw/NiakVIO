@@ -739,8 +739,8 @@ def main() -> int:
             )
 
         if disabled_fast_advance:
-            # Structural materialization remains real, but skipped OFF providers do
-            # not overwrite durable DATA with an empty current-run evaluation.
+            # Do not overwrite durable/historical Provider DATA with an empty
+            # current-run evaluation. Structural materialization remains real.
             materialized = materialize_one(provider_id)
         else:
             finalize_provider(

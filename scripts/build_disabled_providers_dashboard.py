@@ -188,22 +188,7 @@ def build_dashboard(root: Path = ROOT) -> dict[str, Any]:
         reason = str(lifecycle_row.get("reason") or "")
         check_status = str(provenance_row.get("check_status") or "")
         activation_mode = str(provenance_row.get("activation_mode") or "")
-        if (
-            check_status == "pending_learning"
-            or activation_mode == "onboarding_pending_learning"
-            or provider == "hdfull"
-        ):
-            blocker = {
-                "code": "operator_secrets_required",
-                "detail": "Provider stays behind /login without operator credentials or media reading proof.",
-            }
-            next_run = {
-                "action": "operator_supplies_github_secrets_then_onboarding_quick_lab",
-                "automated": False,
-                "requiresOperatorAction": True,
-                "reason": "No automatic login, account creation or activation is allowed.",
-            }
-        elif reason == "auto_off_upstream_shutdown":
+        if reason == "auto_off_upstream_shutdown":
             blocker = {
                 "code": "upstream_shutdown",
                 "detail": f"Lifecycle disabled the provider: {reason}.",

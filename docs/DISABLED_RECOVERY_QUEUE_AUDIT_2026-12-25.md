@@ -55,7 +55,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 ## Sources
 
-- File : `automation/provider-disabled-recovery-queue.json`, census `51781261299`.
+- File : `automation/provider-disabled-recovery-queue.json`, census `51847798548`.
 - Catalogue, manifests et cycle de vie : `provider_catalog.json`, `manifest.json`, `vf/manifest.json`, `automation/provider-disabled-lifecycle.json`.
 - Observations : `automation/disabled-recovery-observations.json`.
 - Aucune entrée n'est modifiée par cet audit ; chaque décision reste une proposition de revue.

@@ -69,8 +69,27 @@ gh workflow run brain-learning-lab.yml --repo niakw/NiakVIO --ref main \
   -f publish_proposal=false
 ```
 
-Aucun run n'a été dispatché depuis la session du 25/12 : la sandbox n'a pas
-d'identifiants GitHub et la règle NO-GO impose un essai unique et borné.
+Un run réel a été dispatché le 25/12 après cette préparation (voir ci-dessous).
+
+## Résultat du run réel `hexa` du 25 décembre (négatif)
+
+- Dispatch borné : run `51854519249` (`brain-executed-causal-learning-dispatch.yml`)
+  sur `289f68256`, terminé `success` ; Learning Lab lié : run `51854618523`,
+  terminé `success`, artefact `17875067390`.
+- Traitement : `processedThisRun=["hexa"]`, `pendingProviders=["hexa"]`,
+  `retryProviders=["hexa"]` ; `targeted-lab-summary.json` a `providers=[]` et
+  `providerId=hexa`.
+- Mémoire d'expérience : profil `document_request_contract_mining_v6`,
+  signature `3c32c0eb787131113c41fd84`, `attempts=2`, `successes=0`,
+  `lastOutcome=rejected`, `lastReason=safety_gate:no_playable_proof`,
+  `executionObserved=false`, `generationAttemptObserved=false`.
+- Aucune réparation acceptée ni proposition de réparation pour `hexa` n'a été
+  produite (`repair-proposal.json` ne contient pas `hexa`). Le run vert atteste
+  l'exécution du workflow, pas une réparation.
+- Conclusion : **0 réparation certifiée**. La première frontière bloquante est
+  l'absence de preuve jouable après la stratégie ciblée (`safety_gate`), sans
+  génération ni exécution observée d'une mutation. Ne pas relancer la même
+  signature sans nouvelle hypothèse causale ni ouvrir de lot.
 
 ## Critères de sortie
 

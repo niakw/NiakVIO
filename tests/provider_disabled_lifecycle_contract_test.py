@@ -8,7 +8,12 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from manage_provider_lifecycle import RETENTION_DAYS, provider_artifacts, hold_archival_for_unverified_auto_off
+from manage_provider_lifecycle import (
+    RETENTION_DAYS,
+    provider_artifacts,
+    hold_archival_for_unverified_auto_off,
+    immediate_archive_for_unusable_credentials,
+)
 from current_provider_scope import pending_provider_ids
 
 manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
@@ -40,6 +45,17 @@ assert hold_archival_for_unverified_auto_off("auto_off_current_architecture_nonf
 assert hold_archival_for_unverified_auto_off("auto_off_current_architecture_regression")
 for terminal_reason in ("manual_off_test", "auto_off_upstream_shutdown", "auto_off_domain_authority_exhausted", "disabled"):
     assert not hold_archival_for_unverified_auto_off(terminal_reason), terminal_reason
+# Login or secret requirements are terminal for normal usage: archive at once.
+for credential_reason in ("disabled_requires_operator_credentials", "disabled_requires_login"):
+    assert immediate_archive_for_unusable_credentials(credential_reason), credential_reason
+for usable_reason in ("manual_off_test", "auto_off_upstream_shutdown", "disabled"):
+    assert not immediate_archive_for_unusable_credentials(usable_reason), usable_reason
+hdfull_state = state.get("archived", {}).get("hdfull") or {}
+assert hdfull_state.get("reason") == "disabled_requires_operator_credentials", hdfull_state
+assert hdfull_state.get("state") == "archived-provider-old", hdfull_state
+assert "hdfull" not in root_ids and "hdfull" not in pending, "HDFull must stay absent from current manifests"
+assert not (ROOT / "provider-disabled/hdfull--nuvio--3a76641949ba4d9b.js").exists()
+assert (ROOT / "provider-old/providers/hdfull--nuvio--3a76641949ba4d9b.js").is_file()
 
 assert state.get("retentionDays") == RETENTION_DAYS
 assert set(disabled)==set(ledger), (set(disabled),set(ledger))
@@ -124,7 +140,8 @@ assert "automation/provider-disabled-current-census-reactivation-latest.json" in
 # materialization authority. This keeps lifecycle aligned with the canonical
 # Global+France active byte ledger.
 lifecycle_source=(ROOT/"scripts/manage_provider_lifecycle.py").read_text(encoding="utf-8")
-assert "if day >= purge_day and not hold_archival_for_unverified_auto_off(reason):" in lifecycle_source
+assert "day >= purge_day or immediate_archive_for_unusable_credentials(reason)" in lifecycle_source
+assert '"disabled_requires_operator_credentials"' in lifecycle_source
 assert '"archiveHoldReason": "independent_negative_proof_pending"' in lifecycle_source
 assert "active providers missing from materialization ledger" in lifecycle_source
 assert "reconcile_materialization_from_active_bundles(apply=True)" in lifecycle_source

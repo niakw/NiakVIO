@@ -51,9 +51,21 @@ PROOF_GAP_AUTO_OFF_REASONS = frozenset({
     "auto_off_current_architecture_regression",
 })
 
+# A provider that needs an account, login or operator secrets is not usable.
+# It must be disabled and archived immediately; retention is only for providers
+# that were usable without credentials.
+IMMEDIATE_ARCHIVE_REASONS = frozenset({
+    "disabled_requires_operator_credentials",
+    "disabled_requires_login",
+})
+
 
 def hold_archival_for_unverified_auto_off(reason: str) -> bool:
     return str(reason or "").strip() in PROOF_GAP_AUTO_OFF_REASONS
+
+
+def immediate_archive_for_unusable_credentials(reason: str) -> bool:
+    return str(reason or "").strip() in IMMEDIATE_ARCHIVE_REASONS
 
 ROOT_MANIFEST = ROOT / "manifest.json"
 PROJECTION_MANIFESTS = (
@@ -576,7 +588,9 @@ def apply_lifecycle(root: Path = ROOT, *, day: date, apply: bool = False) -> dic
         purge_day = disabled_day + timedelta(days=RETENTION_DAYS)
         reason = str(row.get("disabledReason") or (record or {}).get("reason") or "disabled").strip()
 
-        if day >= purge_day and not hold_archival_for_unverified_auto_off(reason):
+        if (
+            day >= purge_day or immediate_archive_for_unusable_credentials(reason)
+        ) and not hold_archival_for_unverified_auto_off(reason):
             relocate_family(pid, DISABLED_DIR, ARCHIVE_PROVIDER_DIR, apply=apply)
             relocate_family(pid, ACTIVE_DIR, ARCHIVE_PROVIDER_DIR, apply=apply)
             relocate_bases(pid, DISABLED_BASE_DIR, ARCHIVE_BASE_DIR, apply=apply)

@@ -517,3 +517,17 @@ Le plan de clôture distingue désormais un candidat `healthy` non prouvé
 (`keep_for_candidate_proof_review`) au lieu de proposer le retrait de l'actif.
 Le provider reste désactivé ; aucune activation, mutation de production ou
 publication automatique n'a eu lieu.
+
+### Diagnostic de la réparation acceptée manquante (artefact `17873112570`)
+
+L'artefact du run `51847602210` montre pourquoi `accepted_repair_missing`
+reste présent : dans les deux tentatives, `repair-report.json` contient un seul
+round avec `generated_candidates=0`, `attempts=[]`, `accepted=[]` et
+`rejected=[]`, avec `final_counts={"healthy": 1}`. Le plan Brain est
+`playback_context_gap` / `action=probe-targeted-repair` avec
+`llmAdvisorApplied=false`. Le candidat étant déjà `healthy`, la boucle de
+réparation n'a aucun candidat à générer ; la preuve exige pourtant un événement
+de réparation acceptée lié au SHA candidat. La correction manuelle `.vtt` ne
+doit pas être requalifiée en réparation Brain. Sans mutation réelle produite
+par le pipeline sur un candidat non sain, la preuve reste rejetée ; la lane TV
+reste aussi non vérifiée faute d'identifiant source.

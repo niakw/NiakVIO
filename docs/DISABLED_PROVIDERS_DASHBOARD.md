@@ -5,7 +5,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 ## Résumé
 
-- Providers désactivés actuels : 2.
+- Providers désactivés actuels : 1.
 - Entrées dans la file d'observation des octets désactivés : 24.
 - Providers avec une observation live enregistrée : 24.
 - Providers désactivés actuels avec preuve de lecture : 0.
@@ -15,7 +15,6 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | Provider | État | Preuve | Santé de base | Santé candidat | Blocage | Learning | Prochain run |
 |---|---|---|---|---|---|---|---|
 | videasy | disabled | aucune preuve de lecture ; SHA fichier=171067a77cdd ; statut=live_unverified | inconnue | non observé | upstream_shutdown | non lancé | disabled_lifecycle_review_at_purge_after |
-| hdfull | disabled | aucune preuve de lecture ; SHA fichier=3a76641949ba ; statut=pending_learning | inconnue | non observé | operator_secrets_required | non lancé | operator_supplies_github_secrets_then_onboarding_quick_lab |
 
 ## File d'observation des octets désactivés
 
@@ -48,6 +47,6 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 ## Sources
 
-- File de récupération : census `51781261299`.
+- File de récupération : census `51847798548`.
 - Observations live : `automation/disabled-recovery-observations.json`.
 - Aucune activation, réparation ou publication n'est déclenchée par cette vue.

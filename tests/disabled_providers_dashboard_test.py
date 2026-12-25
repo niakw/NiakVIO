@@ -27,18 +27,15 @@ for row in observations_payload["observations"]:
     if provider:
         latest[provider] = row
 expected_observed = sorted(latest)
-assert payload["summary"]["currentDisabledCount"] == 2, payload["summary"]
+assert payload["summary"]["currentDisabledCount"] == 1, payload["summary"]
 assert payload["summary"]["recoveryQueueCount"] == 24, payload["summary"]
 assert payload["summary"]["observedProviderCount"] == len(expected_observed), payload["summary"]
 assert payload["summary"]["observedProviders"] == expected_observed
 assert payload["summary"]["currentDisabledWithMediaProof"] == 0
 
 current = {row["provider"]: row for row in payload["currentDisabled"]}
-assert set(current) == {"hdfull", "videasy"}, current
-assert current["hdfull"]["blocker"]["code"] == "operator_secrets_required"
-assert current["hdfull"]["nextRun"]["action"].startswith("operator_supplies_github_secrets")
-assert current["hdfull"]["productionExecutionAllowed"] is False
-assert current["hdfull"]["publicationAllowed"] is False
+assert set(current) == {"videasy"}, current
+assert "hdfull" not in current, "HDFull must be archived, not shown as current disabled"
 assert current["videasy"]["blocker"]["code"] == "upstream_shutdown"
 assert current["videasy"]["lifecycle"]["purgeAfter"] == "2026-12-31"
 assert current["videasy"]["catalog"]["fileSha256"] == current["videasy"]["provenance"]["sha256"]
@@ -132,15 +129,21 @@ for row in payload["currentDisabled"]:
 
 markdown = dashboard.render_markdown(payload)
 assert "Tableau de bord — providers désactivés" in markdown
-assert "HDFull" not in markdown or "hdfull" in markdown
-assert "| hdfull |" in markdown and "| videasy |" in markdown
-assert "operator_secrets_required" in markdown
+assert "| videasy |" in markdown
+assert "| hdfull |" not in markdown and "hdfull" not in markdown.lower()
 assert "51818921062" not in markdown
 assert "| Santé de base |" in markdown and "| Santé candidat |" in markdown
 assert "| Learning |" in markdown
-assert markdown.count("non lancé") >= 25
+expected_not_launched = sum(
+    1 for row in payload["currentDisabled"] if not row["learningLaunched"]
+) + sum(1 for row in payload["recoveryQueue"] if not row["learningLaunched"])
+assert markdown.count("non lancé") == expected_not_launched, (
+    markdown.count("non lancé"),
+    expected_not_launched,
+)
 assert "Aucune activation, réparation ou publication" in markdown
-assert "secret" not in markdown.lower() or "operator_secrets_required" in markdown
+assert "secret" not in markdown.lower()
+assert "login" not in markdown.lower()
 
 with tempfile.TemporaryDirectory() as tmp:
     json_out = Path(tmp) / "dashboard.json"

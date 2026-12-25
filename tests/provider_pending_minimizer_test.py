@@ -59,5 +59,5 @@ for pid in sorted(rows):
     )
     checked.append(pid)
 
-assert checked, "manifest contains no pending onboarding provider"
-print("PENDING_PROVIDER_MINIMIZER_OK providers=" + ",".join(checked))
+assert "hdfull" not in rows, "HDFull requires login and must be archived, not pending"
+print("PENDING_PROVIDER_MINIMIZER_OK providers=" + (",".join(checked) or "none"))

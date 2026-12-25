@@ -13,12 +13,12 @@
     "recoveryQueue": "automation/provider-disabled-recovery-queue.json",
     "reactivationLedger": "automation/provider-disabled-reactivation-ledger.json",
     "observations": "automation/disabled-recovery-observations.json",
-    "recoveryQueueCensusRunId": "51781261299",
+    "recoveryQueueCensusRunId": "51847798548",
     "recoveryQueueUpdatedAt": "2026-12-25",
     "lifecycleUpdatedAt": "2026-12-25"
   },
   "summary": {
-    "currentDisabledCount": 2,
+    "currentDisabledCount": 1,
     "recoveryQueueCount": 24,
     "observedProviderCount": 24,
     "observedProviders": [
@@ -123,79 +123,6 @@
         "automated": true,
         "dueDate": "2026-12-31",
         "reason": "Keep disabled through the retention window; review only on evidence of upstream recovery."
-      },
-      "productionExecutionAllowed": false,
-      "publicationAllowed": false,
-      "autoAdvanceAllowed": false
-    },
-    {
-      "provider": "hdfull",
-      "name": "🔗 HDFull",
-      "status": "disabled",
-      "inCurrentCatalog": true,
-      "catalog": {
-        "filename": "provider-disabled/hdfull--nuvio--3a76641949ba4d9b.js",
-        "fileSha256": "3a76641949ba4d9b60238ee15926502e1d54c1f7e35fc8e08d6a8d012288c8de",
-        "enabled": false,
-        "supportedTypes": [
-          "movie",
-          "tv",
-          "anime"
-        ],
-        "contentLanguage": [
-          "es",
-          "en"
-        ]
-      },
-      "provenance": {
-        "checkStatus": "pending_learning",
-        "activationMode": "onboarding_pending_learning",
-        "activationEligible": false,
-        "sha256": "3a76641949ba4d9b60238ee15926502e1d54c1f7e35fc8e08d6a8d012288c8de",
-        "publishedFilename": "provider-disabled/hdfull--nuvio--3a76641949ba4d9b.js",
-        "shaMatchesCurrentFile": true
-      },
-      "lifecycle": {
-        "state": null,
-        "reason": "",
-        "disabledAt": null,
-        "purgeAfter": null,
-        "manifestVisible": null
-      },
-      "recoveryQueue": {
-        "present": false,
-        "brainLabEligible": null,
-        "assetSha256": null,
-        "lastCensusStatus": null,
-        "lastDominantIssue": null
-      },
-      "healthStatus": null,
-      "learningLaunched": false,
-      "evidence": {
-        "proofStatus": "none",
-        "proofRunId": "",
-        "verifiedLanes": [],
-        "lastObservation": null,
-        "candidateHealthObserved": false,
-        "candidateHealthStatus": null,
-        "candidateStreamsPlayable": null,
-        "candidateSha256": null,
-        "candidateProofVerified": false
-      },
-      "candidateHealthObserved": false,
-      "candidateHealthStatus": null,
-      "candidateStreamsPlayable": null,
-      "candidateSha256": null,
-      "candidateProofVerified": false,
-      "blocker": {
-        "code": "operator_secrets_required",
-        "detail": "Provider stays behind /login without operator credentials or media reading proof."
-      },
-      "nextRun": {
-        "action": "operator_supplies_github_secrets_then_onboarding_quick_lab",
-        "automated": false,
-        "requiresOperatorAction": true,
-        "reason": "No automatic login, account creation or activation is allowed."
       },
       "productionExecutionAllowed": false,
       "publicationAllowed": false,
