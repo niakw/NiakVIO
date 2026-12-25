@@ -18,6 +18,7 @@ assert "return[pick]" not in src, "direct master playlist must not return before
 assert "return[directPlay]" not in src, "direct play must not return before server seeds"
 assert "add(directPlay)" in src and "servers.sort" in src
 assert "add(directSeed)" not in src
+assert 'host.indexOf("uqload.")<0' in src
 
 with tempfile.TemporaryDirectory() as tmp:
     provider = Path(tmp) / "wookafr.js"
@@ -77,8 +78,8 @@ globalThis.fetch = async function (url, options) {
     payload = json.loads(result.stdout.strip().splitlines()[-1])
     assert payload["playRequested"] is True, payload
     assert any("lecteurvideo.com/embed/abc" in url for url in payload["seeds"]), payload
-    assert any("strm1.uqload.vc/hls2/id/master.m3u8" in url for url in payload["rowUrls"]), payload
     assert any("lecteurvideo.com/embed/abc" in url for url in payload["rowUrls"]), payload
+    assert not any("strm1.uqload.vc" in url for url in payload["seeds"] + payload["rowUrls"]), payload
     assert not any("taunt/promo" in url for url in payload["seeds"] + payload["rowUrls"]), payload
 
 print("Wookafr current runtime resolve-seeds test passed")
