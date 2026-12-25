@@ -1,0 +1,76 @@
+# Prochaine preuve Brain — un seul représentant (25 décembre 2026)
+
+Ce document prépare le prochain essai de réparation Brain. Il n'est ni une
+preuve de lecture ni une autorisation de publication. Le compteur produit
+reste **0 réparation certifiée**. Les campagnes de masse restent suspendues
+tant qu'un représentant n'a pas franchi la frontière terminale.
+
+## État observé
+
+- `main` = `d0122641c` (lifecycle bot), après le correctif pending/release
+  `5.21.231` (`847867f7f`).
+- Dernier census persisté : run `51705582306`, source `a9f3403cd54c7`.
+  `hexa` et `flixer` y sont `NO PROOF` (`provider_network_zero_result×3`) et
+  présents dans les files de réparation.
+- Registre LEARN : `automation/provider-repair-learn-handoff-v1.json` conserve
+  sept handoffs avec `preferredProfile` (`hexa`, `fsharetv`, `hianime`, `flixer`,
+  `moviebite`, `neonflix`, `vidlink`) et `shuttletv` sans profil préféré.
+
+## Représentant retenu : `hexa`
+
+- Handoff : `owner=LEARN`, `status=pending`, `lastRepairRunId=50046709897`.
+- Profil préféré : `external_player_script_request_bootstrap_v1`.
+- Frontière : stage `player`, réponse joueur HTML avec 4 ressources script
+  (`cross_origin` + `same_origin`), cause `media_extraction_gap`,
+  `preferredReason=player_html_has_unfetched_same_origin_script_resources`.
+- Point fort : un enfant source-pinned exact reconstructible existe déjà
+  (`preferredSourceChildSha256=8f72a16df06d5d4aaeca122882fea8d613766ea3f3a44c543e8deb29eea9869f`).
+- Bytes publiés courants : `providers/hexa--nuvio--458b6d401efa823d.js`,
+  SHA-256 `458b6d401efa823d5eea247b8f1e00462d791bfaeb04c4baa9144f304e13c950`.
+
+## Blocage à connaître avant de dispatcher
+
+Le workflow `.github/workflows/brain-executed-causal-learning-dispatch.yml`
+(ajouté le 17/12, commit `eb8c47c6e`) n'est pas utilisable tel quel :
+
+- il exige pour chaque fournisseur
+  `sourceProviderArtifactSha256 == current_sha256(provider)` et
+  `lastRepairRunId == "50046709897"`, sur un lot complet de 8 ;
+- or les bytes publiés ont changé depuis le 17/12 (`458b6d40…` pour Hexa contre
+  `f3592e8a…` enregistré dans le handoff) ;
+- `hianime`, `moviebite`, `vidlink` ne sont plus dans les files éligibles
+  actuelles et `shuttletv` n'a plus de `preferredProfile` dans le registre.
+
+Le lancer en l'état échoue donc à sa propre validation. Ne pas le modifier ni
+le déclencher sans revoir sa politique de SHA, car son déclencheur `push`
+relance le workflow dès qu'on édite le fichier.
+
+## Une seule action admissible
+
+Un dispatch manuel, budgété, sur le seul `hexa`, avec les bytes courants et
+sans publication :
+
+```bash
+gh workflow run brain-learning-lab.yml --repo niakw/NiakVIO --ref main \
+  -f target_provider=hexa \
+  -f slot_remaining_minutes=25 \
+  -f slot_phase=1 \
+  -f architecture_force=false \
+  -f publish_proposal=false
+```
+
+Aucun run n'a été dispatché depuis la session du 25/12 : la sandbox n'a pas
+d'identifiants GitHub et la règle NO-GO impose un essai unique et borné.
+
+## Critères de sortie
+
+- **Succès** : un candidat nouveau généré, compilé, appliqué, rematérialisé et
+  rejoué sur les bytes publiés courants, puis une preuve terminale sur le client
+  officiel (média décodé, bonne identité, audio/sous-titres vérifiés). Cette
+  preuve reste obligatoire avant toute publication.
+- **Arrêt** : si la lecture reste négative, consigner `0 réparation` avec la
+  première frontière causale bloquante et le fingerprint négatif. Au plus deux
+  hypothèses nouvelles par signature, puis changer de représentant ou différer
+  la famille.
+- Ne jamais compter un workflow vert, un nombre de flux ou une génération comme
+  une réparation certifiée.

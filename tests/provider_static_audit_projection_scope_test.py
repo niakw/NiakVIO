@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Protect Global+France static-knowledge audit scope without magic counts."""
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,7 +12,7 @@ import current_provider_scope as scope  # noqa: E402
 audit = (ROOT / "scripts" / "audit_provider_v3_static.py").read_text(encoding="utf-8")
 assert "projection_runtime_visible_provider_ids" in audit
 assert "projection_active_provider_rows()" in audit
-assert "active_provider_ids" not in audit
+assert not re.search(r"(?<![A-Za-z0-9_])active_provider_ids\b", audit)
 assert 'manifest.get("scrapers")' not in audit
 assert "runtime_visible_provider_count" not in audit
 

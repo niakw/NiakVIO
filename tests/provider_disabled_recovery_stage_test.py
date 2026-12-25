@@ -52,6 +52,14 @@ assert "Clear residential exit before Brain model bootstrap" in workflow
 assert "sudo tailscale set --exit-node=" in workflow
 assert "Restore residential exit for provider recovery replay" in workflow
 assert "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=true" in workflow
+attest_block = workflow.split("      - name: Attest optional residential exit egress", 1)[1].split("      - name:", 1)[0]
+assert "continue-on-error: true" in attest_block
+assert "fail_open baseline-missing" in attest_block
+assert "fail_open egress-unverified" in attest_block
+assert "reason=$1" in attest_block
+assert "fail_open()" in attest_block
+assert "exit 0" in attest_block
+assert "exit 1" not in attest_block
 assert "--ephemeral-overrides" in workflow
 assert 'next_action="exact_playback_identity_replay"' in classifier
 assert 'next_action="bounded_learning_repair"' in classifier

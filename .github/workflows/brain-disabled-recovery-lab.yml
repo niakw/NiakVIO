@@ -176,7 +176,7 @@ jobs:
         id: residential_exit
         continue-on-error: true
         timeout-minutes: 3
-        if: ${{ env.TS_EXIT_NODE != '' }}
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -185,20 +185,26 @@ jobs:
 
       - name: Attest optional residential exit egress
         id: residential_verify
+        continue-on-error: true
         timeout-minutes: 2
-        if: ${{ env.TS_EXIT_NODE != '' }}
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
         shell: bash
         run: |
           set -euo pipefail
+          # Residential egress is optional: when the baseline or exit node is
+          # unavailable, keep ordinary GitHub egress and leave recovery active
+          # states unset instead of failing the disabled-provider observation.
+          fail_open() {
+            echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=false egress_attested=false reason=$1" >&2
+            timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1 || true
+            exit 0
+          }
           state="$RUNNER_TEMP/disabled_recovery_egress_state"
           if [ ! -s "$state" ]; then
-            echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=false egress_attested=false reason=baseline-missing" >&2
-            timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1 || true
-            exit 1
+            fail_open baseline-missing
           fi
           if ! python scripts/verify_waf_exit_route.py verify --state "$state" --attempts 3; then
-            timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1 || true
-            exit 1
+            fail_open egress-unverified
           fi
           echo "NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL=1" >> "$GITHUB_ENV"
           echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=true egress_attested=true"
