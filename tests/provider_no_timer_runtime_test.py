@@ -65,9 +65,61 @@ with tempfile.TemporaryDirectory() as tmp:
     test.write_text(runner, encoding="utf-8")
     subprocess.run(["node", str(test), str(provider)], check=True, timeout=5)
 
+# Real Nuvio QuickJS runtimes expose no timers. The compat shim must not inflate
+# the configured provider budget to an internal 55s host fallback; a provider
+# that already consumed its configured budget must stop before another fetch.
+budget_patched = mod.apply(
+    r'''
+"use strict";
+async function getStreams() {
+  await fetch("https://provider.example/first");
+  await fetch("https://provider.example/second");
+  return [{url:"https://media.example/budget.mp4"}];
+}
+module.exports={getStreams};
+''',
+    options={
+        "semantic_types": ["movie"],
+        "provider_timeout_ms": 25_000,
+        "tv_provider_timeout_ms": 25_000,
+        "fetch_slice_ms": 7_000,
+        "max_hard_failures": 3,
+        "supersede_settle_ms": 700,
+    },
+)
+budget_runner = r'''
+global.setTimeout=undefined;
+global.clearTimeout=undefined;
+global.__nuvioGlobalRuntimeCompatV1={revision:2,timerShim:true};
+global.navigator={userAgent:"Nuvio TV Android"};
+const realNow=Date.now.bind(Date);
+let calls=0;
+global.fetch=(url)=>{
+  calls+=1;
+  Date.now=()=>realNow()+26000;
+  return Promise.resolve({ok:true,status:200,url:String(url),headers:{get:()=>"video/mp4"},text:async()=>"",json:async()=>({})});
+};
+const p=require(process.argv[2]);
+(async()=>{
+  const rows=await p.getStreams("157336","movie");
+  if(!Array.isArray(rows)||rows.length!==0)throw new Error("timer-shim budget regression "+JSON.stringify(rows));
+  if(calls!==1)throw new Error("timer-shim provider budget kept fetching: calls="+calls);
+  console.log("NO_TIMER_BUDGET_OK");
+})().catch(e=>{console.error(e);process.exit(1)});
+'''
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    provider = root / "provider.js"
+    test = root / "test.js"
+    provider.write_text(budget_patched, encoding="utf-8")
+    test.write_text(budget_runner, encoding="utf-8")
+    subprocess.run(["node", str(test), str(provider)], check=True, timeout=5)
+
 source = PATCH.read_text(encoding="utf-8")
 assert 'if(typeof setTimeout!=="function"){await Promise.resolve();return}' in source
 assert 'typeof setTimeout!=="function"||slice<=0' in source
 assert 'typeof clearTimeout==="function"' in source
 assert 'Promise.race([base.apply(this,args),abortPromise])' in source
+assert 'function providerBudgetMs(){return tvRuntime()?Number(c.tvProviderTimeoutMs||25000):Number(c.providerTimeoutMs||25000)}' in source
+assert '__nuvioClientPluginTimeoutMs' not in source
 print("provider no-timer runtime contract passed")

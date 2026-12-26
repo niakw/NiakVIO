@@ -516,8 +516,7 @@ function requestAbortPromise(controller,requestToken){
 async function settlePrior(promise){if(!promise||typeof promise.then!=="function")return;try{if(typeof setTimeout!=="function"){await Promise.resolve();return}await Promise.race([promise,new Promise(function(resolve){setTimeout(resolve,Number(c.supersedeSettleMs||1200))})])}catch(_){}}
 function deadlineExpired(deadline){var n=Number(deadline);return Number.isFinite(n)&&n>0&&Date.now()>=n}
 function tvRuntime(){try{var ua=s(g&&g.navigator&&g.navigator.userAgent);return /NuvioTV|Android TV/i.test(ua)||(g&&g.__NUVIO_TV_RUNTIME__===true)}catch(_){return false}}
-function timerShimmed(){try{return !!(g&&g.__nuvioGlobalRuntimeCompatV1&&g.__nuvioGlobalRuntimeCompatV1.timerShim)}catch(_e){return false}}
-function providerBudgetMs(){var base=tvRuntime()?Number(c.tvProviderTimeoutMs||25000):Number(c.providerTimeoutMs||25000);if(timerShimmed()){var hostBudget=Number(g&&g.__nuvioClientPluginTimeoutMs)||55000;return Math.max(base,Math.min(55000,hostBudget))}return base}
+function providerBudgetMs(){return tvRuntime()?Number(c.tvProviderTimeoutMs||25000):Number(c.providerTimeoutMs||25000)}
 function providerFetchSliceMs(){var n=Number(c.fetchSliceMs||12000);return Number.isFinite(n)?Math.max(100,Math.min(n,15000)):12000}
 function hardHttpStatus(status){var n=Number(status||0);return n===400||n===401||n===403||n===408||n===410||n===425||n===429||n===451||n>=500}
 function budgetedFetch(original,deadline,requestToken,requestController){
