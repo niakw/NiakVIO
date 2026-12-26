@@ -47,6 +47,8 @@ rows = [
     {"name": "Provider row random token", "niakvioIdentitySeason": 0, "niakvioIdentityEpisode": 1, "url": "https://cdn.example/r6/AbC2x7XyZq_opaque.m3u8?s=s1.1234"},
     {"name": "Spartacus", "niakvioIdentitySeason": 1, "niakvioIdentityEpisode": 1, "url": "https://cdn.example/provenance-wrong-season.mp4"},
     {"title": "Example | Uqload [VF]", "season": 0, "episode": 1, "url": "https://strm2.uqload.vc/hls2/01/00802/abc2x7def_n/master.m3u8?t=abc"},
+    {"title": "Spartacus S00E01", "sourceEpisodeTitle": "Missio", "url": "https://cdn.example/source-episode-title.m3u8"},
+    {"title": "Spartacus S00E01", "sourceTitle": "Spartacus", "sourceName": "Server 1", "url": "https://cdn.example/source-series-title-only.m3u8"},
 ]
 compiled = core.apply(source.replace("ROWS", json.dumps(rows)), context={"provider_id": "example"})
 assert 'cross-client-player-page-identity-v20-url-path-consistency' in compiled
@@ -55,16 +57,31 @@ assert 'function exactSpecialEpisodeEvidence(row,q)' in compiled
 runner = compiled + """
 (async()=> {
   const assert=require('assert');
+  globalThis.TMDB_API_KEY='fixture-key';
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async(input,init)=>{
+    const url=String(input&&input.url||input);
+    if(url.indexOf('https://api.themoviedb.org/3/tv/46296/season/0/episode/1')===0){
+      return new Response(JSON.stringify({name:'Missio',original_name:'Missio'}),{status:200,headers:{'content-type':'application/json'}});
+    }
+    if(url.indexOf('https://api.themoviedb.org/3/tv/46296')===0){
+      return new Response(JSON.stringify({name:'Spartacus',original_name:'Spartacus'}),{status:200,headers:{'content-type':'application/json'}});
+    }
+    return originalFetch?originalFetch(input,init):new Response('',{status:404});
+  };
   const q=QUERY;
   const rows=await module.exports.getStreams(q);
   assert.deepEqual(rows.map(r=>r.url), [
     'https://cdn.example/Spartacus.S00E01.m3u8',
-    'https://cdn.example/correct-structured.m3u8',
     'https://cdn.example/correct-source-coordinate.m3u8',
-    'https://cdn.example/provenance-opaque.mp4',
-    'https://cdn.example/r6/AbC2x7XyZq_opaque.m3u8?s=s1.1234',
-    'https://strm2.uqload.vc/hls2/01/00802/abc2x7def_n/master.m3u8?t=abc'
+    'https://cdn.example/source-episode-title.m3u8'
   ], JSON.stringify(rows));
+  assert(!rows.some(r=>r.url==='https://cdn.example/correct-structured.m3u8'),
+    'caller/provider structured season=0 fields alone must not authenticate a special');
+  assert(!rows.some(r=>r.url==='https://cdn.example/provenance-opaque.mp4'),
+    'provider-declared provenance without source episode proof must not authenticate a special');
+  assert(!rows.some(r=>r.url==='https://cdn.example/source-series-title-only.m3u8'),
+    'the series title alone must not authenticate a special episode');
   assert(!rows.some(r=>r.url==='https://cdn.example/provenance-wrong-season.mp4'),
     'provider provenance with a contradicting season must be rejected');
   const s1=await module.exports.getStreams({...q,season:1});

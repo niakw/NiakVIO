@@ -106,7 +106,7 @@ async function cachedTmdb(q){try{var cache=g&&g.__nuvioTmdbMetadataCacheV1,key=k
 function signal(ms){try{if(typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function")return AbortSignal.timeout(Number(ms||c.tmdbTimeoutMs)||c.tmdbTimeoutMs)}catch(_e){}return null}
 async function jsonFetch(url){if(!g||typeof g.fetch!=="function"||!runtimeTmdbAllowed())return null;var nb=nativeFetchBridge(),sig=nb?null:signal(c.tmdbTimeoutMs);if(!nb&&!sig)return null;var init={headers:{Accept:"application/json"}};if(sig)init.signal=sig;try{var r=await g.fetch(url,init);if(!r||!r.ok)return null;return await r.json()}catch(_e){return null}}
 /* NUVIO_IDENTITY_SHARED_TMDB_CAPABILITY_V1 */
-async function tmdb(q){var titles=uniq([q.title]),episodeTitles=[],year=q.year,imdb=q.imdbId,key=runtimeTmdbKey();if(!/^\d+$/.test(q.tmdbId||""))return{titles:titles,episodeTitles:episodeTitles,year:year,imdbId:imdb};var k=kind(q),base="https://api.themoviedb.org/3/"+k+"/"+encodeURIComponent(q.tmdbId),d=await cachedTmdb(q),shared=false;if(!d){try{var getter=g&&g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){shared=true;var result=await getter({tmdbId:q.tmdbId,mediaType:k,tmdbNamespace:k,season:q.season,episode:q.episode});if(result&&result.state==="ok"&&result.metadata)d=result.metadata}}catch(_e){}}if(!d&&!shared&&key)d=await jsonFetch(base+"?api_key="+encodeURIComponent(key)+"&language=fr-FR&append_to_response=external_ids");if(d){var date=s(d.release_date||d.first_air_date);titles=uniq(titles.concat([d.title,d.name,d.original_title,d.original_name]));year=year||Number((date.match(/(?:19|20)\d{2}/)||[])[0]||0)||0;imdb=imdb||s(d.external_ids&&d.external_ids.imdb_id).toLowerCase()}return{titles:titles,episodeTitles:episodeTitles,year:year,imdbId:imdb}}
+async function tmdb(q){var titles=uniq([q.title]),episodeTitles=[],year=q.year,imdb=q.imdbId,key=runtimeTmdbKey();if(!/^\d+$/.test(q.tmdbId||""))return{titles:titles,episodeTitles:episodeTitles,year:year,imdbId:imdb};var k=kind(q),base="https://api.themoviedb.org/3/"+k+"/"+encodeURIComponent(q.tmdbId),d=await cachedTmdb(q),shared=false;if(!d){try{var getter=g&&g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){shared=true;var result=await getter({tmdbId:q.tmdbId,mediaType:k,tmdbNamespace:k,season:q.season,episode:q.episode});if(result&&result.state==="ok"&&result.metadata)d=result.metadata}}catch(_e){}}if(!d&&!shared&&key)d=await jsonFetch(base+"?api_key="+encodeURIComponent(key)+"&language=fr-FR&append_to_response=external_ids");if(d){var date=s(d.release_date||d.first_air_date);titles=uniq(titles.concat([d.title,d.name,d.original_title,d.original_name]));var cachedEpisodeTitle=s(d.expectedEpisodeTitle||d.episodeTitle||d.episode_title);if(cachedEpisodeTitle)episodeTitles=uniq(episodeTitles.concat([cachedEpisodeTitle]));year=year||Number((date.match(/(?:19|20)\d{2}/)||[])[0]||0)||0;imdb=imdb||s(d.external_ids&&d.external_ids.imdb_id).toLowerCase()}return{titles:titles,episodeTitles:episodeTitles,year:year,imdbId:imdb}}
 async function episodeJson(q,language){if(!episodic(q)||!q.hasSeason||q.season<0||q.episode<=0||!/^\d+$/.test(q.tmdbId||""))return null;var cache=null,cacheKey="episode:tv:"+q.tmdbId+":"+q.season+":"+q.episode+":"+language;try{cache=g&&g.__nuvioTmdbMetadataCacheV1;if(cache&&Object.prototype.hasOwnProperty.call(cache,cacheKey))return await cache[cacheKey]}catch(_e){}var key=runtimeTmdbKey();if(!key)return null;var url="https://api.themoviedb.org/3/tv/"+encodeURIComponent(q.tmdbId)+"/season/"+encodeURIComponent(q.season)+"/episode/"+encodeURIComponent(q.episode)+"?api_key="+encodeURIComponent(key)+"&language="+encodeURIComponent(language),pending=jsonFetch(url);try{if(cache)cache[cacheKey]=pending}catch(_e){}var value=await pending;try{if(cache){if(value)cache[cacheKey]=value;else delete cache[cacheKey]}}catch(_e){}return value}
 async function ensureEpisodeTitles(q,m){if(!episodic(q)||!q.hasSeason||q.season<0||q.episode<=0||m.__episodeTitlesLoaded)return m;m.__episodeTitlesLoaded=true;var eps=await Promise.all([episodeJson(q,"fr-FR"),episodeJson(q,"en-US")]);eps.forEach(function(ep){if(ep)m.episodeTitles=uniq((m.episodeTitles||[]).concat([ep.name,ep.original_name]))});return m}
 function episodeMarkers(v){
@@ -162,9 +162,6 @@ function exactSpecialEpisodeEvidence(row,q){
   // episode identity evidence, so never promote title/name-only markers.
   if(!episodic(q)||!q.hasSeason||q.season!==0||q.episode<=0)return true;
   if(!row||typeof row!=="object")return false;
-  var rs=observedEpisodeNumber(row,["season","seasonNumber","season_number","niakvioIdentitySeason"]);
-  var re=observedEpisodeNumber(row,["episode","episodeNumber","episode_number","niakvioIdentityEpisode"]);
-  if(rs===0&&re===q.episode)return true;
   // An actual source/file URL can carry an explicit episode path or query
   // coordinate. An opaque URL cannot establish S00 identity.
   var sources=identitySources(row).concat([s(row.url)]);
@@ -185,6 +182,22 @@ function exactSpecialEpisodeEvidence(row,q){
         var fileMarker=episode(sources[i]);
         if(fileMarker&&Number(fileMarker[1])===0&&Number(fileMarker[2])===q.episode)return true;
       }
+    }
+  }
+  // Provider-declared season/episode fields (including niakvioIdentitySeason)
+  // can be copied from the caller. They are NOT independent source proof.
+  // Accept a special only when the provider exposes a real source episode
+  // title that names the requested TMDB episode (never the series title).
+  var expectedLists=Array.isArray(q.__niakvioExpectedEpisodeTokens)?q.__niakvioExpectedEpisodeTokens:[];
+  if(!expectedLists.length)return false;
+  var fields=["sourceEpisodeTitle","episodeTitle","sourceTitle","sourceName","sourceLabel","player"];
+  for(var fi=0;fi<fields.length;fi++){
+    var text=withoutHosts(s(row[fields[fi]]),row);if(!text)continue;
+    var words=tokens(text);if(!words.length)continue;
+    for(var wi=0;wi<expectedLists.length;wi++){
+      var wanted=expectedLists[wi];if(!wanted.length)continue;
+      var all=true;for(var wj=0;wj<wanted.length;wj++)if(words.indexOf(wanted[wj])<0){all=false;break}
+      if(all)return true;
     }
   }
   return false;
@@ -252,7 +265,7 @@ function mediaUrlEpisodeContradicts(row,q){
   }
   return false;
 }
-async function mismatch(row,q,m,state){if(!exactSpecialEpisodeEvidence(row,q))return true;if(structuredEpisodeMismatch(row,q))return true;if(mediaUrlEpisodeContradicts(row,q))return true;if([row.sourceTitle,row.sourceDescription,row.sourceLabel,row.sourceName].some(function(v){return episodeCoordinateContradicts(v,q)}))return true;var ids=explicitIds(row);if(ids.tmdbId&&q.tmdbId&&ids.tmdbId!==q.tmdbId)return true;if(ids.imdbId&&(q.imdbId||m.imdbId)&&ids.imdbId!==(q.imdbId||m.imdbId))return true;var expected=expectedTokens(m),cands=explicitCandidates(row);for(var i=0;i<cands.length;i++)if(await candidateContradicts(cands[i],q,m,expected))return true;var pt=await playerPageTitle(row,state);if(pt&&await candidateContradicts({text:pt,kind:"player-page"},q,m,expected))return true;return false}
+async function mismatch(row,q,m,state){if(episodic(q)&&q.hasSeason&&q.season===0&&q.episode>0){await ensureEpisodeTitles(q,m);var showWords={},epTokens=[];(m.titles||[]).forEach(function(t){tokens(t).forEach(function(x){showWords[x]=1})});(m.episodeTitles||[]).forEach(function(t){var w=tokens(t).filter(function(x){return !showWords[x]});if(w.length)epTokens.push(w)});try{q.__niakvioExpectedEpisodeTokens=epTokens}catch(_e){}}if(!exactSpecialEpisodeEvidence(row,q))return true;if(structuredEpisodeMismatch(row,q))return true;if(mediaUrlEpisodeContradicts(row,q))return true;if([row.sourceTitle,row.sourceDescription,row.sourceLabel,row.sourceName].some(function(v){return episodeCoordinateContradicts(v,q)}))return true;var ids=explicitIds(row);if(ids.tmdbId&&q.tmdbId&&ids.tmdbId!==q.tmdbId)return true;if(ids.imdbId&&(q.imdbId||m.imdbId)&&ids.imdbId!==(q.imdbId||m.imdbId))return true;var expected=expectedTokens(m),cands=explicitCandidates(row);for(var i=0;i<cands.length;i++)if(await candidateContradicts(cands[i],q,m,expected))return true;var pt=await playerPageTitle(row,state);if(pt&&await candidateContradicts({text:pt,kind:"player-page"},q,m,expected))return true;return false}
 function install(o,k){if(!o||typeof o[k]!=="function"||o[k].__nuvioGlobalStreamIdentityV1)return false;var native=o[k];var wrap=async function(){var q=req(arguments),v=await native.apply(this,arguments),x=slot(v);if(!x||!x.list.length)return v;var m=await tmdb(q),kept=[],state={playerProbes:0,playerCache:{}};for(var i=0;i<x.list.length;i++)if(!(await mismatch(x.list[i],q,m,state)))kept.push(keepEpisodeBoundSubtitles(x.list[i],q,m));return rebuild(v,x,kept)};wrap.__nuvioGlobalStreamIdentityV1=true;o[k]=wrap;return true}
 var ok=false;try{if(typeof module!=="undefined"&&module.exports){ok=install(module.exports,"getStreams")||install(module.exports,"streams")}}catch(_e){}try{if(g&&typeof g.getStreams==="function"){if(ok&&typeof module!=="undefined"&&module.exports)g.getStreams=module.exports.getStreams;else install(g,"getStreams")}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);

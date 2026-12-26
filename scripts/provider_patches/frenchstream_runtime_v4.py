@@ -58,7 +58,9 @@ function movieRows(d){var out=[],seen={},players=d&&d.players;if(!players||typeo
   var keys=Object.keys(players);keys.sort(function(a,b){return hostRank(a)-hostRank(b)});
   for(var i=0;i<keys.length;i++){var host=keys[i];pushRows(out,seen,host,"default",players[host],0)}
   return out.slice(0,160)}
+function episodeTitle(d,ep){try{var m=d&&d.info&&(d.info[String(ep)]||d.info[ep]);return s(m&&(m.title||m.name))}catch(_e){return""}}
 function tvRows(d,ep){var out=[],seen={};if(!d||typeof d!=="object")return out;
+  var srcTitle=episodeTitle(d,ep);
   var langKeys=Object.keys(d).filter(function(k){return s(k).toLowerCase()!=="info"&&d[k]&&typeof d[k]==="object"});
   function lr(k){var x=s(k).toLowerCase();if(x==="vf")return 0;if(x==="vff"||x==="vfq")return 1;if(x==="default")return 2;if(x==="vostfr")return 3;if(x==="vo")return 4;return 10}
   langKeys.sort(function(a,b){return lr(a)-lr(b)});
@@ -73,6 +75,7 @@ function tvRows(d,ep){var out=[],seen={};if(!d||typeof d!=="object")return out;
       else pushRows(out,seen,host,lang,v,0);
     }
   }
+  if(srcTitle)for(var z=0;z<out.length;z++)out[z].sourceEpisodeTitle=srcTitle;
   return out.slice(0,160)}
 function langLabel(v){var x=s(v).toLowerCase();if(x==="vf"||x==="vff"||x==="vfq"||x==="default"||x==="truefrench")return"VF";if(x.indexOf("vostfr")>=0)return"VOSTFR";if(x==="vo"||x.indexOf("vo")===0)return"VO";return x?x.toUpperCase():"VO"}
 function hostLabel(v){var x=s(v).toLowerCase();if(x.indexOf("vidzy")>=0)return"Vidzy";if(x.indexOf("uqload")>=0)return"Uqload";if(x.indexOf("voe")>=0)return"Voe";if(x.indexOf("netu")>=0||x.indexOf("kakaflix")>=0)return"Netu";if(x.indexOf("premium")>=0)return"FSVID";if(x.indexOf("fsvid")>=0)return"FSVID";if(x.indexOf("dood")>=0||x.indexOf("playmogo")>=0)return"Dood";if(x.indexOf("filmoon")>=0)return"Filmoon";if(x==="mov"||x.indexOf("moviez")>=0)return"Moviez";return x?x.toUpperCase():"Direct"}
@@ -87,7 +90,7 @@ async function otherPlayer(row,ref,q){try{
   for(var i=0;i<found.length&&i<c.maxStreams;i++){
     var got=found[i];if(!got||!got.url)continue;
     var st={name:"Frenchstream | "+label,title:"Frenchstream | "+label+" ["+langLabel(row.lang)+"]",provider:"frenchstream",isDirect:true,quality:quality(got.text),language:langLabel(row.lang),url:got.url,headers:{"User-Agent":c.ua,"Referer":got.referer||row.url,"Accept":"*/*"},__nuvioCoreMediaProofV1:{url:got.url,kind:got.kind==="hls"?"hls":"mp4"}};
-    if(q.type!=="movie"){st.season=q.season;st.episode=q.episode}
+    if(q.type!=="movie"){st.season=q.season;st.episode=q.episode;if(row.sourceEpisodeTitle)st.sourceEpisodeTitle=row.sourceEpisodeTitle}
     out.push(st);
   }
   return out;

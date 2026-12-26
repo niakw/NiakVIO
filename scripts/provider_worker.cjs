@@ -867,7 +867,18 @@ function syntheticTmdbResponse(input, fixture = {}) {
     if (!title) return null;
     const year = Number(fixture.year) || null;
     let payload;
-    if (url.pathname.endsWith('/alternative_titles')) {
+    const episodeMatch = type === 'tv' ? /\/season\/(\d+)\/episode\/(\d+)\/?$/.exec(url.pathname) : null;
+    if (episodeMatch) {
+      const expectedDuration = Number(fixture.expectedDurationMinutes || 0);
+      payload = {
+        id: Number(id),
+        name: String(fixture.expectedEpisodeTitle || fixture.episodeTitle || '').trim() || title,
+        overview: '',
+        season_number: Number(episodeMatch[1]),
+        episode_number: Number(episodeMatch[2]),
+      };
+      if (expectedDuration > 0) payload.runtime = expectedDuration;
+    } else if (url.pathname.endsWith('/alternative_titles')) {
       payload = type === 'tv'
         ? { id: Number(id), results: [{ iso_3166_1: 'FR', title, type: '' }] }
         : { id: Number(id), titles: [{ iso_3166_1: 'FR', title, type: '' }] };
