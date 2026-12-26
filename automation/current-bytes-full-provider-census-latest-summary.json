@@ -83,12 +83,18 @@
     "webflix"
   ],
   "debugStageCounts": {
+    "provider_network_exception": 3,
     "provider_network_http_error": 4,
-    "provider_network_zero_result": 15,
-    "provider_waf_challenge": 14,
-    "timeout": 11
+    "provider_network_zero_result": 14,
+    "provider_waf_challenge": 15,
+    "provider_zero_before_provider_network": 1,
+    "timeout": 7
   },
   "debugStageProviders": {
+    "provider_network_exception": [
+      "videasy",
+      "youtitou"
+    ],
     "provider_network_http_error": [
       "moiflix",
       "watchott"
@@ -98,11 +104,11 @@
       "hexa",
       "neobam",
       "watchott",
-      "youtitou",
       "zone-streaming",
       "zone-telechargement"
     ],
     "provider_waf_challenge": [
+      "animejlprovider",
       "animeonsen",
       "cinetimes",
       "dulourd",
@@ -114,11 +120,12 @@
       "voirserie",
       "waveanime"
     ],
+    "provider_zero_before_provider_network": [
+      "1jour1film0626"
+    ],
     "timeout": [
       "1jour1film0626",
       "aniflix-uno",
-      "animejlprovider",
-      "videasy",
       "watch-cartoon-online",
       "zone-streaming"
     ]
@@ -291,22 +298,22 @@
   "partialOkCount": 0,
   "partialOkProviders": [],
   "providerCount": 74,
-  "rawMinusStateTestedCount": 10,
-  "runId": 51930611589,
+  "rawMinusStateTestedCount": 11,
+  "runId": 51931192873,
   "schemaVersion": 3,
   "scope": "merged-shards",
-  "stateTestedProviderCount": 13,
+  "stateTestedProviderCount": 12,
   "statusCounts": {
     "CHAIN REACHED": 2,
     "DISABLED": 1,
     "FULL OK": 51,
-    "HARNESS MISMATCH": 9,
+    "HARNESS MISMATCH": 10,
     "HARNESS/ENV BLOCKED": 1,
-    "NO PROOF": 9,
+    "NO PROOF": 8,
     "PROVIDER NETWORK BLOCKED": 1
   },
   "testedProviderCount": 23,
-  "triggerSha": "4cbffeb885ea5df18e7e23cb17c0cf48efa8f9e2",
+  "triggerSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
   "verifiedOutsideStateProviders": [],
   "verifiedProviderCount": 0,
   "verifiedProviders": [],
