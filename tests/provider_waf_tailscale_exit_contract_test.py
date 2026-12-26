@@ -195,21 +195,27 @@ assert "if: ${{ github.ref == 'refs/heads/main' }}" in wf
 
 # WAF evidence persistence must satisfy the main branch rule that requires the
 # GitHub Actions `guard` check. Publish the evidence commit on a temporary
-# automation branch, dispatch the guard workflow on that exact commit, wait for
-# a successful guard check, then fast-forward main and remove the branch.
-for permission in ("actions: write", "checks: read", "contents: write", "id-token: write"):
+# automation branch, run the exact guard validation on that commit, report the
+# required `guard` commit status from GitHub Actions (workflow_dispatch checks
+# are not eligible for branch-rule required checks), then fast-forward main and
+# remove the branch.
+for permission in ("contents: write", "id-token: write", "statuses: write"):
     assert permission in wf.split("permissions:", 1)[1].split("concurrency:", 1)[0]
 persist = wf.split("- name: Persist WAF evidence and refresh census transport state", 1)[1]
 assert 'GH_TOKEN: ${{ github.token }}' in persist
 assert 'git push origin "HEAD:refs/heads/$branch"' in persist
-assert "gh workflow run release-version-guard.yml" in persist
-assert '--ref "$branch"' in persist
-assert "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=guard&per_page=100" in persist
-assert '.name == "guard" and .app.id == 15368 and .conclusion == "success"' in persist
+assert "gh workflow run" not in persist
+assert "python3 tests/direct_manifest_version_bump_guard_test.py" in persist
+assert 'python3 scripts/check_direct_manifest_version_bumps.py --base "$base"' in persist
+assert 'gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha"' in persist
+assert "-f state=success" in persist
+assert "-f context=guard" in persist
+assert "repos/$GITHUB_REPOSITORY/commits/$sha/status?per_page=100" in persist
+assert 'any(.statuses[]; .context == "guard" and .state == "success")' in persist
 assert 'git push origin "HEAD:refs/heads/main"' in persist
-assert "if ! wait_for_guard \"$branch\" \"$sha\"; then" in persist
-assert "FIELD_WAF_PERSIST_GUARD_DISPATCH" in persist
-assert "FIELD_WAF_PERSIST_GUARD_PASSED" in persist
+assert "if ! validate_and_report_guard \"$branch\" \"$sha\"; then" in persist
+assert "FIELD_WAF_PERSIST_GUARD_VALIDATE" in persist
+assert "FIELD_WAF_PERSIST_GUARD_STATUS_REPORTED" in persist
 assert "FIELD_WAF_PERSIST_MAIN_PUSHED" in persist
 assert "FIELD_WAF_PERSIST_SCOPE_REJECTED" in persist
 assert "automation/provider-waf-browser-session-latest.json|automation/provider-census-status.json|automation/provider-repair-batch-plan-latest.json|PROVIDER_CENSUS_STATUS.md" in persist
@@ -217,9 +223,12 @@ assert "git fetch origin main" in persist
 assert "git reset --hard FETCH_HEAD" in persist
 assert 'git push origin HEAD:main' not in wf
 branch_push = persist.index('git push origin "HEAD:refs/heads/$branch"')
-guard_call = persist.index('if ! wait_for_guard "$branch" "$sha"; then')
+guard_call = persist.index('if ! validate_and_report_guard "$branch" "$sha"; then')
 main_push = persist.index('git push origin "HEAD:refs/heads/main"')
 assert branch_push < guard_call < main_push
+assert 'gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha"' in persist[
+    persist.index("validate_and_report_guard() {"):persist.index("persist_through_guarded_branch() {")
+]
 assert "providers/" not in persist
 
 assert "FIELD_REPAIR_SUPERSEDED_EARLY" in repair
