@@ -395,4 +395,29 @@ jp_r15 = run(
 )
 assert "age-jp-r15" in jp_r15["badgeIds"], jp_r15
 
+# 960x540 and runtime 540p map to the player-visible 480p bucket; HLS master
+# facts must use height (not width) when a resolution is present.
+q_540 = run(
+    "module.exports={getStreams:async()=>[{name:'French-stream',url:'https://media.example/master.m3u8',quality:'540p',resolution:'960x540'}]};\n",
+    "frenchstream",
+    "p.getStreams({mediaType:'movie',title:'Spartacus',year:2010}).then(v=>console.log(JSON.stringify(v[0])))",
+)
+assert q_540["quality"] == "480p", q_540
+assert q_540["title"] == "French-stream - 480p", q_540
+assert "480p-sd" in q_540["badgeIds"], q_540
+q_hls_540 = run(
+    "module.exports={getStreams:async()=>[{name:'French-stream',url:'https://media.example/master.m3u8',quality:'Auto',hlsMasterResolutions:['960x540'],hlsMasterQualities:['480p'],hlsMasterMaxResolution:'960x540'}]};\n",
+    "frenchstream",
+    "p.getStreams({mediaType:'movie',title:'Spartacus',year:2010}).then(v=>console.log(JSON.stringify(v[0])))",
+)
+assert q_hls_540["quality"] == "480p", q_hls_540
+assert q_hls_540["title"] == "French-stream - 480p", q_hls_540
+q_360 = run(
+    "module.exports={getStreams:async()=>[{name:'Kurage',url:'https://media.example/video',quality:'Auto',resolution:'640x360',height:360}]};\n",
+    "kurage",
+    "p.getStreams({mediaType:'movie',title:'Film'}).then(v=>console.log(JSON.stringify(v[0])))",
+)
+assert q_360["quality"] == "360p", q_360
+assert q_360["title"] == "Kurage - 360p", q_360
+
 print("global stream presentation V25+ language-role tests passed")

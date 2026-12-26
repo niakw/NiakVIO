@@ -22,7 +22,7 @@ FACTS_PATH = Path(__file__).with_name("global_stream_facts_v1.py")
 IDENTITY_PATH = Path(__file__).with_name("global_stream_identity_v1.py")
 PROVIDER_CATALOG_PATH = Path(__file__).resolve().parents[2] / "provider_catalog.json"
 BADGE_CATALOG_PATH = Path(__file__).resolve().parents[2] / "assets" / "badge_catalog_v12_complete.json"
-REVISION = "all-providers-client-projection-per-stream-audio-proof-v36"
+REVISION = "all-providers-client-projection-quality-height-v37"
 
 
 def _apply_module(path: Path, module_name: str, text: str, context: dict[str, Any]) -> str:
@@ -242,16 +242,16 @@ function enrichPlayerFacts(r){if(!r||typeof r!=="object")return r;var out=Object
 function blob(r){return [r&&r.name,r&&r.title,r&&r.size,r&&r.description,r&&r.quality,r&&r.resolution,r&&r.height,r&&r.width,r&&r.label,r&&r.language,r&&r.codec,r&&r.videoCodec,r&&r.audio,r&&r.audioCodec,r&&r.audioChannels,r&&r.channels,r&&r.audioSampleRate,r&&r.sampleRate,r&&r.frameRate,r&&r.fps,r&&r.sourceType,r&&r.releaseType,r&&r.format,r&&r.type,r&&r.mimeType,r&&r.hdr,r&&r.videoTech,r&&r.bitDepth,r&&r.subtitles,r&&r.sourceLabel,r&&r.filename,r&&r.edition,r&&r.releaseGroup,r&&r.release_group,r&&r.videoBitrate,r&&r.bitrate,r&&r.container,r&&r.encode,r&&r.indexer,r&&r.network,urlFacts(r)].map(s).join(" ")}
 function quality(r){
   var measured=[],hm=Array.isArray(r&&r.hlsMasterResolutions)?r.hlsMasterResolutions:[],hq=Array.isArray(r&&r.hlsMasterQualities)?r.hlsMasterQualities:[];
-  for(var qi=0;qi<hm.length;qi++){var mm=/\d{2,5}x(\d{2,5})/.exec(s(hm[qi]));if(mm)measured.push(Number(mm[1])||0)}
-  for(var qj=0;qj<hq.length;qj++){var qm=/\b(4320|2160|1440|1080|720|576|480|360|240)P?\b/i.exec(s(hq[qj]));if(qm)measured.push(Number(qm[1])||0)}
-  var mrm=/\d{2,5}x(\d{2,5})/.exec(s(r&&r.hlsMasterMaxResolution));if(mrm)measured.push(Number(mrm[1])||0);
-  if(measured.length){var mh=0;for(var mi=0;mi<measured.length;mi++)if(measured[mi]>mh)mh=measured[mi];if(mh>=4000)return"4320p";if(mh>=2000)return"2160p";if(mh>=1350)return"1440p";if(mh>=900)return"1080p";if(mh>=650)return"720p";if(mh>=540)return"576p";if(mh>=450)return"480p";if(mh>=330)return"360p";if(mh>=220)return"240p";}
-  var u=blob(r).toUpperCase(),best=0,m,re=/\b(4320|2160|1440|1080|720|576|480|360|240)P?\b/g;
+  for(var qi=0;qi<hm.length;qi++){var mm=/\d{2,5}x(\d{2,5})/.exec(s(hm[qi]));if(mm)measured.push(Number(mm[2])||0)}
+  for(var qj=0;qj<hq.length;qj++){var qm=/\b(4320|2160|1440|1080|720|576|540|480|360|240)P?\b/i.exec(s(hq[qj]));if(qm)measured.push(Number(qm[1])||0)}
+  var mrm=/\d{2,5}x(\d{2,5})/.exec(s(r&&r.hlsMasterMaxResolution));if(mrm)measured.push(Number(mrm[2])||0);
+  if(measured.length){var mh=0;for(var mi=0;mi<measured.length;mi++)if(measured[mi]>mh)mh=measured[mi];if(mh>=4000)return"4320p";if(mh>=2000)return"2160p";if(mh>=1350)return"1440p";if(mh>=900)return"1080p";if(mh>=650)return"720p";if(mh>=550)return"576p";if(mh>=450)return"480p";if(mh>=330)return"360p";if(mh>=220)return"240p";}
+  var u=blob(r).toUpperCase(),best=0,m,re=/\b(4320|2160|1440|1080|720|576|540|480|360|240)P?\b/g;
   if(/\b1080I\b/.test(u))return"1080i";
   if(/(?:\b8K\b|\b4320P?\b)/.test(u))best=4320;else if(/(?:\b4K\b|\b2160P?\b|\bUHD\b)/.test(u))best=2160;
   while((m=re.exec(u))!==null)best=Math.max(best,Number(m[1]||0)); if(/\b(?:FULL[ ._-]?HD|FHD)\b/.test(u))best=Math.max(best,1080); if(/\bHD\b/.test(u))best=Math.max(best,720); if(/\bSD\b/.test(u))best=Math.max(best,480);
-  var h=Number(r&&r.height||0);if(h>=4000)best=Math.max(best,4320);else if(h>=2000)best=Math.max(best,2160);else if(h>=1350)best=Math.max(best,1440);else if(h>=900)best=Math.max(best,1080);else if(h>=650)best=Math.max(best,720);else if(h>=540)best=Math.max(best,576);else if(h>=450)best=Math.max(best,480);else if(h>=330)best=Math.max(best,360);else if(h>=220)best=Math.max(best,240);
-  return best?String(best)+"p":"";
+  var h=Number(r&&r.height||0);if(h>=4000)best=Math.max(best,4320);else if(h>=2000)best=Math.max(best,2160);else if(h>=1350)best=Math.max(best,1440);else if(h>=900)best=Math.max(best,1080);else if(h>=650)best=Math.max(best,720);else if(h>=550)best=Math.max(best,576);else if(h>=450)best=Math.max(best,480);else if(h>=330)best=Math.max(best,360);else if(h>=220)best=Math.max(best,240);
+  if(best>=4000)return"4320p";if(best>=2000)return"2160p";if(best>=1350)return"1440p";if(best>=900)return"1080p";if(best>=650)return"720p";if(best>=550)return"576p";if(best>=450)return"480p";if(best>=330)return"360p";if(best>=220)return"240p";return"";
 }
 function language(r,meta,tracks){var original=languageCode(meta&&meta.originalLanguage),explicit=meaningful(r&&r.language)?s(r.language):"",u=explicit.toUpperCase();function isMulti(x){return /(?:^|[^A-Z0-9])MULTI(?:[- ]?AUDIO|LANG(?:UE)?S?)?(?:[^A-Z0-9]|$)|(?:^|[^A-Z0-9])DUAL(?:[- ]?AUDIO)?(?:[^A-Z0-9]|$)/.test(x)}function isVost(x){return /(?:^|[^A-Z0-9])VOSTFR(?:[^A-Z0-9]|$)|(?:^|[^A-Z0-9])VOST[ ._-]?FR(?:[^A-Z0-9]|$)|(?:^|[^A-Z0-9])VO[ ._-]?ST[ ._-]?FR(?:[^A-Z0-9]|$)/.test(x)}function isVo(x){return /(?:^|[^A-Z0-9])VO(?:[^A-Z0-9]|$)|(?:^|[^A-Z0-9])ORIGINAL(?:[ ._-]?(?:AUDIO|LANG(?:UAGE)?))?(?:[^A-Z0-9]|$)/.test(x)}if(isVost(u))return original||"";if(isMulti(u))return"";if(isVo(u))return original||"";var rows=Array.isArray(tracks)?tracks:[],audio=[];for(var i=0;i<rows.length;i++){if(String(rows[i]&&rows[i].role||"").toLowerCase()==="sub")continue;var tc=languageCode(rows[i]&&(rows[i].code||rows[i].tag||rows[i].label));if(tc&&audio.indexOf(tc)<0)audio.push(tc)}if(audio.length===1)return audio[0];if(audio.length>1)return"";var code=languageCode(explicit);if(code)return code;var groups=[r&&r.sourceLanguage,r&&r.source_language,r&&r.sourceLanguages,r&&r.source_languages];for(var j=0;j<groups.length;j++){var list=Array.isArray(groups[j])?groups[j]:[groups[j]];for(var z=0;z<list.length;z++){var sc=languageCode(list[z]);if(sc)return sc}}return""}
 function detailedLanguage(r,fallback){
