@@ -78,12 +78,25 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
  var wantYear=year(md);if(q.transport==="movie"&&(wantYear<1900||wantYear>2099))return[];
  var base=s(c.base).replace(/\/+$/,"");var providers=await providerList();if(!providers.length)return[];
  var out=[],seenUrl={},maxProviders=Math.min(Number(c.maxProviders)||40,providers.length),maxStreams=Number(c.maxStreams)||40;
- async function fetchProviderRows(provider){
+ function providerUrl(provider,season){
   var api=base+"/api/provider?provider="+encodeURIComponent(provider)+"&id="+encodeURIComponent(q.tmdbId);
-  if(q.transport==="tv")api+="&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode));
-  var r=await get(api,apiHeaders(),Math.max(Number(c.providerTimeout)||4000,3000));if(!r||!r.ok||!r.text)return{provider:provider,rows:[]};
+  if(q.transport==="tv")api+="&season="+encodeURIComponent(String(season))+"&episode="+encodeURIComponent(String(q.episode));
+  return api;
+ }
+ function rowSignature(rows){return (rows||[]).map(function(row){return s(row&&row.raw)}).sort().join("\n")}
+ async function fetchProviderRows(provider){
+  var r=await get(providerUrl(provider,q.season),apiHeaders(),Math.max(Number(c.providerTimeout)||4000,3000));if(!r||!r.ok||!r.text)return{provider:provider,rows:[]};
   var j=null;try{j=JSON.parse(r.text)}catch(_e){return{provider:provider,rows:[]}}if(!j||!j.data)return{provider:provider,rows:[]};
-  return{provider:provider,rows:sourceRows(j.data)};
+  var rows=sourceRows(j.data);
+  /* Some mirrors ignore season=0 and return the season-1 episode. Keep a
+     special only when its mirror returns sources distinct from season 1. */
+  if(rows.length&&q.transport==="tv"&&Number(q.season)===0){
+   var r1=await get(providerUrl(provider,1),apiHeaders(),Math.max(Number(c.providerTimeout)||4000,3000));
+   var j1=null;try{j1=r1&&r1.ok&&r1.text?JSON.parse(r1.text):null}catch(_e){j1=null}
+   var rows1=j1&&j1.data?sourceRows(j1.data):[];
+   if(rows1.length&&rowSignature(rows1)===rowSignature(rows))return{provider:provider,rows:[]};
+  }
+  return{provider:provider,rows:rows};
  }
  var providerResults=await Promise.all(providers.slice(0,maxProviders).map(fetchProviderRows));
  for(var pi=0;pi<providerResults.length&&out.length<maxStreams;pi++){

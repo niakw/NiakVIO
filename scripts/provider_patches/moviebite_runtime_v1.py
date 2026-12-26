@@ -84,7 +84,7 @@ var rows=payload.sources,out=[];for(var i=0;i<rows.length;i++){var row=rows[i]||
 if(out.length)return out}
 return[]}
 function scoreQuality(q){var l=s(q).toLowerCase();if(/1080/.test(l))return 5;if(/720/.test(l))return 4;if(/2160|4k/.test(l))return 3;if(/480/.test(l))return 2;return 1}
-async function resolve(args){var q=request(args);if(!q)return[];await fillMeta(q);
+async function resolve(args){var q=request(args);if(!q)return[];/* The Vidy/Wecollege backend does not expose verified TMDB specials (season 0) and returns a regular-season source for seasonId=0. Never relabel it as S00. */if(q.transport==="tv"&&q.season===0)return[];await fillMeta(q);
 var cat=await catalogue(q);if(!cat)return[];var srcTitle=s(cat.title),srcYear=Number(cat.year)||0;
 if(!srcTitle)return[];
 if(q.aliases.length&&!exactAlias(srcTitle,q))return[];
