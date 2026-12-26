@@ -30,6 +30,16 @@ replay={
             {"fixture_title":"another secret","status":"OK","debug_stage":"provider_returned_streams","debug_progress_stage":"chain_reached"},
         ],
         "debug_fetches":[{"url":"https://private.example/?token=must-not-persist"}],
+    },{
+        "provider_id":"vidnest","semantic_type":"movie","status":"no_streams",
+        "provider_artifact_sha256":"b"*64,
+        "debug_stage":"provider_network_http_error","raw":0,"playable":0,"verified":0,
+        "contradictions":0,"identity_safe":True,
+        "samples":[{"fixture_title":"third secret","status":"no_streams","debug_stage":"provider_network_http_error","debug_progress_stage":"none"}],
+        "debug_fetches":[
+            {"url":"https://vidnest.fun/api/stream?tmdb_id=42&token=must-not-persist","method":"GET","status":403,"challenge":""},
+            {"url":"https://api.themoviedb.org/3/movie/42?api_key=must-not-persist","method":"GET","status":401},
+        ],
     }],
     "machine":"must-not-persist",
     "publicIp":"203.0.113.99",
@@ -57,6 +67,18 @@ assert "203.0.113.99" not in serialized
 assert "debug_fetches" not in serialized
 assert "secret title" not in serialized
 assert "another secret" not in serialized
+vidnest=summary["rows"][1]
+assert "lastFailedFetch" not in summary["rows"][0],summary["rows"][0]
+trace=vidnest["lastFailedFetch"]
+assert trace["url"]=="https://vidnest.fun/api/stream?tmdb_id=42&token=redacted",trace
+assert trace["httpStatus"]==403,trace
+assert trace["error"]=="HttpStatusError",trace
+assert trace["errorCode"]=="",trace
+assert trace["challenge"]=="",trace
+log_lines=mod._failed_fetch_log_lines(summary)
+assert len(log_lines)==1 and "provider=vidnest" in log_lines[0],log_lines
+assert "http_status=403" in log_lines[0] and "url=https://vidnest.fun/api/stream?tmdb_id=42&token=redacted" in log_lines[0],log_lines
+assert "must-not-persist" not in repr(log_lines),log_lines
 assert summary["privacy"]["residentialPublicIpPersisted"] is False
 
 print("residential full-provider replay privacy contract passed")
