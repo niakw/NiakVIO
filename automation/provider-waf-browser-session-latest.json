@@ -6,12 +6,46 @@
   "targetCount": 145,
   "providerFilter": [],
   "attemptsPerTarget": 2,
-  "clientProfileMatrixEnabled": false,
+  "clientProfileMatrixEnabled": true,
   "clientProfiles": [
     {
       "id": "github-default-browser",
       "transportApproximation": "GitHub-hosted Chromium",
       "userAgent": "browser-default"
+    },
+    {
+      "id": "nuvio-tv-ua-browser",
+      "transportApproximation": "GitHub-hosted Chromium with audited NuvioTV default UA only",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContract": {
+        "httpStack": "OkHttp",
+        "proxyPolicy": "Proxy.NO_PROXY",
+        "dnsPolicy": "IPv4FirstDns",
+        "redirects": "HTTP+SSL enabled"
+      }
+    },
+    {
+      "id": "nuvio-tv-okhttp-jvm",
+      "transportApproximation": "GitHub JVM OkHttp 4.12.0 with audited NuvioTV PluginRuntime policy",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContractApproximation": {
+        "httpStack": "OkHttp 4.12.0",
+        "proxyPolicy": "Proxy.NO_PROXY",
+        "dnsPolicy": "IPv4FirstDns",
+        "redirects": "HTTP+SSL enabled",
+        "tlsRuntime": "GitHub JVM, not Android device"
+      }
+    },
+    {
+      "id": "nuvio-tv-direct-http-approx",
+      "transportApproximation": "GitHub libcurl with IPv4, NO_PROXY, redirects and audited NuvioTV UA",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContractApproximation": {
+        "httpStack": "libcurl-not-OkHttp",
+        "proxyPolicy": "NO_PROXY",
+        "dnsPolicy": "IPv4 only",
+        "redirects": "enabled"
+      }
     }
   ],
   "limitations": [
@@ -22,8 +56,8 @@
     "exact failed provider GET replay is transport differential evidence only; it cannot grant playback proof"
   ],
   "counts": {
-    "browser_challenge_observed": 2,
-    "browser_challenge_persisted": 25,
+    "browser_challenge_observed": 1,
+    "browser_challenge_persisted": 26,
     "browser_content_reached": 97,
     "browser_inconclusive": 12,
     "browser_timeout": 9
@@ -8423,11 +8457,11 @@
       ],
       "transportDiagnosis": "native_client_transport_differential",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 15390,
+      "durationMs": 12745,
       "transportReceipt": {
-        "sourceNiakvioSha": "b30eaacb0744603bd5cadedaf6398877904196a6",
-        "providerBundleSha256": "7be96a9fdf53a9617da1b0c567c0c4a270eab3a5769e4b45e383720ffaa107f2",
-        "runId": "51773173824",
+        "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+        "providerBundleSha256": "757d17e63421176355cfe628d917fb48a02ea18e5e9237d3a3b3a2ee2cabd07c",
+        "runId": "51931310376",
         "proofAuthority": false,
         "publicationAuthority": false
       },
@@ -9163,7 +9197,8 @@
       "attempts": [
         {
           "attempt": 1,
-          "outcome": "browser_timeout"
+          "outcome": "browser_challenge_observed",
+          "exitCode": 0
         },
         {
           "attempt": 2,
@@ -9177,12 +9212,13 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_challenge_observed",
+          "outcome": "browser_challenge_persisted",
           "attemptCount": 2,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_timeout"
+              "outcome": "browser_challenge_observed",
+              "exitCode": 0
             },
             {
               "attempt": 2,
@@ -9195,13 +9231,12 @@
         {
           "profile": "nuvio-tv-ua-browser",
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-          "outcome": "browser_content_reached",
+          "outcome": "browser_timeout",
           "attemptCount": 1,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_content_reached",
-              "exitCode": 0
+              "outcome": "browser_timeout"
             }
           ],
           "ordinarySessionReused": false
@@ -9279,18 +9314,17 @@
         "exitCode": 0
       },
       "contentProfiles": [
-        "nuvio-tv-ua-browser",
         "nuvio-tv-direct-http-approx",
         "nuvio-tv-okhttp-jvm",
         "nuvio-desktop-okhttp-jvm"
       ],
-      "transportDiagnosis": "content_reached_cross_transport",
+      "transportDiagnosis": "okhttp_content_browser_unproven",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 30085,
+      "durationMs": 22287,
       "transportReceipt": {
-        "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-        "providerBundleSha256": "5511c16fa812931f7a9600cd71bf93a0f97d59b5add287110d6e3d6e6470a491",
-        "runId": "51780480355",
+        "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+        "providerBundleSha256": "c701cc50ec9f72e73e93aa2c1f1e05932f281cbdf08fb070eaddf7e54818d06b",
+        "runId": "51931310376",
         "proofAuthority": false,
         "publicationAuthority": false
       },
@@ -10945,7 +10979,8 @@
       "attempts": [
         {
           "attempt": 1,
-          "outcome": "browser_timeout"
+          "outcome": "browser_challenge_observed",
+          "exitCode": 0
         },
         {
           "attempt": 2,
@@ -10959,12 +10994,13 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_challenge_observed",
+          "outcome": "browser_challenge_persisted",
           "attemptCount": 2,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_timeout"
+              "outcome": "browser_challenge_observed",
+              "exitCode": 0
             },
             {
               "attempt": 2,
@@ -11068,11 +11104,11 @@
       ],
       "transportDiagnosis": "content_reached_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 21776,
+      "durationMs": 12344,
       "transportReceipt": {
-        "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-        "providerBundleSha256": "dbc43ff17ebf75b98fe63fecc0f2e8d8336a06748ba2ec160d5a0a8752f888b3",
-        "runId": "51780480355",
+        "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+        "providerBundleSha256": "c5447554d476424cd856ba655b64282f571615ec2553e01469f3b8fa5267e0e9",
+        "runId": "51931310376",
         "proofAuthority": false,
         "publicationAuthority": false
       },
@@ -11139,7 +11175,8 @@
       "attempts": [
         {
           "attempt": 1,
-          "outcome": "browser_timeout"
+          "outcome": "browser_challenge_observed",
+          "exitCode": 0
         },
         {
           "attempt": 2,
@@ -11153,12 +11190,13 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_challenge_observed",
+          "outcome": "browser_challenge_persisted",
           "attemptCount": 2,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_timeout"
+              "outcome": "browser_challenge_observed",
+              "exitCode": 0
             },
             {
               "attempt": 2,
@@ -11262,11 +11300,11 @@
       ],
       "transportDiagnosis": "content_reached_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 21540,
+      "durationMs": 13078,
       "transportReceipt": {
-        "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-        "providerBundleSha256": "dbc43ff17ebf75b98fe63fecc0f2e8d8336a06748ba2ec160d5a0a8752f888b3",
-        "runId": "51780480355",
+        "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+        "providerBundleSha256": "c5447554d476424cd856ba655b64282f571615ec2553e01469f3b8fa5267e0e9",
+        "runId": "51931310376",
         "proofAuthority": false,
         "publicationAuthority": false
       },
@@ -21381,12 +21419,13 @@
       "challenge": "metadata-search-seed",
       "seedKind": "metadata-search",
       "seedRoute": "/recherche?q={query}",
-      "outcome": "browser_challenge_observed",
+      "outcome": "browser_challenge_persisted",
       "attemptCount": 2,
       "attempts": [
         {
           "attempt": 1,
-          "outcome": "browser_timeout"
+          "outcome": "browser_challenge_observed",
+          "exitCode": 0
         },
         {
           "attempt": 2,
@@ -21400,12 +21439,13 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_challenge_observed",
+          "outcome": "browser_challenge_persisted",
           "attemptCount": 2,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_timeout"
+              "outcome": "browser_challenge_observed",
+              "exitCode": 0
             },
             {
               "attempt": 2,
@@ -21518,13 +21558,13 @@
         "exitCode": 0
       },
       "contentProfiles": [],
-      "transportDiagnosis": "challenge_observed_unconfirmed",
+      "transportDiagnosis": "waf_persisted_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 20579,
+      "durationMs": 9584,
       "transportReceipt": {
-        "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-        "providerBundleSha256": "4237a3bbe41fc951aa5a5df92ecc469062339d30913ac243f6c7f8d61562f83c",
-        "runId": "51780480355",
+        "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+        "providerBundleSha256": "33c0fe2a553d7389f649be3b989b1697f190c703c835ed05658f1a23411a4649",
+        "runId": "51931310376",
         "proofAuthority": false,
         "publicationAuthority": false
       },
@@ -21726,11 +21766,11 @@
       "contentProfiles": [],
       "transportDiagnosis": "waf_persisted_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 6069,
+      "durationMs": 9326,
       "transportReceipt": {
-        "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-        "providerBundleSha256": "4237a3bbe41fc951aa5a5df92ecc469062339d30913ac243f6c7f8d61562f83c",
-        "runId": "51780480355",
+        "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+        "providerBundleSha256": "33c0fe2a553d7389f649be3b989b1697f190c703c835ed05658f1a23411a4649",
+        "runId": "51931310376",
         "proofAuthority": false,
         "publicationAuthority": false
       },
@@ -23569,19 +23609,13 @@
           "redirects": "enabled",
           "httpStack": "libcurl-not-OkHttp"
         },
-        "outcome": "direct_http_http_error",
-        "attemptCount": 2,
+        "outcome": "direct_http_content_reached",
+        "attemptCount": 1,
         "attempts": [
           {
             "attempt": 1,
-            "outcome": "direct_http_http_error",
-            "status": 502,
-            "exitCode": 0
-          },
-          {
-            "attempt": 2,
-            "outcome": "direct_http_http_error",
-            "status": 502,
+            "outcome": "direct_http_content_reached",
+            "status": 200,
             "exitCode": 0
           }
         ],
@@ -23600,18 +23634,13 @@
           "tlsRuntime": "GitHub JVM, not Android Conscrypt/device TLS",
           "safeRequestHeaderCount": 0
         },
-        "outcome": "okhttp_jvm_http_error",
-        "attemptCount": 2,
+        "outcome": "okhttp_jvm_content_reached",
+        "attemptCount": 1,
         "attempts": [
           {
             "attempt": 1,
-            "outcome": "okhttp_jvm_http_error",
-            "status": 502
-          },
-          {
-            "attempt": 2,
-            "outcome": "okhttp_jvm_http_error",
-            "status": 502
+            "outcome": "okhttp_jvm_content_reached",
+            "status": 200
           }
         ],
         "exitCode": 0
@@ -23629,32 +23658,30 @@
           "tlsRuntime": "GitHub JVM, not Android Conscrypt/device TLS",
           "safeRequestHeaderCount": 0
         },
-        "outcome": "okhttp_jvm_http_error",
-        "attemptCount": 2,
+        "outcome": "okhttp_jvm_content_reached",
+        "attemptCount": 1,
         "attempts": [
           {
             "attempt": 1,
-            "outcome": "okhttp_jvm_http_error",
-            "status": 502
-          },
-          {
-            "attempt": 2,
-            "outcome": "okhttp_jvm_http_error",
-            "status": 502
+            "outcome": "okhttp_jvm_content_reached",
+            "status": 200
           }
         ],
         "exitCode": 0
       },
       "contentProfiles": [
-        "nuvio-tv-ua-browser"
+        "nuvio-tv-ua-browser",
+        "nuvio-tv-direct-http-approx",
+        "nuvio-tv-okhttp-jvm",
+        "nuvio-desktop-okhttp-jvm"
       ],
-      "transportDiagnosis": "native_client_transport_differential",
+      "transportDiagnosis": "content_reached_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 7181,
+      "durationMs": 11453,
       "transportReceipt": {
-        "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-        "providerBundleSha256": "92c6d994d90b4c4a364add9519d3e399534c211cb72e2f9ee1a7263ecc3c3921",
-        "runId": "51780480355",
+        "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+        "providerBundleSha256": "8cc83c67d899a94e567a6ca88b23cef755e198ddec80f5092f0a93feef533f96",
+        "runId": "51931310376",
         "proofAuthority": false,
         "publicationAuthority": false
       },
@@ -29207,40 +29234,99 @@
       "available": false,
       "providerCount": 0,
       "refreshedProviders": [
+        "1jour1film0626",
+        "67movies",
+        "allwish",
+        "anidb",
+        "aniflix-uno",
+        "anikototv",
+        "anime-sama",
+        "animejlprovider",
         "animeonsen",
+        "animesalt",
+        "animesultra",
+        "animevost-fr",
+        "anisama",
+        "arrowtv",
+        "boredflix",
+        "chillflix",
+        "cinegram",
+        "cinemabz",
         "cinetimes",
+        "coflix",
+        "corsflix",
+        "documentary-area",
         "dulourd",
+        "emnexmovies",
+        "fexini",
         "film-a-revoir",
+        "flemmix",
+        "flixer",
         "franime",
         "french-anime",
+        "french-manga",
+        "frenchstream",
+        "fsharetv",
+        "fullanime",
+        "hianime",
         "ihavenotv",
+        "kehflix",
+        "kidraz",
+        "kurage",
+        "mallumv",
+        "meowtv",
+        "moiflix",
+        "moviebox",
+        "moviesmod",
+        "movish",
+        "movix-fr",
+        "movy",
+        "mugiwarastream",
+        "nakios",
+        "neko-sama",
+        "neobam",
+        "papadustream",
+        "primewire",
+        "pstream",
+        "purstream",
         "reanime-to",
+        "rivestream-app",
+        "rivestream-ru",
+        "sadisflix",
+        "sekai",
+        "showbox",
+        "shuttletv",
+        "skstream",
+        "videasy",
+        "vidfast",
+        "vidrock",
         "voirserie",
+        "vostfree",
+        "vuflix",
+        "watch-cartoon-online",
         "watchott",
-        "waveanime"
+        "waveanime",
+        "yflix",
+        "youtitou",
+        "zone-streaming",
+        "zone-telechargement"
       ],
       "replayedProviders": [],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
-      "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-      "runId": "51780480355",
+      "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+      "runId": "51931310376",
       "proofAuthority": false,
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "animeonsen",
-    "cinetimes",
-    "dulourd",
     "film-a-revoir",
     "franime",
-    "french-anime",
     "ihavenotv",
-    "reanime-to",
     "voirserie",
-    "watchott",
     "waveanime"
   ],
   "residentialExitNodeLastAttempt": {
@@ -29257,36 +29343,25 @@
     }
   },
   "freshRunReceipt": {
-    "sourceNiakvioSha": "e7774f78a7b849000a8379c4b07ebd247a1e3f56",
-    "runId": "51780480355",
-    "providerCount": 4,
+    "sourceNiakvioSha": "73098cc0cef31e30ff16a7b11bb7bdf25ca99b8a",
+    "runId": "51931310376",
+    "providerCount": 5,
     "proofAuthority": false,
     "publicationAuthority": false
   },
-  "currentRefreshProviderCount": 11,
-  "currentRefreshRowCount": 17,
+  "currentRefreshProviderCount": 5,
+  "currentRefreshRowCount": 7,
   "currentRefreshCounts": {
-    "browser_challenge_observed": 2,
     "browser_challenge_persisted": 2,
-    "browser_content_reached": 13
+    "browser_content_reached": 5
   },
-  "historicalRetainedRowCount": 128,
+  "historicalRetainedRowCount": 138,
   "historicalRetainedCounts": {
-    "browser_challenge_persisted": 23,
-    "browser_content_reached": 84,
+    "browser_challenge_observed": 1,
+    "browser_challenge_persisted": 24,
+    "browser_content_reached": 92,
     "browser_inconclusive": 12,
     "browser_timeout": 9
   },
-  "staleCurrentRowsSuppressedProviders": [
-    "animeonsen",
-    "cinetimes",
-    "dulourd",
-    "film-a-revoir",
-    "franime",
-    "french-anime",
-    "ihavenotv",
-    "voirserie",
-    "watchott",
-    "waveanime"
-  ]
+  "staleCurrentRowsSuppressedProviders": []
 }
