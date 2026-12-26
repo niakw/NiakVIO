@@ -275,14 +275,13 @@
       ],
       "blockerSource": "direct-http-marker-probe",
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ]
     },
     {
       "mediaPositiveLanes": [],
@@ -6091,13 +6090,12 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "52004711681-waf-transport",
-  "harnessEvidenceSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+  "harnessEvidenceRunId": "52007414415-waf-transport",
+  "harnessEvidenceSha": "c692b29747e642e8744e7e13397853915ffdf20b",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
     "aniflix-uno",
-    "animeonsen",
     "cinetimes",
     "dulourd",
     "french-anime",
@@ -6120,7 +6118,6 @@
   "residentialProviderReplayReclassifiedProviders": [
     "1jour1film0626",
     "aniflix-uno",
-    "animeonsen",
     "moiflix",
     "watchott",
     "youtitou",
@@ -7976,7 +7973,7 @@
         "providerArtifactSha256": "1cacdc4a30015368fb3408350aeacbd241204e438bb48810901d26b29641d1db",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_http_error",
+        "debugStage": "provider_waf_challenge",
         "sampleCount": 4,
         "sampleDebugStages": [
           "provider_network_http_error",
@@ -7994,6 +7991,13 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://nmovies.cc/?s=Captain+America+%3A+First+Avenger+2011",
+          "httpStatus": 403,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": "cloudflare"
+        },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
           "configuredTimeoutMs": 15000,
@@ -8002,9 +8006,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "1cacdc4a30015368fb3408350aeacbd241204e438bb48810901d26b29641d1db",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8014,10 +8018,9 @@
         "providerArtifactSha256": "1cacdc4a30015368fb3408350aeacbd241204e438bb48810901d26b29641d1db",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_http_error",
+        "debugStage": "provider_waf_challenge",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_http_error",
           "provider_waf_challenge"
         ],
         "sampleStatuses": [
@@ -8031,6 +8034,13 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://goodstream.cc/embed/plRppLt_aE?e=redacted",
+          "httpStatus": 403,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": "cloudflare"
+        },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
           "configuredTimeoutMs": 15000,
@@ -8039,9 +8049,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "1cacdc4a30015368fb3408350aeacbd241204e438bb48810901d26b29641d1db",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8974,24 +8984,29 @@
         "providerArtifactSha256": "d2df937c8121864be377873aba1ef0d1ca451c6f719f752e70dd936bcc7d6be4",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_http_error",
+        "debugStage": "provider_waf_challenge",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_http_error",
           "provider_waf_challenge"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only",
-          "none"
+          "lookup_only"
         ],
         "raw": 0,
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://goodstream.cc/embed/jYhdX_5hXa?e=redacted",
+          "httpStatus": 403,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": "cloudflare"
+        },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
           "configuredTimeoutMs": 15000,
@@ -9000,9 +9015,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "d2df937c8121864be377873aba1ef0d1ca451c6f719f752e70dd936bcc7d6be4",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9028,6 +9043,13 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://goodstream.cc/embed/z3Lc6B_hyr?e=redacted",
+          "httpStatus": 403,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": "cloudflare"
+        },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
           "configuredTimeoutMs": 15000,
@@ -9036,9 +9058,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "d2df937c8121864be377873aba1ef0d1ca451c6f719f752e70dd936bcc7d6be4",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9843,10 +9865,17 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://first.vidnest.fun/hollymoviehd/movie/106646",
+          "httpStatus": 530,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": ""
+        },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9872,10 +9901,17 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://first.vidnest.fun/rogflix/tv/1399/1/1",
+          "httpStatus": 530,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": ""
+        },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -10261,6 +10297,13 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://goodstream.cc/embed/AKW3Yh7XIQ?e=redacted",
+          "httpStatus": 403,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": "cloudflare"
+        },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
           "configuredTimeoutMs": 15000,
@@ -10269,9 +10312,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "8d65a629f36e5f822806073ce880d427568129884d869f7dcb5b77019f864452",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -10297,6 +10340,13 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
+        "lastFailedFetch": {
+          "url": "https://goodstream.cc/embed/GaxtNxuVqj?e=redacted",
+          "httpStatus": 403,
+          "error": "HttpStatusError",
+          "errorCode": "",
+          "challenge": "cloudflare"
+        },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
           "configuredTimeoutMs": 15000,
@@ -10305,9 +10355,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
+          "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
           "providerBundleSha256": "8d65a629f36e5f822806073ce880d427568129884d869f7dcb5b77019f864452",
-          "runId": "52004711681",
+          "runId": "52007414415",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -10606,8 +10656,8 @@
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
-      "sourceNiakvioSha": "3cdfbee095db7ba3bc9fc3bb2824a1aa8350e237",
-      "runId": "52004711681",
+      "sourceNiakvioSha": "c692b29747e642e8744e7e13397853915ffdf20b",
+      "runId": "52007414415",
       "proofAuthority": false,
       "publicationAuthority": false
     },
