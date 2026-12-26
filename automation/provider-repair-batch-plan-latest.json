@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "51876290379",
-  "sourceTriggerSha": "a124341d56a9cf2fb404e0cb3c97134c6cdb293c",
+  "sourceRunId": "51882573654",
+  "sourceTriggerSha": "f30645767fe2152acf9d1ab22c2ce6214e0e91de",
   "unresolvedProviderCount": 27,
   "identityProofProviderCount": 0,
   "identityProofLaneCount": 0,
@@ -120,7 +120,7 @@
     "zone-telechargement"
   ],
   "dynamicVariantFallbackUsed": false,
-  "groupCount": 15,
+  "groupCount": 14,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -165,6 +165,46 @@
         "french-anime",
         "voirserie",
         "waveanime"
+      ],
+      "freshMediaProtection": {},
+      "action": "Cloudflare challenge: use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "sourcePinnedDecoderWitnesses": {},
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
+      "groupId": "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge",
+      "repairScope": "cloudflare-bypass",
+      "runtimeFamilies": [
+        "html_scraper"
+      ],
+      "runtimeFamilySignature": "not-applicable",
+      "causalIssueSignature": "not-applicable",
+      "evidenceDepthSignature": "not-applicable",
+      "capabilityStrategy": "html_scraper",
+      "evidenceDepths": [
+        "lookup",
+        "none"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "harnessTransportClasses": [
+        "github-all-transports-challenged",
+        "native-policy-reachable"
+      ],
+      "transportSignature": "not-applicable",
+      "blockerClass": "cloudflare-challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "providerCount": 3,
+      "providers": [
+        "animejlprovider",
+        "ihavenotv",
+        "reanime-to"
       ],
       "freshMediaProtection": {},
       "action": "Cloudflare challenge: use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
@@ -248,45 +288,6 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge",
-      "repairScope": "cloudflare-bypass",
-      "runtimeFamilies": [
-        "html_scraper"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "html_scraper",
-      "evidenceDepths": [
-        "lookup",
-        "none"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "github-all-transports-challenged",
-        "native-policy-reachable"
-      ],
-      "transportSignature": "not-applicable",
-      "blockerClass": "cloudflare-challenge",
-      "blockerHandler": "cloudflare-bypass",
-      "providerCount": 2,
-      "providers": [
-        "ihavenotv",
-        "reanime-to"
-      ],
-      "freshMediaProtection": {},
-      "action": "Cloudflare challenge: use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
       "groupId": "variant-coverage|html_scraper|runtime:html_scraper|issue:none|depth:chain",
       "repairScope": "variant-coverage",
       "runtimeFamilies": [
@@ -335,7 +336,7 @@
       "evidenceDepthSignature": "not-applicable",
       "capabilityStrategy": "mixed_embed_resolver",
       "evidenceDepths": [
-        "none"
+        "lookup"
       ],
       "dominantIssues": [
         "waf_challenge"
@@ -386,40 +387,6 @@
       ],
       "freshMediaProtection": {},
       "action": "final census NO PROOF remains repair/Learning-owned; issue-only WAF/network text cannot recreate harness or transport ownership",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:none",
-      "repairScope": "learning",
-      "runtimeFamilies": [
-        "html_scraper"
-      ],
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "timeout",
-      "evidenceDepthSignature": "none",
-      "capabilityStrategy": "html_scraper",
-      "evidenceDepths": [
-        "none"
-      ],
-      "dominantIssues": [
-        "timeout"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "blockerClass": "",
-      "blockerHandler": "",
-      "providerCount": 1,
-      "providers": [
-        "animejlprovider"
-      ],
-      "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
