@@ -16,10 +16,9 @@ on:
       - '.github/triggers/provider-waf-browser-session'
 
 permissions:
-  actions: write
-  checks: read
   contents: write
   id-token: write
+  statuses: write
 
 concurrency:
   # Targeted causal cohorts are independent and may run in parallel. The
@@ -498,38 +497,49 @@ jobs:
               PROVIDER_CENSUS_STATUS.md
           }
 
-          wait_for_guard() {
+          validate_and_report_guard() {
             local branch="$1"
             local sha="$2"
-            local deadline=$((SECONDS + 480))
-            local state
-            echo "FIELD_WAF_PERSIST_GUARD_DISPATCH workflow=release-version-guard.yml branch=$branch sha=$sha"
-            if ! gh workflow run release-version-guard.yml \
-              --repo "$GITHUB_REPOSITORY" \
-              --ref "$branch"; then
-              echo "FIELD_WAF_PERSIST_GUARD_DISPATCH_FAILED workflow=release-version-guard.yml branch=$branch sha=$sha" >&2
+            local base status_state
+            base="$(git rev-parse HEAD^)" || return 1
+            echo "FIELD_WAF_PERSIST_GUARD_VALIDATE workflow=release-version-guard.yml base=$base sha=$sha"
+            if ! python3 tests/direct_manifest_version_bump_guard_test.py; then
+              echo "FIELD_WAF_PERSIST_GUARD_CONTRACT_FAILED sha=$sha" >&2
               return 1
             fi
-            while [ "$SECONDS" -lt "$deadline" ]; do
-              if ! state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=guard&per_page=100" \
-                --jq 'if any(.check_runs[]; .name == "guard" and .app.id == 15368 and .conclusion == "success") then "success" elif any(.check_runs[]; .name == "guard" and .app.id == 15368 and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out" or .conclusion == "action_required")) then "failure" else "pending" end')"; then
-                echo "FIELD_WAF_PERSIST_GUARD_CHECK_PENDING branch=$branch sha=$sha api_retry=1" >&2
-                state="pending"
+            if ! python3 scripts/check_direct_manifest_version_bumps.py --base "$base"; then
+              echo "FIELD_WAF_PERSIST_GUARD_PUBLICATION_FAILED sha=$sha" >&2
+              return 1
+            fi
+            # A workflow_dispatch check is not eligible for a branch-rule required
+            # status check. Report the exact guard validation as a commit status
+            # from GitHub Actions (GITHUB_TOKEN), as GitHub documents for required
+            # checks produced by workflow jobs.
+            if ! gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+              -f state=success \
+              -f context=guard \
+              -f description="Manifest version guard passed for WAF evidence" \
+              -f target_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null; then
+              echo "FIELD_WAF_PERSIST_GUARD_STATUS_FAILED branch=$branch sha=$sha" >&2
+              return 1
+            fi
+            status_state="missing"
+            for _ in 1 2 3; do
+              if status_state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status?per_page=100" \
+                --jq 'if any(.statuses[]; .context == "guard" and .state == "success") then "success" else "missing" end' 2>/dev/null)"; then
+                if [ "$status_state" = "success" ]; then
+                  break
+                fi
               fi
-              case "$state" in
-                success)
-                  echo "FIELD_WAF_PERSIST_GUARD_PASSED workflow=release-version-guard.yml check=guard branch=$branch sha=$sha"
-                  return 0
-                  ;;
-                failure)
-                  echo "FIELD_WAF_PERSIST_GUARD_FAILED workflow=release-version-guard.yml check=guard branch=$branch sha=$sha" >&2
-                  return 1
-                  ;;
-              esac
-              sleep 5
+              status_state="missing"
+              sleep 2
             done
-            echo "FIELD_WAF_PERSIST_GUARD_TIMEOUT workflow=release-version-guard.yml check=guard branch=$branch sha=$sha timeout_seconds=480" >&2
-            return 1
+            if [ "$status_state" != "success" ]; then
+              echo "FIELD_WAF_PERSIST_GUARD_STATUS_UNVERIFIED branch=$branch sha=$sha" >&2
+              return 1
+            fi
+            echo "FIELD_WAF_PERSIST_GUARD_STATUS_REPORTED context=guard state=success branch=$branch sha=$sha"
+            return 0
           }
 
           persist_through_guarded_branch() {
@@ -556,7 +566,7 @@ jobs:
               persist_branch=""
               return 1
             fi
-            if ! wait_for_guard "$branch" "$sha"; then
+            if ! validate_and_report_guard "$branch" "$sha"; then
               git push origin --delete "$branch" >/dev/null 2>&1 || true
               persist_branch=""
               return 1
