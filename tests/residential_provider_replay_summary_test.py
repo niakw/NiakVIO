@@ -37,7 +37,7 @@ replay={
         "contradictions":0,"identity_safe":True,
         "samples":[{"fixture_title":"third secret","status":"no_streams","debug_stage":"provider_network_http_error","debug_progress_stage":"none"}],
         "debug_fetches":[
-            {"url":"https://vidnest.fun/api/stream?tmdb_id=42&token=must-not-persist","method":"GET","status":403,"challenge":""},
+            {"url":"https://vidnest.fun/api/stream?tmdb_id=42&token=must-not-persist&e=OpaqueEmbedToken1234567890abcdef","method":"GET","status":403,"challenge":""},
             {"url":"https://api.themoviedb.org/3/movie/42?api_key=must-not-persist","method":"GET","status":401},
         ],
     }],
@@ -70,14 +70,15 @@ assert "another secret" not in serialized
 vidnest=summary["rows"][1]
 assert "lastFailedFetch" not in summary["rows"][0],summary["rows"][0]
 trace=vidnest["lastFailedFetch"]
-assert trace["url"]=="https://vidnest.fun/api/stream?tmdb_id=42&token=redacted",trace
+assert trace["url"]=="https://vidnest.fun/api/stream?tmdb_id=42&token=redacted&e=redacted",trace
+assert "OpaqueEmbedToken1234567890abcdef" not in serialized
 assert trace["httpStatus"]==403,trace
 assert trace["error"]=="HttpStatusError",trace
 assert trace["errorCode"]=="",trace
 assert trace["challenge"]=="",trace
 log_lines=mod._failed_fetch_log_lines(summary)
 assert len(log_lines)==1 and "provider=vidnest" in log_lines[0],log_lines
-assert "http_status=403" in log_lines[0] and "url=https://vidnest.fun/api/stream?tmdb_id=42&token=redacted" in log_lines[0],log_lines
+assert "http_status=403" in log_lines[0] and "url=https://vidnest.fun/api/stream?tmdb_id=42&token=redacted&e=redacted" in log_lines[0],log_lines
 assert "must-not-persist" not in repr(log_lines),log_lines
 assert summary["privacy"]["residentialPublicIpPersisted"] is False
 
