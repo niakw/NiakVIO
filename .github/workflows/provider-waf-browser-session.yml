@@ -16,6 +16,8 @@ on:
       - '.github/triggers/provider-waf-browser-session'
 
 permissions:
+  actions: write
+  checks: read
   contents: write
   id-token: write
 
@@ -422,15 +424,27 @@ jobs:
       - name: Persist WAF evidence and refresh census transport state
         if: ${{ github.ref == 'refs/heads/main' }}
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           cp automation/provider-waf-browser-session-latest.json /tmp/provider-waf-cohort-evidence.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          persist_branch=""
+          cleanup_persist_branch() {
+            if [ -n "${persist_branch:-}" ]; then
+              git push origin --delete "$persist_branch" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup_persist_branch EXIT
+
           rebuild_on_latest_main() {
+            # Fetch the exact remote tip into FETCH_HEAD. A bare `git fetch origin main`
+            # does not reliably advance the local origin/main remote-tracking ref.
             git fetch origin main
-            git reset --hard origin/main
+            git reset --hard FETCH_HEAD
             mkdir -p automation
             test -s automation/provider-census-status.json
 
@@ -484,18 +498,90 @@ jobs:
               PROVIDER_CENSUS_STATUS.md
           }
 
-          rebuild_on_latest_main
-          git diff --cached --quiet && exit 0
-          git commit -m "ci(waf): persist transport evidence and refresh census"
+          wait_for_guard() {
+            local branch="$1"
+            local sha="$2"
+            local deadline=$((SECONDS + 480))
+            local state
+            echo "FIELD_WAF_PERSIST_GUARD_DISPATCH workflow=release-version-guard.yml branch=$branch sha=$sha"
+            if ! gh workflow run release-version-guard.yml \
+              --repo "$GITHUB_REPOSITORY" \
+              --ref "$branch"; then
+              echo "FIELD_WAF_PERSIST_GUARD_DISPATCH_FAILED workflow=release-version-guard.yml branch=$branch sha=$sha" >&2
+              return 1
+            fi
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              if ! state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=guard&per_page=100" \
+                --jq 'if any(.check_runs[]; .name == "guard" and .app.id == 15368 and .conclusion == "success") then "success" elif any(.check_runs[]; .name == "guard" and .app.id == 15368 and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out" or .conclusion == "action_required")) then "failure" else "pending" end')"; then
+                echo "FIELD_WAF_PERSIST_GUARD_CHECK_PENDING branch=$branch sha=$sha api_retry=1" >&2
+                state="pending"
+              fi
+              case "$state" in
+                success)
+                  echo "FIELD_WAF_PERSIST_GUARD_PASSED workflow=release-version-guard.yml check=guard branch=$branch sha=$sha"
+                  return 0
+                  ;;
+                failure)
+                  echo "FIELD_WAF_PERSIST_GUARD_FAILED workflow=release-version-guard.yml check=guard branch=$branch sha=$sha" >&2
+                  return 1
+                  ;;
+              esac
+              sleep 5
+            done
+            echo "FIELD_WAF_PERSIST_GUARD_TIMEOUT workflow=release-version-guard.yml check=guard branch=$branch sha=$sha timeout_seconds=480" >&2
+            return 1
+          }
+
+          persist_through_guarded_branch() {
+            local attempt="$1"
+            local branch="automation/waf-evidence-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT:-1}-${attempt}"
+            local sha changed_paths changed_path
+            sha="$(git rev-parse HEAD)" || return 1
+            changed_paths="$(git diff --name-only HEAD^ HEAD)" || return 1
+            while IFS= read -r changed_path; do
+              [ -n "$changed_path" ] || continue
+              case "$changed_path" in
+                automation/provider-waf-browser-session-latest.json|automation/provider-census-status.json|automation/provider-repair-batch-plan-latest.json|PROVIDER_CENSUS_STATUS.md) ;;
+                *)
+                  echo "FIELD_WAF_PERSIST_SCOPE_REJECTED path=$changed_path" >&2
+                  return 1
+                  ;;
+              esac
+            done <<< "$changed_paths"
+
+            echo "FIELD_WAF_PERSIST_BRANCH_PUSH branch=$branch sha=$sha"
+            persist_branch="$branch"
+            if ! git push origin "HEAD:refs/heads/$branch"; then
+              echo "FIELD_WAF_PERSIST_BRANCH_PUSH_FAILED branch=$branch sha=$sha" >&2
+              persist_branch=""
+              return 1
+            fi
+            if ! wait_for_guard "$branch" "$sha"; then
+              git push origin --delete "$branch" >/dev/null 2>&1 || true
+              persist_branch=""
+              return 1
+            fi
+            if ! git push origin "HEAD:refs/heads/main"; then
+              echo "FIELD_WAF_PERSIST_MAIN_PUSH_REJECTED branch=$branch sha=$sha" >&2
+              git push origin --delete "$branch" >/dev/null 2>&1 || true
+              persist_branch=""
+              return 1
+            fi
+            echo "FIELD_WAF_PERSIST_MAIN_PUSHED branch=$branch sha=$sha"
+            git push origin --delete "$branch" >/dev/null 2>&1 || true
+            persist_branch=""
+            return 0
+          }
 
           for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
-              exit 0
-            fi
-            echo "WAF/census persistence raced main; rebuilding on latest main attempt $attempt/3" >&2
             rebuild_on_latest_main
             git diff --cached --quiet && exit 0
             git commit -m "ci(waf): persist transport evidence and refresh census"
+            if persist_through_guarded_branch "$attempt"; then
+              exit 0
+            fi
+            echo "WAF/census persistence attempt $attempt/3 failed; rebuilding on latest main" >&2
+            sleep 3
           done
-          echo "WAF/census persistence failed after 3 main-rebase retries" >&2
+          echo "WAF/census persistence failed after 3 guarded main attempts" >&2
           exit 1
