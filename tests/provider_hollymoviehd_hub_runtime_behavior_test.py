@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """HollyMovieHD shared hub runtime contract (published bundle block).
 
-Exercises the exact published runtime block from the active HollyMovieHD
-bundle with a deterministic fetch/crawler mock. Cases cover:
-- Spartacus: Gods of the Arena S00E02 via the direct season-0 episode route
-- season-0 episode discovery through the /series/<slug>-season-0 route
-- movie resolution (Inception, 2010)
-- mirror fallback when the primary host is Cloudflare-blocked
-- exhaustive mirror ordering when every mirror is blocked
-- wrong TMDB identity and wrong IMDb identity rejection without AJAX
+Executes the exact published shared runtime block from the active YESHD,
+NMovies and HollyMovieHD bundles with a deterministic fetch/crawler mock.
+The three providers share the same WordPress/AJAX runtime but have distinct
+mirror orders, names and provider ids. Cases cover direct season-0 episodes,
+series fallback, movies, mirror fallback, all-mirrors-blocked, wrong TMDB
+identity and wrong IMDb identity rejection.
 """
 from __future__ import annotations
 
@@ -16,6 +14,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX_ID = "PROVIDER.GENERIC.HOLLYMOVIEHD_HUB.RUNTIME.V1"
@@ -24,25 +23,34 @@ END = f"/* CLOSEFIX:{FIX_ID} */"
 MARKER = "NIAKVIO_HOLLYMOVIEHD_HUB_RUNTIME_V1"
 LEGO_PATH = "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py"
 
-EXPECTED_BASES = {
-    "yeshd": [
-        "https://yeshd.net",
-        "https://nmovies.cc",
-        "https://hollymoviehd.cc",
-        "https://novamovie.net",
-    ],
-    "nmovies": [
-        "https://nmovies.cc",
-        "https://yeshd.net",
-        "https://hollymoviehd.cc",
-        "https://novamovie.net",
-    ],
-    "hollymoviehd": [
-        "https://hollymoviehd.cc",
-        "https://yeshd.net",
-        "https://novamovie.net",
-        "https://nmovies.cc",
-    ],
+EXPECTED = {
+    "yeshd": {
+        "name": "YESHD",
+        "bases": [
+            "https://yeshd.net",
+            "https://nmovies.cc",
+            "https://hollymoviehd.cc",
+            "https://novamovie.net",
+        ],
+    },
+    "nmovies": {
+        "name": "NMovies",
+        "bases": [
+            "https://nmovies.cc",
+            "https://yeshd.net",
+            "https://hollymoviehd.cc",
+            "https://novamovie.net",
+        ],
+    },
+    "hollymoviehd": {
+        "name": "HollyMovieHD",
+        "bases": [
+            "https://hollymoviehd.cc",
+            "https://yeshd.net",
+            "https://novamovie.net",
+            "https://nmovies.cc",
+        ],
+    },
 }
 
 source = (ROOT / LEGO_PATH).read_text(encoding="utf-8")
@@ -80,23 +88,17 @@ def extract_published_block(provider_id: str) -> tuple[str, str]:
     return path.as_posix(), block
 
 
-for pid, expected_bases in EXPECTED_BASES.items():
-    patch = patches.get(pid) or {}
-    assert patch.get("provider_lego_scripts") == [LEGO_PATH], (pid, patch.get("provider_lego_scripts"))
-    options = (patch.get("provider_lego_options") or {}).get(LEGO_PATH) or {}
-    assert options.get("provider") == pid, (pid, options.get("provider"))
-    assert options.get("bases") == expected_bases, (pid, options.get("bases"))
-    relative, block = extract_published_block(pid)
-    assert f'"provider":"{pid}"' in block, (relative, pid)
-    for base in expected_bases:
-        assert base in block, (relative, base)
+def response(status: int = 200, body: str = "", content_type: str = "text/html") -> dict:
+    return {"status": status, "body": body, "contentType": content_type}
 
-bundle_path, wrapper = extract_published_block("hollymoviehd")
+
+def ajax_response(data: dict) -> dict:
+    return response(200, json.dumps(data), "application/json")
 
 
 def episode_html(
     *,
-    slug: str,
+    provider_name: str,
     tmdb_id: str = "46296",
     imdb_id: str = "tt1754196",
     streamkey: str = "key-s00e02",
@@ -105,7 +107,7 @@ def episode_html(
 ) -> str:
     return (
         "<!doctype html><html><head>"
-        f"<title>{title} - HollyMovieHD</title>"
+        f"<title>{title} - {provider_name}</title>"
         "</head><body>"
         f"<h1>{title}</h1>"
         f'<div class="player" data-streamkey="{streamkey}" '
@@ -116,6 +118,7 @@ def episode_html(
 
 def movie_html(
     *,
+    provider_name: str,
     title: str = "Inception (2010)",
     tmdb_id: str = "27205",
     streamkey: str = "key-inception",
@@ -123,21 +126,13 @@ def movie_html(
 ) -> str:
     return (
         "<!doctype html><html><head>"
-        f"<title>{title} - HollyMovieHD</title>"
+        f"<title>{title} - {provider_name}</title>"
         "</head><body>"
         f"<h1>{title}</h1>"
         f'<div class="player" data-streamkey="{streamkey}" '
         f'data-wpnonce="{nonce}" data-tmdbid="{tmdb_id}"></div>'
         "</body></html>"
     )
-
-
-def response(status: int = 200, body: str = "", content_type: str = "text/html") -> dict:
-    return {"status": status, "body": body, "contentType": content_type}
-
-
-def ajax_response(data: dict) -> dict:
-    return response(200, json.dumps(data), "application/json")
 
 
 SPARTACUS_ARGS = [
@@ -166,172 +161,168 @@ INCEPTION_ARGS = [
     }
 ]
 
-SPARTACUS_EP_URL = "https://hollymoviehd.cc/episode/spartacus-gods-of-the-arena-season-0-episode-2"
-SPARTACUS_SERIES_URL = "https://hollymoviehd.cc/series/spartacus-gods-of-the-arena-season-0"
-SPARTACUS_ALT_EP_URL = "https://hollymoviehd.cc/episode/spartacus-arena-season-0-episode-2"
-SPARTACUS_AJAX_URL = "https://hollymoviehd.cc/wp-admin/admin-ajax.php"
 GOODSTREAM_EMBED = "https://goodstream.cc/embed/tUOTl8tcNS"
-HYDRAX_EMBED = "https://hollymoviehd.cc/embed/hydrax-s00e02"
-HYDRAX_SERIES_EMBED = "https://hollymoviehd.cc/embed/hydrax-series-s00e02"
 
-SPARTACUS_AJAX_DATA = {
-    "servers_iframe": {
-        "streamsvr": GOODSTREAM_EMBED,
-        "hydrax": HYDRAX_EMBED,
-    },
-    "mq": [
-        {
-            "title": "Spartacus S00E02 480p",
-            "url": "https://media.example/spartacus-s00e02-480p.mp4",
-        }
-    ],
-}
 
-SCENARIOS = {
-    "s00e02_direct": {
-        "args": SPARTACUS_ARGS,
-        "routes": {
-            f"GET {SPARTACUS_EP_URL}": response(200, episode_html(slug="spartacus-gods-of-the-arena")),
-            f"POST {SPARTACUS_AJAX_URL}": ajax_response(SPARTACUS_AJAX_DATA),
+def build_scenarios(provider_id: str) -> dict:
+    name = EXPECTED[provider_id]["name"]
+    bases = EXPECTED[provider_id]["bases"]
+    primary, secondary = bases[0], bases[1]
+    ep_url = f"{primary}/episode/spartacus-gods-of-the-arena-season-0-episode-2"
+    series_url = f"{primary}/series/spartacus-gods-of-the-arena-season-0"
+    alt_ep_url = f"{primary}/episode/spartacus-arena-season-0-episode-2"
+    ajax_url = f"{primary}/wp-admin/admin-ajax.php"
+    hydrax_embed = f"{primary}/embed/hydrax-s00e02"
+    hydrax_series_embed = f"{primary}/embed/hydrax-series-s00e02"
+    secondary_ep_url = f"{secondary}/episode/spartacus-gods-of-the-arena-season-0-episode-2"
+    secondary_ajax_url = f"{secondary}/wp-admin/admin-ajax.php"
+    ajax_data = {
+        "servers_iframe": {
+            "streamsvr": GOODSTREAM_EMBED,
+            "hydrax": hydrax_embed,
         },
-        "crawler": {
-            GOODSTREAM_EMBED: [
-                {
-                    "url": "https://cdn.goodstream.example/spartacus-s00e02-720p.mp4",
-                    "quality": "720p",
-                    "headers": {"X-Crawler": "goodstream"},
-                }
-            ],
-            HYDRAX_EMBED: [
-                {
-                    "url": "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8",
-                    "quality": "1080p",
-                }
-            ],
-        },
-    },
-    "s00e02_series_fallback": {
-        "args": SPARTACUS_ARGS,
-        "routes": {
-            f"GET {SPARTACUS_EP_URL}": response(404, ""),
-            f"GET {SPARTACUS_SERIES_URL}": response(
-                200,
-                '<html><body><a href="/episode/spartacus-arena-season-0-episode-2">'
-                "Spartacus: Gods of the Arena S0E2 Missio</a></body></html>",
-            ),
-            f"GET {SPARTACUS_ALT_EP_URL}": response(
-                200,
-                episode_html(
-                    slug="spartacus-arena",
-                    streamkey="key-series",
-                    nonce="nonce-series",
-                ),
-            ),
-            f"POST {SPARTACUS_AJAX_URL}": ajax_response(
-                {"servers_iframe": {"hydrax": HYDRAX_SERIES_EMBED}}
-            ),
-        },
-        "crawler": {
-            HYDRAX_SERIES_EMBED: [
-                {
-                    "url": "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8",
-                    "quality": "1080p",
-                }
-            ],
-        },
-    },
-    "movie_inception": {
-        "args": INCEPTION_ARGS,
-        "routes": {
-            "GET https://hollymoviehd.cc/inception-2010": response(200, movie_html()),
-            f"POST {SPARTACUS_AJAX_URL}": ajax_response(
-                {"servers_iframe": {"streamsvr": "https://streamsvr.to/embed/inception"}}
-            ),
-        },
-        "crawler": {
-            "https://streamsvr.to/embed/inception": [
-                {
-                    "url": "https://cdn.streamsvr.example/inception-1080p.mp4",
-                    "quality": "1080p",
-                }
-            ],
-        },
-    },
-    "mirrors_fallback": {
-        "args": SPARTACUS_ARGS,
-        "blockedHosts": ["hollymoviehd.cc"],
-        "routes": {
-            "GET https://yeshd.net/episode/spartacus-gods-of-the-arena-season-0-episode-2": response(
-                200,
-                episode_html(
-                    slug="spartacus-gods-of-the-arena",
-                    streamkey="key-mirror",
-                    nonce="nonce-mirror",
-                ),
-            ),
-            "POST https://yeshd.net/wp-admin/admin-ajax.php": ajax_response(
-                {"servers_iframe": {"hydrax": "https://playhydrax.com/?v=mirror-s00e02"}}
-            ),
-        },
-        "crawler": {
-            "https://playhydrax.com/?v=mirror-s00e02": [
-                {
-                    "url": "https://cdn.hydrax.example/mirror-s00e02-720p.mp4",
-                    "quality": "720p",
-                }
-            ],
-        },
-    },
-    "mirrors_all_blocked": {
-        "args": SPARTACUS_ARGS,
-        "blockedHosts": [
-            "hollymoviehd.cc",
-            "yeshd.net",
-            "novamovie.net",
-            "nmovies.cc",
+        "mq": [
+            {
+                "title": "Spartacus S00E02 480p",
+                "url": "https://media.example/spartacus-s00e02-480p.mp4",
+            }
         ],
-        "routes": {},
-        "crawler": {},
-    },
-    "wrong_tmdb_identity": {
-        "args": SPARTACUS_ARGS,
-        "routes": {
-            f"GET {SPARTACUS_EP_URL}": response(
-                200,
-                episode_html(slug="spartacus-gods-of-the-arena", tmdb_id="111111"),
-            ),
-            f"POST {SPARTACUS_AJAX_URL}": ajax_response(SPARTACUS_AJAX_DATA),
+    }
+    return {
+        "s00e02_direct": {
+            "args": SPARTACUS_ARGS,
+            "routes": {
+                f"GET {ep_url}": response(200, episode_html(provider_name=name)),
+                f"POST {ajax_url}": ajax_response(ajax_data),
+            },
+            "crawler": {
+                GOODSTREAM_EMBED: [
+                    {
+                        "url": "https://cdn.goodstream.example/spartacus-s00e02-720p.mp4",
+                        "quality": "720p",
+                        "headers": {"X-Crawler": "goodstream"},
+                    }
+                ],
+                hydrax_embed: [
+                    {
+                        "url": "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8",
+                        "quality": "1080p",
+                    }
+                ],
+            },
         },
-        "crawler": {
-            GOODSTREAM_EMBED: [
-                {
-                    "url": "https://cdn.goodstream.example/wrong-identity.mp4",
-                    "quality": "720p",
-                }
-            ],
-        },
-    },
-    "wrong_imdb_identity": {
-        "args": SPARTACUS_ARGS,
-        "routes": {
-            f"GET {SPARTACUS_EP_URL}": response(
-                200,
-                episode_html(
-                    slug="spartacus-gods-of-the-arena",
-                    tmdb_id="46296",
-                    imdb_id="tt000000000",
+        "s00e02_series_fallback": {
+            "args": SPARTACUS_ARGS,
+            "routes": {
+                f"GET {ep_url}": response(404, ""),
+                f"GET {series_url}": response(
+                    200,
+                    '<html><body><a href="/episode/spartacus-arena-season-0-episode-2">'
+                    "Spartacus: Gods of the Arena S0E2 Missio</a></body></html>",
                 ),
-            ),
-            f"POST {SPARTACUS_AJAX_URL}": ajax_response(SPARTACUS_AJAX_DATA),
+                f"GET {alt_ep_url}": response(
+                    200,
+                    episode_html(
+                        provider_name=name,
+                        streamkey="key-series",
+                        nonce="nonce-series",
+                    ),
+                ),
+                f"POST {ajax_url}": ajax_response(
+                    {"servers_iframe": {"hydrax": hydrax_series_embed}}
+                ),
+            },
+            "crawler": {
+                hydrax_series_embed: [
+                    {
+                        "url": "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8",
+                        "quality": "1080p",
+                    }
+                ],
+            },
         },
-        "crawler": {},
-    },
-}
+        "movie_inception": {
+            "args": INCEPTION_ARGS,
+            "routes": {
+                f"GET {primary}/inception-2010": response(200, movie_html(provider_name=name)),
+                f"POST {ajax_url}": ajax_response(
+                    {"servers_iframe": {"streamsvr": "https://streamsvr.to/embed/inception"}}
+                ),
+            },
+            "crawler": {
+                "https://streamsvr.to/embed/inception": [
+                    {
+                        "url": "https://cdn.streamsvr.example/inception-1080p.mp4",
+                        "quality": "1080p",
+                    }
+                ],
+            },
+        },
+        "mirrors_fallback": {
+            "args": SPARTACUS_ARGS,
+            "blockedHosts": [urlparse(primary).hostname],
+            "routes": {
+                f"GET {secondary_ep_url}": response(
+                    200,
+                    episode_html(
+                        provider_name=name,
+                        streamkey="key-mirror",
+                        nonce="nonce-mirror",
+                    ),
+                ),
+                f"POST {secondary_ajax_url}": ajax_response(
+                    {"servers_iframe": {"hydrax": "https://playhydrax.com/?v=mirror-s00e02"}}
+                ),
+            },
+            "crawler": {
+                "https://playhydrax.com/?v=mirror-s00e02": [
+                    {
+                        "url": "https://cdn.hydrax.example/mirror-s00e02-720p.mp4",
+                        "quality": "720p",
+                    }
+                ],
+            },
+        },
+        "mirrors_all_blocked": {
+            "args": SPARTACUS_ARGS,
+            "blockedHosts": [urlparse(base).hostname for base in bases],
+            "routes": {},
+            "crawler": {},
+        },
+        "wrong_tmdb_identity": {
+            "args": SPARTACUS_ARGS,
+            "routes": {
+                f"GET {ep_url}": response(
+                    200,
+                    episode_html(provider_name=name, tmdb_id="111111"),
+                ),
+                f"POST {ajax_url}": ajax_response(ajax_data),
+            },
+            "crawler": {},
+        },
+        "wrong_imdb_identity": {
+            "args": SPARTACUS_ARGS,
+            "routes": {
+                f"GET {ep_url}": response(
+                    200,
+                    episode_html(
+                        provider_name=name,
+                        tmdb_id="46296",
+                        imdb_id="tt000000000",
+                    ),
+                ),
+                f"POST {ajax_url}": ajax_response(ajax_data),
+            },
+            "crawler": {},
+        },
+    }
+
 
 HARNESS_PREFIX = r'''
 "use strict";
-const scenarios = __SCENARIOS__;
-let current = scenarios.s00e02_direct;
+const scenarioSet = __SCENARIOS__;
+let scenarioName = "s00e02_direct";
+let current = scenarioSet[scenarioName];
 let fetchTrace = [];
 let crawlTrace = [];
 function makeResponse(url, spec) {
@@ -386,15 +377,16 @@ const _crawlDirectMedia = globalThis._crawlDirectMedia;
 HARNESS_SUFFIX = r'''
 (async function(){
   const hook = globalThis.__niakvioProviderRuntimeResolverV1;
-  if (!hook || hook.provider !== "hollymoviehd") {
-    throw new Error("published HollyMovieHD runtime hook missing: " + JSON.stringify(hook || null));
+  if (!hook || hook.provider !== __PROVIDER_ID__) {
+    throw new Error("published runtime hook missing: " + JSON.stringify(hook || null));
   }
   const output = {};
-  for (const name of Object.keys(scenarios)) {
-    current = scenarios[name];
+  for (const name of Object.keys(scenarioSet)) {
+    scenarioName = name;
+    current = scenarioSet[name];
     fetchTrace = [];
     crawlTrace = [];
-    const rows = await hook.resolve(scenarios[name].args);
+    const rows = await hook.resolve(scenarioSet[name].args);
     output[name] = {rows: rows, trace: fetchTrace, crawler: crawlTrace};
   }
   console.log(JSON.stringify(output));
@@ -404,144 +396,162 @@ HARNESS_SUFFIX = r'''
 });
 '''
 
-script = (
-    HARNESS_PREFIX.replace("__SCENARIOS__", json.dumps(SCENARIOS, ensure_ascii=False))
-    + "\n"
-    + wrapper
-    + "\n"
-    + HARNESS_SUFFIX
-)
 
-with tempfile.TemporaryDirectory() as folder:
-    probe = Path(folder) / "hollymoviehd_hub_probe.cjs"
-    probe.write_text(script, encoding="utf-8")
-    completed = subprocess.run(
-        ["node", str(probe)],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
+def run_probe(provider_id: str, block: str) -> dict:
+    scenarios = build_scenarios(provider_id)
+    script = (
+        HARNESS_PREFIX.replace("__SCENARIOS__", json.dumps(scenarios, ensure_ascii=False))
+        + "\n"
+        + block
+        + "\n"
+        + HARNESS_SUFFIX.replace("__PROVIDER_ID__", json.dumps(provider_id))
     )
-assert completed.returncode == 0, (completed.returncode, completed.stdout, completed.stderr)
-result = json.loads(completed.stdout.strip().splitlines()[-1])
+    with tempfile.TemporaryDirectory() as folder:
+        probe = Path(folder) / f"{provider_id}_hub_probe.cjs"
+        probe.write_text(script, encoding="utf-8")
+        completed = subprocess.run(
+            ["node", str(probe)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    assert completed.returncode == 0, (provider_id, completed.returncode, completed.stdout, completed.stderr)
+    return json.loads(completed.stdout.strip().splitlines()[-1])
 
 
 def hosts(trace: list[dict]) -> list[str]:
-    out = []
-    for row in trace:
-        host = str(row.get("url") or "").split("://", 1)[-1].split("/", 1)[0]
-        out.append(host)
-    return out
+    return [
+        str(row.get("url") or "").split("://", 1)[-1].split("/", 1)[0]
+        for row in trace
+    ]
 
 
 def posts(trace: list[dict]) -> list[dict]:
     return [row for row in trace if row.get("method") == "POST"]
 
 
-# 1. S00E02 direct season-0 episode route.
-direct = result["s00e02_direct"]
-rows = direct["rows"]
-assert len(rows) == 3, rows
-by_url = {row["url"]: row for row in rows}
-assert set(by_url) == {
-    "https://cdn.goodstream.example/spartacus-s00e02-720p.mp4",
-    "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8",
-    "https://media.example/spartacus-s00e02-480p.mp4",
-}, sorted(by_url)
-assert by_url["https://cdn.goodstream.example/spartacus-s00e02-720p.mp4"]["quality"] == "720p"
-assert by_url["https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8"]["quality"] == "1080p"
-assert by_url["https://media.example/spartacus-s00e02-480p.mp4"]["quality"] == "480p"
-for row in rows:
-    assert row["provider"] == "hollymoviehd", row
-    assert row["name"] == "HollyMovieHD", row
-    assert row["season"] == 0 and row["episode"] == 2, row
-    assert row["title"].startswith("HollyMovieHD - S0E2 - "), row["title"]
-    assert row["language"] == "en", row
-    assert row["isDirect"] is True, row
-assert by_url["https://cdn.goodstream.example/spartacus-s00e02-720p.mp4"]["headers"]["Referer"] == GOODSTREAM_EMBED
-assert by_url["https://cdn.goodstream.example/spartacus-s00e02-720p.mp4"]["headers"]["X-Crawler"] == "goodstream"
-assert direct["trace"][0] == {
-    "method": "GET",
-    "url": SPARTACUS_EP_URL,
-    "body": "",
-}, direct["trace"][0]
-ajax = posts(direct["trace"])
-assert len(ajax) == 1, ajax
-assert ajax[0]["url"] == SPARTACUS_AJAX_URL, ajax
-assert "action=ajax_getlinkstream" in ajax[0]["body"], ajax[0]["body"]
-assert "streamkey=key-s00e02" in ajax[0]["body"], ajax[0]["body"]
-assert "nonce=nonce-s00e02" in ajax[0]["body"], ajax[0]["body"]
-assert "tmdbid=46296" in ajax[0]["body"], ajax[0]["body"]
-assert "imdbid=tt1754196" in ajax[0]["body"], ajax[0]["body"]
-assert len(direct["crawler"]) == 2, direct["crawler"]
-assert {entry["urls"][0] for entry in direct["crawler"]} == {GOODSTREAM_EMBED, HYDRAX_EMBED}
-assert all(entry["depth"] == 2 for entry in direct["crawler"]), direct["crawler"]
+for pid, spec in EXPECTED.items():
+    name = spec["name"]
+    bases = spec["bases"]
+    primary, secondary = bases[0], bases[1]
+    primary_host = urlparse(primary).hostname
+    secondary_host = urlparse(secondary).hostname
+    patch = patches.get(pid) or {}
+    assert patch.get("provider_lego_scripts") == [LEGO_PATH], (pid, patch.get("provider_lego_scripts"))
+    options = (patch.get("provider_lego_options") or {}).get(LEGO_PATH) or {}
+    assert options.get("provider") == pid, (pid, options.get("provider"))
+    assert options.get("name") == name, (pid, options.get("name"))
+    assert options.get("bases") == bases, (pid, options.get("bases"))
+    bundle_path, block = extract_published_block(pid)
+    assert f'"provider":"{pid}"' in block, (bundle_path, pid)
+    assert f'"name":"{name}"' in block, (bundle_path, name)
+    for base in bases:
+        assert base in block, (bundle_path, base)
 
-# 2. Season 0 discovery through the series page when the direct slug is absent.
-series = result["s00e02_series_fallback"]
-assert len(series["rows"]) == 1, series["rows"]
-series_row = series["rows"][0]
-assert series_row["url"] == "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8", series_row
-assert series_row["season"] == 0 and series_row["episode"] == 2, series_row
-assert "S0E2" in series_row["title"], series_row["title"]
-assert [(row["method"], row["url"]) for row in series["trace"]] == [
-    ("GET", SPARTACUS_EP_URL),
-    ("GET", SPARTACUS_SERIES_URL),
-    ("GET", SPARTACUS_ALT_EP_URL),
-    ("POST", SPARTACUS_AJAX_URL),
-], series["trace"]
+    result = run_probe(pid, block)
+    ep_url = f"{primary}/episode/spartacus-gods-of-the-arena-season-0-episode-2"
+    series_url = f"{primary}/series/spartacus-gods-of-the-arena-season-0"
+    alt_ep_url = f"{primary}/episode/spartacus-arena-season-0-episode-2"
+    ajax_url = f"{primary}/wp-admin/admin-ajax.php"
 
-# 3. Movie resolution.
-movie = result["movie_inception"]
-assert len(movie["rows"]) == 1, movie["rows"]
-movie_row = movie["rows"][0]
-assert movie_row["url"] == "https://cdn.streamsvr.example/inception-1080p.mp4", movie_row
-assert movie_row["title"] == "HollyMovieHD - 1080p", movie_row["title"]
-assert "season" not in movie_row and "episode" not in movie_row, movie_row
-assert movie["trace"][0]["url"] == "https://hollymoviehd.cc/inception-2010", movie["trace"]
-ajax_movie = posts(movie["trace"])
-assert len(ajax_movie) == 1, ajax_movie
-assert "tmdbid=27205" in ajax_movie[0]["body"], ajax_movie[0]["body"]
-assert "imdbid=tt1375666" in ajax_movie[0]["body"], ajax_movie[0]["body"]
-assert "S0E" not in movie_row["title"], movie_row["title"]
+    direct = result["s00e02_direct"]
+    rows = direct["rows"]
+    assert len(rows) == 3, (pid, rows)
+    by_url = {row["url"]: row for row in rows}
+    assert set(by_url) == {
+        "https://cdn.goodstream.example/spartacus-s00e02-720p.mp4",
+        "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8",
+        "https://media.example/spartacus-s00e02-480p.mp4",
+    }, (pid, sorted(by_url))
+    for row in rows:
+        assert row["provider"] == pid, (pid, row)
+        assert row["name"] == name, (pid, row)
+        assert row["season"] == 0 and row["episode"] == 2, (pid, row)
+        assert row["title"].startswith(f"{name} - S0E2 - "), (pid, row["title"])
+        assert row["language"] == "en", (pid, row)
+        assert row["isDirect"] is True, (pid, row)
+    goodstream = by_url["https://cdn.goodstream.example/spartacus-s00e02-720p.mp4"]
+    assert goodstream["quality"] == "720p", (pid, goodstream)
+    assert goodstream["headers"]["Referer"] == GOODSTREAM_EMBED, (pid, goodstream)
+    assert goodstream["headers"]["X-Crawler"] == "goodstream", (pid, goodstream)
+    assert by_url["https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8"]["quality"] == "1080p"
+    assert by_url["https://media.example/spartacus-s00e02-480p.mp4"]["quality"] == "480p"
+    assert direct["trace"][0] == {"method": "GET", "url": ep_url, "body": ""}, (pid, direct["trace"])
+    ajax = posts(direct["trace"])
+    assert len(ajax) == 1 and ajax[0]["url"] == ajax_url, (pid, ajax)
+    assert "action=ajax_getlinkstream" in ajax[0]["body"], (pid, ajax[0]["body"])
+    assert "streamkey=key-s00e02" in ajax[0]["body"]
+    assert "nonce=nonce-s00e02" in ajax[0]["body"]
+    assert "tmdbid=46296" in ajax[0]["body"]
+    assert "imdbid=tt1754196" in ajax[0]["body"]
+    assert len(direct["crawler"]) == 2, (pid, direct["crawler"])
+    assert all(entry["depth"] == 2 for entry in direct["crawler"]), (pid, direct["crawler"])
+    assert {entry["urls"][0] for entry in direct["crawler"]} == {
+        GOODSTREAM_EMBED,
+        f"{primary}/embed/hydrax-s00e02",
+    }, (pid, direct["crawler"])
 
-# 4. Primary mirror blocked -> next mirror serves S00E02.
-fallback = result["mirrors_fallback"]
-assert len(fallback["rows"]) == 1, fallback["rows"]
-assert fallback["rows"][0]["season"] == 0 and fallback["rows"][0]["episode"] == 2, fallback["rows"]
-assert hosts(fallback["trace"]) == ["hollymoviehd.cc", "yeshd.net", "yeshd.net"], fallback["trace"]
-assert [row["method"] for row in fallback["trace"]] == ["GET", "GET", "POST"], fallback["trace"]
-assert fallback["trace"][0]["url"] == SPARTACUS_EP_URL, fallback["trace"]
-assert len(posts(fallback["trace"])) == 1, fallback["trace"]
+    series = result["s00e02_series_fallback"]
+    assert len(series["rows"]) == 1, (pid, series["rows"])
+    series_row = series["rows"][0]
+    assert series_row["url"] == "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8", (pid, series_row)
+    assert series_row["provider"] == pid and series_row["name"] == name, (pid, series_row)
+    assert series_row["season"] == 0 and series_row["episode"] == 2, (pid, series_row)
+    assert "S0E2" in series_row["title"], (pid, series_row["title"])
+    assert [(row["method"], row["url"]) for row in series["trace"]] == [
+        ("GET", ep_url),
+        ("GET", series_url),
+        ("GET", alt_ep_url),
+        ("POST", ajax_url),
+    ], (pid, series["trace"])
 
-# 5. All mirrors blocked -> bounded mirror order and no AJAX.
-blocked = result["mirrors_all_blocked"]
-assert blocked["rows"] == [], blocked["rows"]
-assert [row["method"] for row in blocked["trace"]] == ["GET", "GET", "GET", "GET"], blocked["trace"]
-assert hosts(blocked["trace"]) == [
-    "hollymoviehd.cc",
-    "yeshd.net",
-    "novamovie.net",
-    "nmovies.cc",
-], blocked["trace"]
-assert posts(blocked["trace"]) == [], blocked["trace"]
+    movie = result["movie_inception"]
+    assert len(movie["rows"]) == 1, (pid, movie["rows"])
+    movie_row = movie["rows"][0]
+    assert movie_row["url"] == "https://cdn.streamsvr.example/inception-1080p.mp4", (pid, movie_row)
+    assert movie_row["title"] == f"{name} - 1080p", (pid, movie_row["title"])
+    assert movie_row["provider"] == pid and movie_row["name"] == name, (pid, movie_row)
+    assert "season" not in movie_row and "episode" not in movie_row, (pid, movie_row)
+    assert movie["trace"][0]["url"] == f"{primary}/inception-2010", (pid, movie["trace"])
+    ajax_movie = posts(movie["trace"])
+    assert len(ajax_movie) == 1, (pid, ajax_movie)
+    assert "tmdbid=27205" in ajax_movie[0]["body"] and "imdbid=tt1375666" in ajax_movie[0]["body"]
 
-# 6. Wrong TMDB identity must be rejected without AJAX or crawler calls.
-wrong_tmdb = result["wrong_tmdb_identity"]
-assert wrong_tmdb["rows"] == [], wrong_tmdb["rows"]
-assert posts(wrong_tmdb["trace"]) == [], wrong_tmdb["trace"]
-assert wrong_tmdb["crawler"] == [], wrong_tmdb["crawler"]
-assert wrong_tmdb["trace"][0]["url"] == SPARTACUS_EP_URL, wrong_tmdb["trace"]
+    fallback = result["mirrors_fallback"]
+    assert len(fallback["rows"]) == 1, (pid, fallback["rows"])
+    assert fallback["rows"][0]["provider"] == pid and fallback["rows"][0]["name"] == name
+    assert fallback["rows"][0]["season"] == 0 and fallback["rows"][0]["episode"] == 2
+    assert hosts(fallback["trace"]) == [primary_host, secondary_host, secondary_host], (pid, fallback["trace"])
+    assert [row["method"] for row in fallback["trace"]] == ["GET", "GET", "POST"], (pid, fallback["trace"])
+    assert fallback["trace"][0]["url"] == ep_url, (pid, fallback["trace"])
+    assert len(posts(fallback["trace"])) == 1, (pid, fallback["trace"])
 
-# 7. Wrong IMDb identity must also be rejected without AJAX.
-wrong_imdb = result["wrong_imdb_identity"]
-assert wrong_imdb["rows"] == [], wrong_imdb["rows"]
-assert posts(wrong_imdb["trace"]) == [], wrong_imdb["trace"]
-assert wrong_imdb["crawler"] == [], wrong_imdb["crawler"]
-assert wrong_imdb["trace"][0]["url"] == SPARTACUS_EP_URL, wrong_imdb["trace"]
+    blocked = result["mirrors_all_blocked"]
+    assert blocked["rows"] == [], (pid, blocked["rows"])
+    assert [row["method"] for row in blocked["trace"]] == ["GET", "GET", "GET", "GET"], (pid, blocked["trace"])
+    assert hosts(blocked["trace"]) == [urlparse(base).hostname for base in bases], (pid, blocked["trace"])
+    assert posts(blocked["trace"]) == [], (pid, blocked["trace"])
+
+    wrong_tmdb = result["wrong_tmdb_identity"]
+    assert wrong_tmdb["rows"] == [], (pid, wrong_tmdb["rows"])
+    assert posts(wrong_tmdb["trace"]) == [], (pid, wrong_tmdb["trace"])
+    assert wrong_tmdb["crawler"] == [], (pid, wrong_tmdb["crawler"])
+    assert wrong_tmdb["trace"][0]["url"] == ep_url, (pid, wrong_tmdb["trace"])
+
+    wrong_imdb = result["wrong_imdb_identity"]
+    assert wrong_imdb["rows"] == [], (pid, wrong_imdb["rows"])
+    assert posts(wrong_imdb["trace"]) == [], (pid, wrong_imdb["trace"])
+    assert wrong_imdb["crawler"] == [], (pid, wrong_imdb["crawler"])
+    assert wrong_imdb["trace"][0]["url"] == ep_url, (pid, wrong_imdb["trace"])
+
+    print(
+        f"{pid} shared hub mirror runtime behavior passed "
+        f"bundle={bundle_path} cases={len(result)}"
+    )
 
 print(
     "HollyMovieHD hub runtime behavior contract passed "
-    f"bundle={bundle_path} cases={len(result)}"
+    f"providers={len(EXPECTED)} cases_per_provider={len(result)}"
 )
