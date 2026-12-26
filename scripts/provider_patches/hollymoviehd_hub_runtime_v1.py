@@ -102,7 +102,7 @@ function attrs(html){
   }
   return{streamkey:a("data-streamkey"),nonce:a("data-wpnonce"),tmdbId:a("data-tmdbid"),imdbId:a("data-imdbid")};
 }
-function stripTags(v){return s(v).replace(/<[^>]*>/g," ")}
+function stripTags(v){var src=String(v==null?"":v),out="",i=0;while(i<src.length){if(src.charAt(i)!=="<"){out+=src.charAt(i);i++;continue}var end=src.indexOf(">",i+1);if(end<0){out+=src.slice(i);break}out+=" ";i=end+1}return out}
 function titleTag(html){var m=/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html||"");return m?htmlDecode(stripTags(m[1])):""}
 function h1(html){var m=/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html||"");return m?htmlDecode(stripTags(m[1])):""}
 function absolute(url,base){try{return new URL(url,base).href}catch(_e){return""}}
