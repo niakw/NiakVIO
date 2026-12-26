@@ -19,6 +19,19 @@ if (!key && !token) {
   console.error('FIELD_TMDB_PROBE_CONTEXT state=infra_error reason=missing_tmdb_credential');
   process.exit(78);
 }
+const TMDB_METADATA_HOST = 'api.themoviedb.org';
+function configuredTmdbMetadataTimeoutMs() {
+  const raw = String(process.env.NIAKVIO_TMDB_METADATA_TIMEOUT_MS || '').trim();
+  if (!/^\d+$/.test(raw)) return 0;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 1000 && value <= 120000 ? Math.round(value) : 0;
+}
+const TMDB_METADATA_TIMEOUT_MS = configuredTmdbMetadataTimeoutMs();
+if (TMDB_METADATA_TIMEOUT_MS) {
+  console.error(
+    `FIELD_TMDB_PROBE_TIMEOUT host=${TMDB_METADATA_HOST} timeout_ms=${TMDB_METADATA_TIMEOUT_MS} source=env`
+  );
+}
 
 function expose(name, value, writable = false) {
   if (value == null || value === '') return;
@@ -45,6 +58,28 @@ function clearVisibleCredential() {
 
 function safeUrl(raw, contentType = '') {
   return safeDiagnosticUrl(raw, { maxLength: 500, contentType });
+}
+
+function requestHostname(input) {
+  try {
+    const raw = typeof input === 'string' || input instanceof URL ? input : input?.url;
+    if (!raw) return '';
+    return new URL(String(raw)).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function safeErrorToken(value, fallback) {
+  const text = String(value ?? '').trim();
+  return /^[A-Za-z0-9_.:-]{1,64}$/.test(text) ? text : fallback;
+}
+
+function fetchFailureDetails(error) {
+  return {
+    name: safeErrorToken(error?.name, 'Error'),
+    code: safeErrorToken(error?.code || error?.cause?.code, ''),
+  };
 }
 
 function providerModel(providerPath) {
@@ -143,6 +178,26 @@ try { fixture = JSON.parse(process.argv[3] || '{}'); } catch { fixture = {}; }
 // remain visible. Bodies, cookies and request headers are never persisted.
 const originalFetch = globalThis.fetch;
 const trace = [];
+let tmdbAttemptCount = 0;
+const tmdbFailures = [];
+
+function recordTmdbFailure(event, fields) {
+  const row = {
+    event,
+    host: TMDB_METADATA_HOST,
+    error: safeErrorToken(fields.error, 'Error'),
+    error_code: safeErrorToken(fields.error_code, ''),
+    status: Math.max(0, Number(fields.status || 0)),
+    timeout_ms: Number.isFinite(Number(fields.timeout_ms)) ? Number(fields.timeout_ms) : null,
+    duration_ms: Math.max(0, Math.round(Number(fields.duration_ms || 0))),
+  };
+  tmdbFailures.push(row);
+  console.error(
+    `FIELD_TMDB_METADATA_FAILURE host=${TMDB_METADATA_HOST} event=${row.event} ` +
+    `error=${row.error} error_code=${row.error_code || 'none'} status=${row.status} ` +
+    `timeout_ms=${row.timeout_ms == null ? 'provider-default' : row.timeout_ms} duration_ms=${row.duration_ms}`
+  );
+}
 
 function safeShapeKey(value) {
   const key = String(value || '').slice(0, 48);
@@ -288,10 +343,22 @@ function safeReplayRequestHeaders(input, init = {}) {
 if (typeof originalFetch === 'function') {
   globalThis.fetch = async function tracedFetch(input, init) {
     const started = Date.now();
+    const hostname = requestHostname(input);
+    const isTmdbMetadata = hostname === TMDB_METADATA_HOST;
+    const effectiveTimeoutMs = isTmdbMetadata && TMDB_METADATA_TIMEOUT_MS > 0
+      ? TMDB_METADATA_TIMEOUT_MS : null;
+    let effectiveInit = init;
+    if (isTmdbMetadata) {
+      tmdbAttemptCount += 1;
+      if (effectiveTimeoutMs && typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+        const baseInit = init && typeof init === 'object' ? init : {};
+        effectiveInit = { ...baseInit, signal: AbortSignal.timeout(effectiveTimeoutMs) };
+      }
+    }
     const url = safeUrl(typeof input === 'string' || input instanceof URL ? input : input?.url);
     const method = String(init?.method || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase().slice(0, 12);
     try {
-      const response = await originalFetch.call(this, input, init);
+      const response = await originalFetch.call(this, input, effectiveInit);
       let contentType = '';
       let challenge = '';
       let responseShape = null;
@@ -348,7 +415,7 @@ if (typeof originalFetch === 'function') {
         url: safeUrl(url, contentType),
         response_url: safeUrl(response?.url || url, contentType),
         method,
-        request_headers: safeReplayRequestHeaders(input, init),
+        request_headers: safeReplayRequestHeaders(input, effectiveInit),
         status,
         content_type: contentType,
         challenge,
@@ -362,14 +429,28 @@ if (typeof originalFetch === 'function') {
           ? responseVariantHints.declared_quality_heights.slice(0, 12) : [],
         duration_ms: Date.now() - started,
       });
+      if (isTmdbMetadata && (status < 200 || status >= 300)) {
+        recordTmdbFailure('http_error', {
+          error: 'HttpStatusError', error_code: '', status,
+          timeout_ms: effectiveTimeoutMs, duration_ms: Date.now() - started,
+        });
+      }
       return response;
     } catch (error) {
+      const failure = fetchFailureDetails(error);
       trace.push({
         url: safeUrl(url), response_url: '', method,
-        request_headers: safeReplayRequestHeaders(input, init),
+        request_headers: safeReplayRequestHeaders(input, effectiveInit),
         status: 0, duration_ms: Date.now() - started,
-        error: String(error?.name || 'Error'),
+        error: failure.name,
+        ...(failure.code ? { error_code: failure.code } : {}),
       });
+      if (isTmdbMetadata) {
+        recordTmdbFailure('fetch_failed', {
+          error: failure.name, error_code: failure.code, status: 0,
+          timeout_ms: effectiveTimeoutMs, duration_ms: Date.now() - started,
+        });
+      }
       throw error;
     }
   };
@@ -439,6 +520,13 @@ process.stdout.write = function debugWrite(chunk, encoding, callback) {
               };
             } catch { return null; }
           })(),
+          tmdb_metadata: {
+            host: TMDB_METADATA_HOST,
+            configured_timeout_ms: TMDB_METADATA_TIMEOUT_MS > 0 ? TMDB_METADATA_TIMEOUT_MS : null,
+            attempts: tmdbAttemptCount,
+            failure_count: tmdbFailures.length,
+            last_failure: tmdbFailures.length ? tmdbFailures[tmdbFailures.length - 1] : null,
+          },
           fetch_count: trace.length,
           provider_fetch_count: trace.filter((row) => !/api\.themoviedb\.org/i.test(row.url)).length,
           fetches: trace.slice(0, 40),

@@ -56,6 +56,7 @@ required=[
     "TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}",
     "TS_EXIT_NODE: ${{ secrets.TS_EXIT_NODE }}",
     "TS_TAG_NAME: ${{ secrets.TS_TAG_NAME }}",
+    "NIAKVIO_TMDB_METADATA_TIMEOUT_MS: \"15000\"",
     "Normalize private Tailscale CI tag",
     'raw="${TS_TAG_NAME:-niakvio-ci}"',
     '*) normalized="tag:$raw" ;;',
@@ -96,6 +97,13 @@ required=[
     "WAF_WORKERS=4",
     "Merge targeted refresh into complete WAF evidence ledger",
     "scripts/merge_targeted_waf_refresh.py",
+    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "node-version: '24'",
+    "Verify TMDB API access through private residential exit",
+    "scripts/verify_waf_tmdb_access.py",
+    "NIAKVIO_TMDB_METADATA_TIMEOUT_MS:-15000",
+    "NIAKVIO_QUICK_YIELD_TIMEOUT: \"90\"",
+    "NIAKVIO_QUICK_YIELD_PROVIDER_BUDGET: \"240\"",
 ]
 for needle in required:
     assert needle in wf, f"missing Tailscale WAF contract: {needle}"
@@ -120,8 +128,13 @@ connect=wf.index("Connect ephemeral Tailscale diagnostic node")
 activate=wf.index("Select private residential exit node")
 residential=wf.index("Reprobe WAF lanes through private residential exit")
 merge=wf.index("Merge residential exit evidence without node identity")
+select_full_replay = wf.index("Select full providers for residential replay")
+tmdb_access = wf.index("Verify TMDB API access through private residential exit")
+provider_replay = wf.index("Replay full providers through private residential exit")
 assert baseline < egress_baseline < connect < activate < residential < merge
+assert select_full_replay < tmdb_access < provider_replay
 assert wf.count("verify_waf_exit_route.py baseline") == 1
+assert wf.count("scripts/verify_waf_tmdb_access.py") == 1
 
 print("Tailscale residential WAF workflow contract passed")
 
