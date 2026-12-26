@@ -21,15 +21,18 @@ async function getStreams() { return []; }
 module.exports = { getStreams };
 '''
 
-# All audited official clients expose a 60s plugin runtime budget. Core must not
-# silently impose the historical 25s TV / 30s other-provider cutoff underneath
-# that host contract. A single Core provider budget is therefore 60s by default.
+# Current provider contract: one 25s Core provider budget, aligned with the 25s
+# provider timeout configured for the real Nuvio clients. Core must not silently
+# restore the historical 60s default or the removed timer-shim inflation above
+# the configured budget.
 rendered = mod.apply(BASE, options={"semantic_types": ["movie", "tv", "anime"]})
 data = decode_managed_data(rendered, "CORE.MEDIA_TYPE_RESOLUTION.V1")
-assert data["providerTimeoutMs"] == 60_000, data
-assert data["tvProviderTimeoutMs"] == 60_000, data
+assert data["providerTimeoutMs"] == 25_000, data
+assert data["tvProviderTimeoutMs"] == 25_000, data
 assert data["providerTimeoutMs"] == data["tvProviderTimeoutMs"], data
-assert data["revision"] == "tmdb-data-contract-launch-gate-v30-unified-60s-budget", data
+assert data["fetchSliceMs"] == 12_000, data
+assert data["maxHardFailures"] == 3, data
+assert data["revision"] == "tmdb-data-contract-launch-gate-v35-canonical-anime-provider-abi", data
 
 # Explicit smaller budgets remain available to deterministic cancellation unit
 # tests and controlled diagnostics; the consolidation changes the canonical
@@ -47,10 +50,15 @@ assert explicit_data["providerTimeoutMs"] == 10_000, explicit_data
 assert explicit_data["tvProviderTimeoutMs"] == 10_000, explicit_data
 
 # The generated JS fallback must agree with the serialized configuration. This
-# prevents a future partial edit from reintroducing a hidden 25/30s authority.
-assert "Number(c.tvProviderTimeoutMs||60000)" in rendered
-assert "Number(c.providerTimeoutMs||60000)" in rendered
-assert "||25000" not in rendered
+# prevents a future partial edit from reintroducing a hidden 60s default, the
+# old 30s authority, or timer-shim budget inflation above the configured 25s.
+assert (
+    "function providerBudgetMs(){return tvRuntime()?Number(c.tvProviderTimeoutMs||25000):Number(c.providerTimeoutMs||25000)}"
+    in rendered
+)
+assert "Number(c.tvProviderTimeoutMs||60000)" not in rendered
+assert "Number(c.providerTimeoutMs||60000)" not in rendered
+assert "__nuvioClientPluginTimeoutMs" not in rendered
 assert "||30000" not in rendered
 
 print("Core provider execution budget contract passed")

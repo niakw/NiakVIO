@@ -16,15 +16,24 @@ spec.loader.exec_module(mod)
 
 source = PATCH.read_text(encoding="utf-8")
 for needle in (
-    "tmdb-data-contract-launch-gate-v33-25s-isolated-failfast",
+    "tmdb-data-contract-launch-gate-v35-canonical-anime-provider-abi",
     'cfg.get("provider_timeout_ms", 25_000)',
     'cfg.get("tv_provider_timeout_ms", 25_000)',
     '"fetchSliceMs"',
     '"maxHardFailures"',
+    "function providerBudgetMs(){return tvRuntime()?Number(c.tvProviderTimeoutMs||25000):Number(c.providerTimeoutMs||25000)}",
     "function providerFailFastError(status)",
     "function invokeNativeWithBudget(native,self,args,requestController,requestToken)",
 ):
     assert needle in source, needle
+for forbidden in (
+    "tmdb-data-contract-launch-gate-v33-25s-isolated-failfast",
+    "tmdb-data-contract-launch-gate-v30-unified-60s-budget",
+    "c.providerTimeoutMs||60000",
+    "c.tvProviderTimeoutMs||60000",
+    "__nuvioClientPluginTimeoutMs",
+):
+    assert forbidden not in source, forbidden
 
 
 def patch_provider(body: str, *, slice_ms: int = 120, hard_failures: int = 2) -> str:
@@ -175,4 +184,4 @@ with tempfile.TemporaryDirectory() as tmp:
         raise AssertionError(dead_out + "\n" + dead_err)
     assert "DEAD_DONE 0" in dead_out
 
-print("provider execution fail-fast v33 contract passed")
+print("provider execution fail-fast v35 contract passed")

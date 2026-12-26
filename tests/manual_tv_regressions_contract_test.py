@@ -40,7 +40,14 @@ media_source = (
 ).read_text(encoding="utf-8")
 assert 'cfg.get("provider_timeout_ms", 25_000)' in media_source
 assert 'cfg.get("tv_provider_timeout_ms", 25_000)' in media_source
-assert "tmdb-data-contract-launch-gate-v33-25s-isolated-failfast" in media_source
+assert "tmdb-data-contract-launch-gate-v35-canonical-anime-provider-abi" in media_source
+assert (
+    "function providerBudgetMs(){return tvRuntime()?Number(c.tvProviderTimeoutMs||25000):Number(c.providerTimeoutMs||25000)}"
+    in media_source
+)
+assert "tmdb-data-contract-launch-gate-v33-25s-isolated-failfast" not in media_source
+assert "c.providerTimeoutMs||60000" not in media_source
+assert "c.tvProviderTimeoutMs||60000" not in media_source
 assert '"fetchSliceMs"' in media_source
 assert '"maxHardFailures"' in media_source
 
@@ -130,8 +137,13 @@ const p=require(process.argv[2]);
 (async()=>{
   const rows=await p.getStreams("not-a-tmdb-id","movie");
   const r=rows[0];
-  if(r.language!=="Hindi")throw new Error("language "+JSON.stringify(r));
-  if(!/1080p/.test(r.title)||!/Hindi/.test(r.title))throw new Error("title "+r.title);
+  if(r.language!=="hi")throw new Error("language "+JSON.stringify(r));
+  const tracks=Array.isArray(r.languageTracks)?r.languageTracks:[];
+  const hindi=tracks.find(t=>t&&t.code==="hi");
+  if(!hindi||hindi.label!=="Hindi")throw new Error("language track "+JSON.stringify(r));
+  if(r.title!=="Castle - 1080p")throw new Error("title "+r.title);
+  if(!/Hindi/.test(r.description))throw new Error("description "+r.description);
+  if(!Array.isArray(r.displayBadges)||r.displayBadges.indexOf("HI")<0)throw new Error("badges "+JSON.stringify(r.displayBadges));
   console.log("LANGUAGE_DETAIL_OK "+r.title);
 })().catch(e=>{console.error(e);process.exit(1)});
 '''
