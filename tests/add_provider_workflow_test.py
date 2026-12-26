@@ -68,6 +68,8 @@ assert ADD.index("sync_release_versions.py") < ADD.index("Require unrelated acti
 packaging = ADD.split("Package validated provider transaction", 1)[1]
 for token in (
     "provider-disabled",
+    "provider-old",
+    "automation/provider-disabled-lifecycle.json",
     "provider-v3-materialization.json",
     "automation/provider-v3-static-knowledge.json",
     "provider-domain-history.json",

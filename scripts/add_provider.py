@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -225,15 +225,10 @@ def _credential_reason_from_mapping(provider_id: str, value: Any) -> str:
     return ""
 
 
-def refuse_operator_credential_provider(
+def operator_credential_reason(
     provider_id: str, request: dict[str, Any], report: dict[str, Any] | None = None,
-) -> None:
-    """Fail closed before onboarding any provider that needs login or secrets.
-
-    HDFull was archived after a secret preflight was discovered to be the only
-    path to activation. New providers with credential requirements must stay
-    out of the catalogue and pending queues instead of waiting for an operator.
-    """
+) -> str:
+    """Return the first login/operator-credential signal, or an empty string."""
     reason = _credential_reason_from_mapping(provider_id, request)
     if not reason and isinstance(report, dict):
         policy = report.get("policy")
@@ -244,15 +239,157 @@ def refuse_operator_credential_provider(
             for row in providers:
                 if isinstance(row, dict) and norm_id(row.get("id")) == provider_id:
                     reason = _credential_reason_from_mapping(provider_id, row)
+                    if not reason and isinstance(row.get("clients"), dict):
+                        for client_row in row["clients"].values():
+                            reason = _credential_reason_from_mapping(provider_id, client_row)
+                            if reason:
+                                break
                     if reason:
                         break
         if not reason:
             reason = _credential_reason_from_mapping(provider_id, report)
+    return reason
+
+
+def refuse_operator_credential_provider(
+    provider_id: str, request: dict[str, Any], report: dict[str, Any] | None = None,
+) -> None:
+    """Fail closed before onboarding any provider that needs login or secrets.
+
+    HDFull was archived after a secret preflight was discovered to be the only
+    path to activation. New providers with credential requirements must stay
+    out of the catalogue and pending queues instead of waiting for an operator.
+    """
+    reason = operator_credential_reason(provider_id, request, report)
     if reason:
         raise ValueError(
             f"{provider_id}: provider requires login or operator credentials "
             f"({reason}); onboarding refused, history only"
         )
+
+
+CREDENTIAL_ARCHIVE_REASON = "disabled_requires_operator_credentials"
+CREDENTIAL_ARCHIVE_NOTE = (
+    "Archived: this provider requires an account or login, so it is disabled "
+    "and kept in historical archive only."
+)
+
+
+def archived_credential_provider(provider_id: str) -> bool:
+    lifecycle = load_json(ROOT / "automation/provider-disabled-lifecycle.json", {})
+    archived = lifecycle.get("archived") if isinstance(lifecycle, dict) else {}
+    row = archived.get(norm_id(provider_id)) if isinstance(archived, dict) else None
+    return isinstance(row, dict) and str(row.get("reason") or "") in {
+        CREDENTIAL_ARCHIVE_REASON, "disabled_requires_login",
+    }
+
+
+def archive_operator_credential_provider(
+    provider_id: str,
+    current: dict[str, Any],
+    report: dict[str, Any],
+    credential_detail: str = "",
+) -> bool:
+    """Disable and archive a provider whose Lab revealed a login requirement.
+
+    The onboarding transaction must settle in terminal history (`provider-old/`)
+    instead of leaving a disabled pending row. No secret is requested or stored.
+    """
+    provider_id = norm_id(provider_id)
+    scope = normalized_scope(current.get("scope") or "global")
+    target_manifest_path = VF_MANIFEST if scope == "france" else MANIFEST
+    manifest = load_json(target_manifest_path, {})
+    row = next(
+        (
+            item for item in manifest.get("scrapers") or []
+            if isinstance(item, dict) and norm_id(item.get("id")) == provider_id
+        ),
+        None,
+    )
+    if not isinstance(row, dict):
+        if archived_credential_provider(provider_id):
+            print(
+                "FIELD_PROVIDER_ONBOARDING_FINAL "
+                f"id={provider_id} active=false scope={scope} "
+                f"authority=archived reason={CREDENTIAL_ARCHIVE_REASON} idempotent=true"
+            )
+            return False
+        raise ValueError(
+            f"{provider_id}: missing staged {scope} manifest row during finalize"
+        )
+
+    now = datetime.now(timezone.utc)
+    day = now.date()
+    disabled_at = day.isoformat()
+    purge_after = (day + timedelta(days=7)).isoformat()
+    row["enabled"] = False
+    row["disabledReason"] = CREDENTIAL_ARCHIVE_REASON
+    row["disabledAt"] = disabled_at
+    row["purgeAfter"] = purge_after
+    row["lifecycleState"] = "disabled-retained"
+    write_json(target_manifest_path, manifest)
+
+    overrides = load_json(OVERRIDES, {})
+    patch = (overrides.get("provider_patches") or {}).get(provider_id)
+    if not isinstance(patch, dict):
+        raise ValueError(f"{provider_id}: missing provider override row during finalize")
+    patch.setdefault("manifest_overrides", {})["enabled"] = False
+    notes = patch.get("notes") if isinstance(patch.get("notes"), list) else []
+    if CREDENTIAL_ARCHIVE_NOTE not in notes:
+        notes.append(CREDENTIAL_ARCHIVE_NOTE)
+    patch["notes"] = notes
+    capability = (overrides.get("provider_capabilities") or {}).get(provider_id)
+    if isinstance(capability, dict):
+        capability["validation"] = CREDENTIAL_ARCHIVE_REASON
+    write_json(OVERRIDES, overrides)
+
+    hubs = load_json(HUBS, {})
+    hub_row = (hubs.get("providers") or {}).get(provider_id) if isinstance(hubs, dict) else None
+    if isinstance(hub_row, dict):
+        hub_row["manifest_status"] = "Archivé"
+        write_json(HUBS, hubs)
+
+    type_policy = load_json(TYPE_POLICY, {})
+    if isinstance(type_policy, dict) and isinstance(type_policy.get("providers"), dict):
+        if type_policy["providers"].pop(provider_id, None) is not None:
+            write_json(TYPE_POLICY, type_policy)
+
+    provenance = load_json(PROVENANCE, {})
+    prov = (provenance.get("providers") or {}).get(provider_id)
+    if not isinstance(prov, dict):
+        raise ValueError(f"{provider_id}: missing provenance during finalize")
+    prov["checked_at"] = now.isoformat()
+    prov["check_mode"] = "onboarding_quick"
+    prov["check_status"] = CREDENTIAL_ARCHIVE_REASON
+    prov["activation_eligible"] = False
+    prov["strict_activation_eligible"] = False
+    prov["runtime_evidence_eligible"] = False
+    prov["activation_mode"] = CREDENTIAL_ARCHIVE_REASON
+    prov["activation_blockers"] = ["requires_operator_credentials_or_login"]
+    lab = prov.get("onboarding_quick_lab") if isinstance(prov.get("onboarding_quick_lab"), dict) else {}
+    lab.update({
+        "credential_blocker": credential_detail or "lab_revealed_login",
+        "all_playable": False,
+        "safety_pass": bool((report.get("policy") or {}).get("safety_blocking_pass", True)),
+        "scope": scope,
+        "full_ok_claimed": False,
+        "strict_activation_eligible": False,
+        "runtime_evidence_eligible": False,
+    })
+    prov["onboarding_quick_lab"] = lab
+    write_json(PROVENANCE, provenance)
+
+    import manage_provider_lifecycle as lifecycle
+    result = lifecycle.archive_onboarding_credential_provider(provider_id, day=day)
+    print(
+        "FIELD_PROVIDER_ONBOARDING_FINAL "
+        f"id={provider_id} active=false scope={scope} "
+        f"authority=archived reason={CREDENTIAL_ARCHIVE_REASON} "
+        f"archived={str(result.get('archived')).lower()} "
+        f"idempotent={str(result.get('idempotent', False)).lower()} "
+        f"credential={credential_detail or 'lab_revealed_login'}"
+    )
+    return False
 
 
 PENDING_VALIDATION_ROUTE_REASONS = {
@@ -1392,7 +1529,11 @@ def finalize(provider_id: str, report_path: Path) -> bool:
     provider_id = norm_id(provider_id)
     report = load_json(report_path, {})
     current = load_json(WORK / "current.json", {})
-    refuse_operator_credential_provider(provider_id, current, report)
+    credential_detail = operator_credential_reason(provider_id, current, report)
+    if credential_detail or archived_credential_provider(provider_id):
+        return archive_operator_credential_provider(
+            provider_id, current, report, credential_detail or "already_archived",
+        )
     provider = next(
         (
             row for row in report.get("providers") or []

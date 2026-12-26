@@ -408,7 +408,7 @@ jobs:
           PROVIDER_ID: ${{ steps.provider.outputs.id }}
         run: |
           set -euo pipefail
-          git add             manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json             provider_catalog.json PROVENANCE.json provider-overrides.json provider-hubs.json provider-type-policy.json             provider-v3-materialization.json automation/provider-v3-static-knowledge.json provider-domain-history.json             package.json package-lock.json sources.json nuvio-client-id-state.json provider-version-floors.json             FILE-HASHES.json PATCH-SHA256SUMS.txt SHA256SUMS.json             provider-bases providers provider-disabled assets/providers
+          git add             manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json             provider_catalog.json PROVENANCE.json provider-overrides.json provider-hubs.json provider-type-policy.json             provider-v3-materialization.json automation/provider-v3-static-knowledge.json automation/provider-disabled-lifecycle.json provider-domain-history.json             package.json package-lock.json sources.json nuvio-client-id-state.json provider-version-floors.json             FILE-HASHES.json PATCH-SHA256SUMS.txt SHA256SUMS.json             provider-bases providers provider-disabled provider-old assets/providers
           mkdir -p .provider-onboarding
           git rev-parse HEAD > .provider-onboarding/base-sha.txt
           printf '%s\n' "$PROVIDER_ID" > .provider-onboarding/provider-id.txt

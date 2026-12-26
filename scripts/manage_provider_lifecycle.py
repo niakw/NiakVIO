@@ -537,6 +537,113 @@ def reconcile_provider_base_store_metadata(
     }
 
 
+def archive_onboarding_credential_provider(
+    provider_id: str,
+    *,
+    day: date | None = None,
+) -> dict[str, Any]:
+    """Archive one onboarding provider whose Lab revealed a login requirement.
+
+    This is a targeted transaction for provider onboarding: unlike the global
+    lifecycle sweep, it never settles unrelated providers. The manifest row must
+    already be disabled with a credential/login lifecycle reason; provenance
+    must already be non-pending so the provider cannot stay in the pending queue.
+    """
+    pid = cid(provider_id)
+    if not pid:
+        raise RuntimeError("credential archive requires a provider id")
+    day = day or today_utc()
+    state = state_doc()
+    manifest = load_json(ROOT_MANIFEST)
+    rows = [row for row in manifest.get("scrapers") or [] if isinstance(row, dict)]
+    root_by_id = {cid(row.get("id")): row for row in rows if cid(row.get("id"))}
+    by_id = lifecycle_catalog_rows(root_by_id, root=ROOT)
+    row = by_id.get(pid)
+    if row is None:
+        archived = state.get("archived", {}).get(pid)
+        if isinstance(archived, dict) and archived.get("reason") in IMMEDIATE_ARCHIVE_REASONS:
+            return {
+                "provider": pid,
+                "archived": True,
+                "idempotent": True,
+                "archivedAt": archived.get("archivedAt"),
+                "reason": archived.get("reason"),
+            }
+        raise RuntimeError(f"{pid}: provider missing during credential archive")
+    if row.get("enabled") is not False:
+        raise RuntimeError(f"{pid}: credential archive requires a disabled provider row")
+    reason = str(row.get("disabledReason") or "").strip()
+    if reason not in IMMEDIATE_ARCHIVE_REASONS:
+        raise RuntimeError(
+            f"{pid}: credential archive requires a login/credential lifecycle reason, "
+            f"got {reason or 'missing'}"
+        )
+    if pid in pending_provider_ids():
+        raise RuntimeError(f"{pid}: pending onboarding provider cannot be archived as credentials")
+    disabled_at = str(row.get("disabledAt") or day.isoformat()).strip()
+    disabled_day = parse_day(disabled_at)
+    if disabled_day > day:
+        raise RuntimeError(f"{pid}: disabledAt is later than archive day")
+    purge_day = disabled_day + timedelta(days=RETENTION_DAYS)
+
+    relocate_family(pid, DISABLED_DIR, ARCHIVE_PROVIDER_DIR, apply=True)
+    relocate_family(pid, ACTIVE_DIR, ARCHIVE_PROVIDER_DIR, apply=True)
+    relocate_bases(pid, DISABLED_BASE_DIR, ARCHIVE_BASE_DIR, apply=True)
+    relocate_bases(pid, ACTIVE_BASE_DIR, ARCHIVE_BASE_DIR, apply=True)
+    state["archived"][pid] = {
+        "disabledAt": disabled_at,
+        "purgeAfter": purge_day.isoformat(),
+        "archivedAt": day.isoformat(),
+        "reason": reason,
+        "state": "archived-provider-old",
+    }
+    state["disabled"].pop(pid, None)
+
+    rows = [row for row in rows if cid(row.get("id")) != pid]
+    manifest["scrapers"] = rows
+    root_by_id = {cid(row.get("id")): row for row in rows if cid(row.get("id"))}
+    # Reload the canonical lifecycle catalogue so France-only rows and the
+    # Global projection stay exact after the removal.
+    by_id = {
+        key: value
+        for key, value in lifecycle_catalog_rows(root_by_id, root=ROOT).items()
+        if key != pid
+    }
+    active_ids = {key for key, value in by_id.items() if value.get("enabled") is not False}
+    disabled_ids = {key for key, value in by_id.items() if value.get("enabled") is False}
+    pending_ids = pending_provider_ids() & set(by_id)
+    runtime_visible_ids = active_ids | (disabled_ids - pending_ids)
+
+    dump_json(ROOT_MANIFEST, manifest)
+    for path in PROJECTION_MANIFESTS:
+        update_projection(path, by_id, {pid})
+    update_provider_catalog(by_id, {pid})
+    static_result = reconcile_static_knowledge(runtime_visible_ids, apply=True)
+    materialization_result = reconcile_materialization_report(
+        active_ids,
+        static_provider_count=int(static_result["providerCount"]),
+        apply=True,
+    )
+    provider_base_store_result = reconcile_provider_base_store_metadata(
+        active_ids,
+        apply=True,
+    )
+    state["updatedAt"] = day.isoformat()
+    dump_json(STATE_PATH, state)
+    return {
+        "provider": pid,
+        "archived": True,
+        "idempotent": False,
+        "archivedAt": day.isoformat(),
+        "reason": reason,
+        "activeCount": len(active_ids),
+        "runtimeVisibleCount": len(runtime_visible_ids),
+        "staticKnowledgeProviderCount": int(static_result["providerCount"]),
+        "materializationProviderCount": int(materialization_result["providerCount"]),
+        "providerBaseStoreProviderCount": int(provider_base_store_result["providerCount"]),
+    }
+
+
 def apply_lifecycle(root: Path = ROOT, *, day: date, apply: bool = False) -> dict[str, Any]:
     if root.resolve() != ROOT.resolve():
         raise RuntimeError("alternate root is not supported by repository lifecycle apply")

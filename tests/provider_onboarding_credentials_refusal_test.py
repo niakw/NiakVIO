@@ -76,9 +76,10 @@ assert stage_body.index("refuse_non_provider_archive(provider_id, request)") < s
     "refuse_operator_credential_provider(provider_id, request)"
 )
 finalize_body = source[source.index("def finalize("):source.index("def main(")]
-assert finalize_body.index("refuse_operator_credential_provider(provider_id, current, report)") < finalize_body.index(
+assert finalize_body.index("operator_credential_reason(provider_id, current, report)") < finalize_body.index(
     "active = all_playable and safety_pass"
 )
+assert "archive_operator_credential_provider(" in finalize_body
 assert "onboarding refused, history only" in source
 
 print("Provider onboarding credential refusal contract passed")
