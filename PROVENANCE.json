@@ -4,13 +4,13 @@
   "notice": "Third-party files retain upstream authorship and licence. See THIRD_PARTY_NOTICES.md.",
   "provider_base_store": {
     "schema_version": 5,
-    "provider_count": 73,
-    "unique_base_count": 73,
-    "initial_reconstruction_scope": 73,
+    "provider_count": 77,
+    "unique_base_count": 77,
+    "initial_reconstruction_scope": 77,
     "migration_scope": "all-current-providers",
     "owner": "provider_pipeline",
     "future_source": "provider_pipeline_only",
-    "clean_reconstructed": 73,
+    "clean_reconstructed": 77,
     "reconstruction_required": 0,
     "authoring_version": 3,
     "authoring_policy": "niakvio-owned-clean-reconstruction-only",
@@ -49818,30 +49818,30 @@
     },
     "vidnest": {
       "id": "vidnest",
-      "published_filename": "providers/vidnest--nuvio--7624fdc6ff1aa268.js",
-      "sha256": "7624fdc6ff1aa2687cc96c9c48868f4e144829e147bea731658c495a3c8b5e0e",
-      "patched_sha256": "7624fdc6ff1aa2687cc96c9c48868f4e144829e147bea731658c495a3c8b5e0e",
-      "base_filename": "provider-bases/vidnest--base--ede6ce28ae5b4a72.js",
-      "base_sha256": "ede6ce28ae5b4a72c7225411187d64c44b4099629e3badb44fa0c370a6b15313",
+      "published_filename": "providers/vidnest--nuvio--49aa1174b2b1a6ae.js",
+      "sha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
+      "patched_sha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
+      "base_filename": "provider-bases/vidnest--base--0dbbfcee1b39aaeb.js",
+      "base_sha256": "0dbbfcee1b39aaeb19859d158461b5b174eec5bd43a3db1aa50bf1e6cb36aea9",
       "base_source": "niakvio-clean-reconstruction-v3",
       "base_migration_stripped_generated_core": false,
       "upstream_sha256": "25135c174b05435d6dc8fe5216eb78b836150646ed15a7da65e8e85d70bd1c98",
       "local_patches": [
         {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/vidnest_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.VIDNEST.RUNTIME.V1"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_enrichment_v1.py",
+          "phase": "discovery",
+          "scope": "global_media_enrichment"
+        },
+        {
           "type": "patch_script",
           "path": "scripts/provider_patches/hls_runtime_integrity_v1.py",
-          "phase": "discovery",
-          "scope": "global_playback_integrity"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/runtime_capability_media_safety_v4.py",
-          "phase": "discovery",
-          "scope": "global_runtime_media_safety"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/hls_master_audio_preserver_v1.py",
           "phase": "discovery",
           "scope": "global_playback_integrity"
         },
@@ -49859,237 +49859,15 @@
         },
         {
           "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_presentation_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_presentation"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_provider_branding_v1.py",
-          "phase": "discovery",
-          "scope": "global_provider_branding"
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "e9ae27520f48a3c7fa6fcf78fc5cda2ce71b70da493d2ad20d3d1ab679597609",
-          "output_sha256": "6328d94f8028383d9c0605104687c68bd5882f431709c4b2e3b75cb4b7184310",
-          "bytes_before": 85138,
-          "bytes_after": 72235
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_media_type_resolution_v1.py",
-          "phase": "discovery",
-          "scope": "global_media_type_resolution"
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "d526da37f29d2dc96551829238d37ad0c13dd0154012a46295507365f159fa9a",
-          "output_sha256": "722ad5add8995550e98646e4b088906ca48b77acc4b776a26e62fa4e01a54651",
-          "bytes_before": 89111,
-          "bytes_after": 76020
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "d93cd486b376d5ab48b70dbd6634d63072fc95f96146bdaeb0531f3b23210fb3",
-          "output_sha256": "850734608635a201e36611a50796af0b406c46560eda0c2835f0ab2e1e0d3877",
-          "bytes_before": 94913,
-          "bytes_after": 81302
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "bb5faf8ae4d77c035c2ee586b898e28e6e974fd990e44f69749a94d4075354ca",
-          "output_sha256": "d98ee2ff27c3ddf394b4dcf238b94b8e9e8bcf580c71f3e57c040a059c0dc019",
-          "bytes_before": 96394,
-          "bytes_after": 82497
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "ec202b61b7f8b16800de26e7b6a6c6c03f0ffb27741cfc7ed7d0babab67adcd4",
-          "output_sha256": "02f7b59ec9e662709280226566675660823429b4d8d85951feae68602991ba25",
-          "bytes_before": 97852,
-          "bytes_after": 88395
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "10456312d844e77b7c536c550e476aabffb9ff8385615ee161bcbed433abbfbb",
-          "output_sha256": "492939fbb32a6da2489aabcc1630a073cf532f584c67b1c42f28e7b002d8057d",
-          "bytes_before": 97602,
-          "bytes_after": 88156
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "9e4f93473952a306137763b339891b3cdccff786b83cbab86c8f73868d36f9d6",
-          "output_sha256": "b3168fffab53b38d475883156de0d642b80dca9bb8c4acc81f166d7bd74376a9",
-          "bytes_before": 99760,
-          "bytes_after": 85334
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/native_hls_integrity_budget_v1.py",
-          "phase": "discovery",
-          "scope": "global_playback_integrity"
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "420592c80c71f55d31fe86350cfaa8cb556b716b69429f086a35fa0e704b7a86",
-          "output_sha256": "d6909b058175fd500378538f3b4bb5e1aba4cd5a9fa91eb95e082ee90ae440c7",
-          "bytes_before": 101881,
-          "bytes_after": 87316
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "38eb4fdc9c33e06a7e042c1e8887557de0fb7f2f6db00244e20f04984c05b1d3",
-          "output_sha256": "383534ad02213656a00a6d65ea8aaa8366caefdb02443ef36fa2c8022d308005",
-          "bytes_before": 102800,
-          "bytes_after": 88187
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/stream_output_sanitizer_v6.py",
-          "phase": "discovery",
-          "scope": "global_terminal_stream_sanitizer"
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "aa5b572877a7f1660473d283515069fbe4883f42c4c63fd2c22c5e3694ce6c55",
-          "output_sha256": "83020d34485f8a7212579024a4fee472582da835326a7f2393cdde8c830db0d9",
-          "bytes_before": 124705,
-          "bytes_after": 106684
-        },
-        {
-          "type": "provider_purification",
-          "phase": "final-post-transform",
-          "revision": 2,
-          "tool": "terser",
-          "tool_version": "5.50.0",
-          "mode": "risk-format-only",
-          "mangle": false,
-          "fixed_point_verified": true,
-          "conservative_compression": false,
-          "risk_flags": [
-            "function_source_introspection"
-          ],
-          "source_sha256": "530ef6b265c229e6f30c03898bef0623f405f26dae2b0346d848533f3abdb8b9",
-          "output_sha256": "d0de7c23267d08a696a090a04f8177b7a2d9918e8b73011cd928a68423ff42ad",
-          "bytes_before": 132590,
-          "bytes_after": 109226
-        },
-        {
-          "type": "patch_script",
           "path": "scripts/provider_patches/global_stream_facts_v1.py",
           "phase": "discovery",
           "scope": "global_stream_facts"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
+          "phase": "discovery",
+          "scope": "global_terminal_stream_sanitizer"
         },
         {
           "type": "patch_script",
@@ -50098,66 +49876,61 @@
           "scope": "global_stream_identity"
         },
         {
-          "type": "provider_security_hardening",
-          "phase": "final-post-transform",
-          "revision": 1,
-          "scope": "all-published-providers",
-          "structured_parse_changes": 0,
-          "literal_decode_changes": 0,
-          "hostname_changes": 0,
-          "percent_decode_changes": 0,
-          "html_entity_decode_reorders": 0,
-          "console_sink_changes": 2,
-          "console_shadow": false
-        },
-        {
-          "type": "provider_lego",
-          "path": "scripts/provider_patches/vidnest_runtime_v1.py",
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_type_resolution_v1.py",
           "phase": "discovery",
-          "scope": "PROVIDER.VIDNEST.RUNTIME.V1"
+          "scope": "global_media_type_resolution"
         },
         {
           "type": "patch_script",
-          "path": "scripts/provider_patches/stream_output_sanitizer_v7.py",
+          "path": "scripts/provider_patches/global_stream_presentation_v1.py",
           "phase": "discovery",
-          "scope": "global_terminal_stream_sanitizer"
+          "scope": "global_stream_presentation"
         },
         {
           "type": "patch_script",
-          "path": "scripts/provider_patches/stream_output_sanitizer_v8.py",
+          "path": "scripts/provider_patches/runtime_capability_media_safety_v4.py",
           "phase": "discovery",
-          "scope": "global_terminal_stream_sanitizer"
+          "scope": "global_runtime_media_safety"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_branding_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_branding"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_score_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_score"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_telemetry_v1.py",
+          "phase": "discovery",
+          "scope": "global_telemetry"
         }
       ],
-      "source": "yoru",
-      "source_name": "Yoru's Repo",
-      "source_repository": "https://github.com/yoruix/nuvio-providers",
-      "source_license": "GPL-3.0",
-      "source_license_evidence": "https://github.com/yoruix/nuvio-providers/blob/main/LICENSE",
+      "source": "niakvio-onboarding",
+      "source_name": "NiakVIO structured provider onboarding",
+      "source_repository": "NiakVIO",
+      "source_license": "GPL-3.0-only",
+      "source_license_evidence": "LICENSE",
       "upstream_id": "vidnest",
-      "upstream_filename": "providers/vidnest.js",
-      "checked_at": "2026-09-01T20:34:19.429175+00:00",
-      "check_mode": "deep",
-      "check_status": "unavailable",
-      "health_score": 10,
-      "activation_eligible": false,
+      "upstream_filename": null,
+      "checked_at": "2026-12-26T16:00:54.170536+00:00",
+      "check_mode": "bulk_offline_contract_live_unverified",
+      "check_status": "live_unverified",
+      "health_score": 0,
+      "activation_eligible": true,
       "strict_activation_eligible": false,
       "strict_grace_eligible": false,
       "historical_quality_grace_eligible": false,
       "runtime_evidence_eligible": false,
-      "activation_mode": "configured_safety_quarantine",
+      "activation_mode": "bulk_offline_contract_live_unverified",
       "activation_blockers": [
-        "02_healthy_functional_status",
-        "03_minimum_score",
-        "04_fixture_and_type_coverage",
-        "05_stream_and_fixture_coverage",
-        "06_distinct_host_diversity",
-        "07_verified_payload_playability",
-        "08_quality_and_bitrate",
-        "00_provider_specific_access",
-        "00_current_playable_stream",
-        "clean_reconstruction_pending",
-        "configured_safety_quarantine"
+        "live_native_validation_pending"
       ],
       "activation_gates": {
         "01_policy_safe_no_p2p": {
@@ -50357,10 +50130,11 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "7624fdc6ff1aa2687cc96c9c48868f4e144829e147bea731658c495a3c8b5e0e"
+        "sha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
+        "one_physical_line": true
       },
-      "build_contract_schema": 2,
-      "build_input_sha256": "34c2c353d1adb4d0b3c703e3479733fba737a7d46cd2c3c22bbb84fe03130261",
+      "build_contract_schema": 4,
+      "build_input_sha256": "cc5c5093fc6060f4c86ba04ac375f1c049ece6b7aa48e3b6e340e1a0d8f16ca7",
       "clean_reconstruction_required": false,
       "legacy_provider_base_role": "compatibility-lkg-only",
       "legacy_provider_js_role": "knowledge-only",
@@ -50385,9 +50159,49 @@
       "published_runtime_base_source": "canonical-providerbase",
       "legacy_base_filename_before_clean_v3": "provider-bases/vidnest--base--c3cacaa531e0a8d3.js",
       "legacy_base_sha256_before_clean_v3": "c3cacaa531e0a8d312c68b35d20e6772f3a8cd6e7be205c8c68c6def6c722f54",
-      "clean_reconstruction_verified_at": "2026-09-12T22:01:49.362715+00:00",
+      "clean_reconstruction_verified_at": "2026-12-26T16:00:54.170510+00:00",
       "provider_base_role": "canonical-v3-common-skeleton",
-      "upstream_code_executed_for_reconstruction": false
+      "upstream_code_executed_for_reconstruction": false,
+      "onboarding_rebuild": true,
+      "pending_minimizer": {
+        "schemaVersion": 1,
+        "fixedPoint": true,
+        "sha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
+        "savedBytes": 43782,
+        "transformedLines": 7397
+      },
+      "bulk_offline_activation_proof": {
+        "schemaVersion": 1,
+        "scope": "global",
+        "providerSha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
+        "pendingSha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7",
+        "stageInitialSha256": "e0b431f8b0b071b1a94aa481a1bdf667990553291b7b2768079f539afd426da3",
+        "minimizerFixedPoint": true,
+        "nodeSyntax": "passed",
+        "providerV3Contract": "passed",
+        "providerExecutablePlan": "passed",
+        "providerIdentityExecutionPlan": "passed",
+        "directOriginSyntax": "passed",
+        "networkValidation": "not_authoritative_in_github_waf_limited",
+        "livePlaybackValidated": false,
+        "fullOkClaimed": false,
+        "inventorySource": "user-requested-4-provider-onboarding-2026-12-26",
+        "inventoryRank": null,
+        "inventoryScore": null
+      },
+      "provider_policy_sha256": "c25ffe8984e812d3c57a9e16623c32376b9b1e82889c8ffb531565def2d32f85",
+      "final_minimizer": {
+        "schema_version": 3,
+        "tool": "scripts/provider_v3_minimizer.py",
+        "tool_sha256": "aa7136c2471014d86af339a4cfe9e5ba4021e60f810b5d3fb1080583e6ef43c1",
+        "production_enabled": true,
+        "terser_allowed": false,
+        "one_physical_line": true,
+        "saved_bytes": 0,
+        "transformed_lines": 0,
+        "skipped_reason": "",
+        "sha256": "49aa1174b2b1a6aec55e0b51153b60bd55d810c1818c4ae8b9ca08571b4adac7"
+      }
     },
     "vidnest-anime": {
       "id": "vidnest-anime",
@@ -75323,12 +75137,585 @@
         "savedBytes": 43399,
         "transformedLines": 7347
       }
+    },
+    "yeshd": {
+      "id": "yeshd",
+      "published_filename": "providers/yeshd--nuvio--2418ca8d7152dec0.js",
+      "sha256": "2418ca8d7152dec08d1fc7cddaf1edac22a000ba0faaa6f3980c73d7920938b1",
+      "patched_sha256": "2418ca8d7152dec08d1fc7cddaf1edac22a000ba0faaa6f3980c73d7920938b1",
+      "base_filename": "provider-bases/yeshd--base--0dbbfcee1b39aaeb.js",
+      "base_sha256": "0dbbfcee1b39aaeb19859d158461b5b174eec5bd43a3db1aa50bf1e6cb36aea9",
+      "base_source": "niakvio-clean-reconstruction-v3",
+      "clean_reconstruction_required": false,
+      "clean_reconstruction_verified": true,
+      "clean_reconstruction_authoring_version": 3,
+      "clean_reconstruction_verified_at": "2026-12-26T16:01:00.323243+00:00",
+      "local_patches": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.HOLLYMOVIEHD_HUB.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.HOLLYMOVIEHD_HUB.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
+          "phase": "discovery",
+          "scope": "global_catalogue_resolution"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_enrichment_v1.py",
+          "phase": "discovery",
+          "scope": "global_media_enrichment"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/hls_runtime_integrity_v1.py",
+          "phase": "discovery",
+          "scope": "global_playback_integrity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_security_hardening_v1.py",
+          "phase": "discovery",
+          "scope": "global_playback_integrity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_runtime_compat_v1.py",
+          "phase": "discovery",
+          "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_facts_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_facts"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
+          "phase": "discovery",
+          "scope": "global_terminal_stream_sanitizer"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_identity_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_identity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_type_resolution_v1.py",
+          "phase": "discovery",
+          "scope": "global_media_type_resolution"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_presentation_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_presentation"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/runtime_capability_media_safety_v4.py",
+          "phase": "discovery",
+          "scope": "global_runtime_media_safety"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_branding_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_branding"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_score_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_score"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_telemetry_v1.py",
+          "phase": "discovery",
+          "scope": "global_telemetry"
+        }
+      ],
+      "source": "niakvio-onboarding",
+      "source_name": "NiakVIO structured provider onboarding",
+      "source_repository": "NiakVIO",
+      "source_license": "GPL-3.0-only",
+      "source_license_evidence": "LICENSE",
+      "upstream_id": "yeshd",
+      "upstream_filename": null,
+      "checked_at": "2026-12-26T16:01:00.323266+00:00",
+      "check_mode": "bulk_offline_contract_live_unverified",
+      "check_status": "live_unverified",
+      "health_score": 0,
+      "activation_eligible": true,
+      "strict_activation_eligible": false,
+      "runtime_evidence_eligible": false,
+      "activation_mode": "bulk_offline_contract_live_unverified",
+      "activation_blockers": [
+        "live_native_validation_pending"
+      ],
+      "onboarding_rebuild": true,
+      "pending_minimizer": {
+        "schemaVersion": 1,
+        "fixedPoint": true,
+        "sha256": "2418ca8d7152dec08d1fc7cddaf1edac22a000ba0faaa6f3980c73d7920938b1",
+        "savedBytes": 45123,
+        "transformedLines": 7836
+      },
+      "bulk_offline_activation_proof": {
+        "schemaVersion": 1,
+        "scope": "global",
+        "providerSha256": "2418ca8d7152dec08d1fc7cddaf1edac22a000ba0faaa6f3980c73d7920938b1",
+        "pendingSha256": "2418ca8d7152dec08d1fc7cddaf1edac22a000ba0faaa6f3980c73d7920938b1",
+        "stageInitialSha256": "ecd064de8e960dde94429e28a72cc382d6f95093c085f258091b57f314714e31",
+        "minimizerFixedPoint": true,
+        "nodeSyntax": "passed",
+        "providerV3Contract": "passed",
+        "providerExecutablePlan": "passed",
+        "providerIdentityExecutionPlan": "passed",
+        "directOriginSyntax": "passed",
+        "networkValidation": "not_authoritative_in_github_waf_limited",
+        "livePlaybackValidated": false,
+        "fullOkClaimed": false,
+        "inventorySource": "user-requested-4-provider-onboarding-2026-12-26",
+        "inventoryRank": null,
+        "inventoryScore": null
+      },
+      "provider_policy_sha256": "93d0736bf603a2d6274bf100cdb6628466bd43415a699bf4e26688d422ec654a",
+      "build_contract_schema": 4,
+      "build_input_sha256": "b0b309c9a82c1361bc53aa197e6aefab489f450fd73747d713b724e115cfad5f",
+      "final_minimizer": {
+        "schema_version": 3,
+        "tool": "scripts/provider_v3_minimizer.py",
+        "tool_sha256": "aa7136c2471014d86af339a4cfe9e5ba4021e60f810b5d3fb1080583e6ef43c1",
+        "production_enabled": true,
+        "terser_allowed": false,
+        "one_physical_line": true,
+        "saved_bytes": 0,
+        "transformed_lines": 0,
+        "skipped_reason": "",
+        "sha256": "2418ca8d7152dec08d1fc7cddaf1edac22a000ba0faaa6f3980c73d7920938b1"
+      },
+      "final_fixed_point": {
+        "schema_version": 1,
+        "verified": true,
+        "tool": "raw-bytes",
+        "mangle": false,
+        "one_physical_line": true,
+        "sha256": "2418ca8d7152dec08d1fc7cddaf1edac22a000ba0faaa6f3980c73d7920938b1",
+        "tool_version": "raw-v1"
+      }
+    },
+    "nmovies": {
+      "id": "nmovies",
+      "published_filename": "providers/nmovies--nuvio--f1cfef2ff4278bca.js",
+      "sha256": "f1cfef2ff4278bcaf2d3d0fe4e934a8d7aafb349a0f2fc0bacf37bce68c74e40",
+      "patched_sha256": "f1cfef2ff4278bcaf2d3d0fe4e934a8d7aafb349a0f2fc0bacf37bce68c74e40",
+      "base_filename": "provider-bases/nmovies--base--0dbbfcee1b39aaeb.js",
+      "base_sha256": "0dbbfcee1b39aaeb19859d158461b5b174eec5bd43a3db1aa50bf1e6cb36aea9",
+      "base_source": "niakvio-clean-reconstruction-v3",
+      "clean_reconstruction_required": false,
+      "clean_reconstruction_verified": true,
+      "clean_reconstruction_authoring_version": 3,
+      "clean_reconstruction_verified_at": "2026-12-26T16:01:06.798989+00:00",
+      "local_patches": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.HOLLYMOVIEHD_HUB.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.HOLLYMOVIEHD_HUB.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
+          "phase": "discovery",
+          "scope": "global_catalogue_resolution"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_enrichment_v1.py",
+          "phase": "discovery",
+          "scope": "global_media_enrichment"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/hls_runtime_integrity_v1.py",
+          "phase": "discovery",
+          "scope": "global_playback_integrity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_security_hardening_v1.py",
+          "phase": "discovery",
+          "scope": "global_playback_integrity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_runtime_compat_v1.py",
+          "phase": "discovery",
+          "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_facts_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_facts"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
+          "phase": "discovery",
+          "scope": "global_terminal_stream_sanitizer"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_identity_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_identity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_type_resolution_v1.py",
+          "phase": "discovery",
+          "scope": "global_media_type_resolution"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_presentation_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_presentation"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/runtime_capability_media_safety_v4.py",
+          "phase": "discovery",
+          "scope": "global_runtime_media_safety"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_branding_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_branding"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_score_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_score"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_telemetry_v1.py",
+          "phase": "discovery",
+          "scope": "global_telemetry"
+        }
+      ],
+      "source": "niakvio-onboarding",
+      "source_name": "NiakVIO structured provider onboarding",
+      "source_repository": "NiakVIO",
+      "source_license": "GPL-3.0-only",
+      "source_license_evidence": "LICENSE",
+      "upstream_id": "nmovies",
+      "upstream_filename": null,
+      "checked_at": "2026-12-26T16:01:06.799026+00:00",
+      "check_mode": "bulk_offline_contract_live_unverified",
+      "check_status": "live_unverified",
+      "health_score": 0,
+      "activation_eligible": true,
+      "strict_activation_eligible": false,
+      "runtime_evidence_eligible": false,
+      "activation_mode": "bulk_offline_contract_live_unverified",
+      "activation_blockers": [
+        "live_native_validation_pending"
+      ],
+      "onboarding_rebuild": true,
+      "pending_minimizer": {
+        "schemaVersion": 1,
+        "fixedPoint": true,
+        "sha256": "f1cfef2ff4278bcaf2d3d0fe4e934a8d7aafb349a0f2fc0bacf37bce68c74e40",
+        "savedBytes": 45123,
+        "transformedLines": 7836
+      },
+      "bulk_offline_activation_proof": {
+        "schemaVersion": 1,
+        "scope": "global",
+        "providerSha256": "f1cfef2ff4278bcaf2d3d0fe4e934a8d7aafb349a0f2fc0bacf37bce68c74e40",
+        "pendingSha256": "f1cfef2ff4278bcaf2d3d0fe4e934a8d7aafb349a0f2fc0bacf37bce68c74e40",
+        "stageInitialSha256": "7d547db0a9683a1a4c9aa8a1e669c899ccc1b14548f2576334055252b01c502a",
+        "minimizerFixedPoint": true,
+        "nodeSyntax": "passed",
+        "providerV3Contract": "passed",
+        "providerExecutablePlan": "passed",
+        "providerIdentityExecutionPlan": "passed",
+        "directOriginSyntax": "passed",
+        "networkValidation": "not_authoritative_in_github_waf_limited",
+        "livePlaybackValidated": false,
+        "fullOkClaimed": false,
+        "inventorySource": "user-requested-4-provider-onboarding-2026-12-26",
+        "inventoryRank": null,
+        "inventoryScore": null
+      },
+      "provider_policy_sha256": "e1ee437322d95f3dedd3830837152c6c4dc3d46eec411280d1b722d8f55eed4b",
+      "build_contract_schema": 4,
+      "build_input_sha256": "451fcfe773f71e82162309e0a4fd84f91949d8a9abda96d453f880384de056bc",
+      "final_minimizer": {
+        "schema_version": 3,
+        "tool": "scripts/provider_v3_minimizer.py",
+        "tool_sha256": "aa7136c2471014d86af339a4cfe9e5ba4021e60f810b5d3fb1080583e6ef43c1",
+        "production_enabled": true,
+        "terser_allowed": false,
+        "one_physical_line": true,
+        "saved_bytes": 0,
+        "transformed_lines": 0,
+        "skipped_reason": "",
+        "sha256": "f1cfef2ff4278bcaf2d3d0fe4e934a8d7aafb349a0f2fc0bacf37bce68c74e40"
+      },
+      "final_fixed_point": {
+        "schema_version": 1,
+        "verified": true,
+        "tool": "raw-bytes",
+        "mangle": false,
+        "one_physical_line": true,
+        "sha256": "f1cfef2ff4278bcaf2d3d0fe4e934a8d7aafb349a0f2fc0bacf37bce68c74e40",
+        "tool_version": "raw-v1"
+      }
+    },
+    "hollymoviehd": {
+      "id": "hollymoviehd",
+      "published_filename": "providers/hollymoviehd--nuvio--4ef8bd50f8a37542.js",
+      "sha256": "4ef8bd50f8a375425357f819a71e6783ae4c2d7e21caded880444cc6740c3373",
+      "patched_sha256": "4ef8bd50f8a375425357f819a71e6783ae4c2d7e21caded880444cc6740c3373",
+      "base_filename": "provider-bases/hollymoviehd--base--0dbbfcee1b39aaeb.js",
+      "base_sha256": "0dbbfcee1b39aaeb19859d158461b5b174eec5bd43a3db1aa50bf1e6cb36aea9",
+      "base_source": "niakvio-clean-reconstruction-v3",
+      "clean_reconstruction_required": false,
+      "clean_reconstruction_verified": true,
+      "clean_reconstruction_authoring_version": 3,
+      "clean_reconstruction_verified_at": "2026-12-26T16:01:13.067448+00:00",
+      "local_patches": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.HOLLYMOVIEHD_HUB.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.HOLLYMOVIEHD_HUB.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
+          "phase": "discovery",
+          "scope": "global_catalogue_resolution"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_enrichment_v1.py",
+          "phase": "discovery",
+          "scope": "global_media_enrichment"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/hls_runtime_integrity_v1.py",
+          "phase": "discovery",
+          "scope": "global_playback_integrity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_security_hardening_v1.py",
+          "phase": "discovery",
+          "scope": "global_playback_integrity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_runtime_compat_v1.py",
+          "phase": "discovery",
+          "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_facts_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_facts"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
+          "phase": "discovery",
+          "scope": "global_terminal_stream_sanitizer"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_identity_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_identity"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_media_type_resolution_v1.py",
+          "phase": "discovery",
+          "scope": "global_media_type_resolution"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_presentation_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_presentation"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/runtime_capability_media_safety_v4.py",
+          "phase": "discovery",
+          "scope": "global_runtime_media_safety"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_branding_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_branding"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_stream_score_v1.py",
+          "phase": "discovery",
+          "scope": "global_stream_score"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_telemetry_v1.py",
+          "phase": "discovery",
+          "scope": "global_telemetry"
+        }
+      ],
+      "source": "niakvio-onboarding",
+      "source_name": "NiakVIO structured provider onboarding",
+      "source_repository": "NiakVIO",
+      "source_license": "GPL-3.0-only",
+      "source_license_evidence": "LICENSE",
+      "upstream_id": "hollymoviehd",
+      "upstream_filename": null,
+      "checked_at": "2026-12-26T16:01:13.067469+00:00",
+      "check_mode": "bulk_offline_contract_live_unverified",
+      "check_status": "live_unverified",
+      "health_score": 0,
+      "activation_eligible": true,
+      "strict_activation_eligible": false,
+      "runtime_evidence_eligible": false,
+      "activation_mode": "bulk_offline_contract_live_unverified",
+      "activation_blockers": [
+        "live_native_validation_pending"
+      ],
+      "onboarding_rebuild": true,
+      "pending_minimizer": {
+        "schemaVersion": 1,
+        "fixedPoint": true,
+        "sha256": "4ef8bd50f8a375425357f819a71e6783ae4c2d7e21caded880444cc6740c3373",
+        "savedBytes": 45123,
+        "transformedLines": 7836
+      },
+      "bulk_offline_activation_proof": {
+        "schemaVersion": 1,
+        "scope": "global",
+        "providerSha256": "4ef8bd50f8a375425357f819a71e6783ae4c2d7e21caded880444cc6740c3373",
+        "pendingSha256": "4ef8bd50f8a375425357f819a71e6783ae4c2d7e21caded880444cc6740c3373",
+        "stageInitialSha256": "847a7dd4fb3ea0405cb5013f81866fa7badd157d3a4d95c53f472182d0816aa7",
+        "minimizerFixedPoint": true,
+        "nodeSyntax": "passed",
+        "providerV3Contract": "passed",
+        "providerExecutablePlan": "passed",
+        "providerIdentityExecutionPlan": "passed",
+        "directOriginSyntax": "passed",
+        "networkValidation": "not_authoritative_in_github_waf_limited",
+        "livePlaybackValidated": false,
+        "fullOkClaimed": false,
+        "inventorySource": "user-requested-4-provider-onboarding-2026-12-26",
+        "inventoryRank": null,
+        "inventoryScore": null
+      },
+      "provider_policy_sha256": "d3dd74ab17f75d482803e84383de236c605fc3032faffc9dfb56707ce7d8719e",
+      "build_contract_schema": 4,
+      "build_input_sha256": "622ed9b83cd00c50936324db1d22c2ced7a7084411d1ed09d39e0299faa5559f",
+      "final_minimizer": {
+        "schema_version": 3,
+        "tool": "scripts/provider_v3_minimizer.py",
+        "tool_sha256": "aa7136c2471014d86af339a4cfe9e5ba4021e60f810b5d3fb1080583e6ef43c1",
+        "production_enabled": true,
+        "terser_allowed": false,
+        "one_physical_line": true,
+        "saved_bytes": 0,
+        "transformed_lines": 0,
+        "skipped_reason": "",
+        "sha256": "4ef8bd50f8a375425357f819a71e6783ae4c2d7e21caded880444cc6740c3373"
+      },
+      "final_fixed_point": {
+        "schema_version": 1,
+        "verified": true,
+        "tool": "raw-bytes",
+        "mangle": false,
+        "one_physical_line": true,
+        "sha256": "4ef8bd50f8a375425357f819a71e6783ae4c2d7e21caded880444cc6740c3373",
+        "tool_version": "raw-v1"
+      }
     }
   },
   "provider_publication_contract": {
     "schema_version": 4,
-    "sha256": "8eab96c6f809c453f3de99f22b302e3209da43a109f4136f53e7c426f4621f62",
-    "provider_count": 39,
-    "mode": "provider_base_plus_deterministic_core"
+    "sha256": "f1bc07b21ff084c3995da9f0ff0fa87b3a08a3cc05a15031a76adfd8aa626e05",
+    "provider_count": 77,
+    "mode": "provider_base_plus_deterministic_core_provider_local_policy"
   }
 }

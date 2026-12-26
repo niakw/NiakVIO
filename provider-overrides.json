@@ -548,6 +548,222 @@
       "require_api_validation": false,
       "persist_official_site_without_api": true,
       "direct_fallback": "https://hdfull.love/"
+    },
+    "vidnest": {
+      "hub": "https://vidnest.fun/",
+      "aliases": [
+        "vidnest"
+      ],
+      "resolver": "official_outbound",
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://vidnest.fun/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"VidNest\" official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "official_link_labels": [
+        "Entrer",
+        "Accéder",
+        "Accedez",
+        "site officiel",
+        "adresse officielle",
+        "ouvrir",
+        "website",
+        "click here"
+      ],
+      "old_site_hosts": [],
+      "old_api_hosts": [],
+      "api_templates": [
+        "https://first.vidnest.fun"
+      ],
+      "api_probe_routes": [
+        "/",
+        "/health",
+        "/api"
+      ],
+      "api_success_statuses": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        405,
+        429
+      ],
+      "require_api_validation": false,
+      "persist_official_site_without_api": true,
+      "direct_fallback": "https://vidnest.fun/"
+    },
+    "yeshd": {
+      "hub": "https://yeshd.net/",
+      "aliases": [
+        "yeshd"
+      ],
+      "resolver": "official_outbound",
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://yeshd.net/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"YESHD\" official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "official_link_labels": [
+        "Entrer",
+        "Accéder",
+        "Accedez",
+        "site officiel",
+        "adresse officielle",
+        "ouvrir",
+        "website",
+        "click here"
+      ],
+      "old_site_hosts": [],
+      "old_api_hosts": [],
+      "api_templates": [],
+      "api_probe_routes": [
+        "/",
+        "/health",
+        "/api"
+      ],
+      "api_success_statuses": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        405,
+        429
+      ],
+      "require_api_validation": false,
+      "persist_official_site_without_api": true,
+      "direct_fallback": "https://yeshd.net/"
+    },
+    "nmovies": {
+      "hub": "https://nmovies.cc/",
+      "aliases": [
+        "nmovies",
+        "novamovie"
+      ],
+      "resolver": "official_outbound",
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://nmovies.cc/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"NMovies\" Novamovie official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "official_link_labels": [
+        "Entrer",
+        "Accéder",
+        "Accedez",
+        "site officiel",
+        "adresse officielle",
+        "ouvrir",
+        "website",
+        "click here"
+      ],
+      "old_site_hosts": [],
+      "old_api_hosts": [],
+      "api_templates": [],
+      "api_probe_routes": [
+        "/",
+        "/health",
+        "/api"
+      ],
+      "api_success_statuses": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        405,
+        429
+      ],
+      "require_api_validation": false,
+      "persist_official_site_without_api": true,
+      "direct_fallback": "https://nmovies.cc/"
+    },
+    "hollymoviehd": {
+      "hub": "https://hollymoviehd.cc/",
+      "aliases": [
+        "hollymoviehd",
+        "holly"
+      ],
+      "resolver": "official_outbound",
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://hollymoviehd.cc/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"HollyMovieHD\" official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "official_link_labels": [
+        "Entrer",
+        "Accéder",
+        "Accedez",
+        "site officiel",
+        "adresse officielle",
+        "ouvrir",
+        "website",
+        "click here"
+      ],
+      "old_site_hosts": [],
+      "old_api_hosts": [],
+      "api_templates": [],
+      "api_probe_routes": [
+        "/",
+        "/health",
+        "/api"
+      ],
+      "api_success_statuses": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        405,
+        429
+      ],
+      "require_api_validation": false,
+      "persist_official_site_without_api": true,
+      "direct_fallback": "https://hollymoviehd.cc/"
     }
   },
   "playback_integrity_policy": {
@@ -3052,6 +3268,67 @@
         "movie",
         "tv",
         "anime"
+      ]
+    },
+    "vidnest": {
+      "strategy": "api_stream_resolver",
+      "validation": "bulk_offline_contract_live_unverified",
+      "allow_html_url": false,
+      "requires_direct_media": true,
+      "observed_origins": [
+        "https://vidnest.fun",
+        "https://first.vidnest.fun"
+      ],
+      "generated_from_manifest": true,
+      "generated_from_manifest_or_stage": true,
+      "catalogue_types": [
+        "movie",
+        "tv"
+      ]
+    },
+    "yeshd": {
+      "strategy": "mixed_embed_resolver",
+      "validation": "bulk_offline_contract_live_unverified",
+      "allow_html_url": true,
+      "requires_direct_media": false,
+      "observed_origins": [
+        "https://yeshd.net"
+      ],
+      "generated_from_manifest": true,
+      "generated_from_manifest_or_stage": true,
+      "catalogue_types": [
+        "movie",
+        "tv"
+      ]
+    },
+    "nmovies": {
+      "strategy": "mixed_embed_resolver",
+      "validation": "bulk_offline_contract_live_unverified",
+      "allow_html_url": true,
+      "requires_direct_media": false,
+      "observed_origins": [
+        "https://nmovies.cc"
+      ],
+      "generated_from_manifest": true,
+      "generated_from_manifest_or_stage": true,
+      "catalogue_types": [
+        "movie",
+        "tv"
+      ]
+    },
+    "hollymoviehd": {
+      "strategy": "mixed_embed_resolver",
+      "validation": "bulk_offline_contract_live_unverified",
+      "allow_html_url": true,
+      "requires_direct_media": false,
+      "observed_origins": [
+        "https://hollymoviehd.cc"
+      ],
+      "generated_from_manifest": true,
+      "generated_from_manifest_or_stage": true,
+      "catalogue_types": [
+        "movie",
+        "tv"
       ]
     }
   },
@@ -20814,6 +21091,239 @@
         "enabled": false,
         "disabledPlatforms": [],
         "formats": []
+      }
+    },
+    "vidnest": {
+      "notes": [
+        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
+        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
+        "Structured repository-owned Provider Blocs survive pending restage; they provide execution capability only and never grant playback/FULL/activation proof.",
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+      ],
+      "replacements": {},
+      "runtime_domain_replacements": {},
+      "route_replacements": {},
+      "profiles": [],
+      "capability": "api_stream_resolver",
+      "official_hub": "https://vidnest.fun/",
+      "official_site": "https://vidnest.fun/",
+      "published_types": [
+        "movie",
+        "tv"
+      ],
+      "manifest_overrides": {
+        "disabledPlatforms": [],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ]
+      },
+      "provider_lego_scripts": [
+        "scripts/provider_patches/vidnest_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/vidnest_runtime_v1.py": {
+          "api_base": "https://first.vidnest.fun",
+          "proxy_url": "https://vidnest.animanga.fun/proxy",
+          "decrypt_url": "https://aesdec.nuvioapp.space/decrypt",
+          "servers": [
+            "hollymoviehd",
+            "primesrc",
+            "ophim",
+            "flixhq",
+            "vidlink",
+            "rogflix"
+          ]
+        }
+      },
+      "official_api": "https://first.vidnest.fun",
+      "learned_routes": [
+        "/hollymoviehd/movie/{tmdbId}",
+        "/hollymoviehd/tv/{tmdbId}/{season}/{episode}",
+        "/{server}/movie/{tmdbId}",
+        "/{server}/tv/{tmdbId}/{season}/{episode}"
+      ],
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
+      }
+    },
+    "yeshd": {
+      "notes": [
+        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
+        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
+        "Structured repository-owned Provider Blocs survive pending restage; they provide execution capability only and never grant playback/FULL/activation proof.",
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+      ],
+      "replacements": {},
+      "runtime_domain_replacements": {},
+      "route_replacements": {},
+      "profiles": [],
+      "capability": "mixed_embed_resolver",
+      "official_hub": "https://yeshd.net/",
+      "official_site": "https://yeshd.net/",
+      "published_types": [
+        "movie",
+        "tv"
+      ],
+      "manifest_overrides": {
+        "disabledPlatforms": [],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ]
+      },
+      "provider_lego_scripts": [
+        "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py": {
+          "provider": "yeshd",
+          "name": "YESHD",
+          "bases": [
+            "https://yeshd.net",
+            "https://nmovies.cc",
+            "https://hollymoviehd.cc",
+            "https://novamovie.net"
+          ],
+          "max_bases": 4,
+          "max_depth": 2,
+          "max_streams": 20
+        }
+      },
+      "learned_routes": [
+        "/episode/{slug}-season-{season}-episode-{episode}",
+        "/series/{slug}-season-{season}",
+        "/?s={query}",
+        "/{slug}-{year}"
+      ],
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
+      }
+    },
+    "nmovies": {
+      "notes": [
+        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
+        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
+        "Structured repository-owned Provider Blocs survive pending restage; they provide execution capability only and never grant playback/FULL/activation proof.",
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+      ],
+      "replacements": {},
+      "runtime_domain_replacements": {},
+      "route_replacements": {},
+      "profiles": [],
+      "capability": "mixed_embed_resolver",
+      "official_hub": "https://nmovies.cc/",
+      "official_site": "https://nmovies.cc/",
+      "published_types": [
+        "movie",
+        "tv"
+      ],
+      "manifest_overrides": {
+        "disabledPlatforms": [],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ]
+      },
+      "provider_lego_scripts": [
+        "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py": {
+          "provider": "nmovies",
+          "name": "NMovies",
+          "bases": [
+            "https://nmovies.cc",
+            "https://yeshd.net",
+            "https://hollymoviehd.cc",
+            "https://novamovie.net"
+          ],
+          "max_bases": 4,
+          "max_depth": 2,
+          "max_streams": 20
+        }
+      },
+      "learned_routes": [
+        "/episode/{slug}-season-{season}-episode-{episode}",
+        "/series/{slug}-season-{season}",
+        "/?s={query}",
+        "/{slug}-{year}"
+      ],
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
+      }
+    },
+    "hollymoviehd": {
+      "notes": [
+        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
+        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
+        "Structured repository-owned Provider Blocs survive pending restage; they provide execution capability only and never grant playback/FULL/activation proof.",
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+      ],
+      "replacements": {},
+      "runtime_domain_replacements": {},
+      "route_replacements": {},
+      "profiles": [],
+      "capability": "mixed_embed_resolver",
+      "official_hub": "https://hollymoviehd.cc/",
+      "official_site": "https://hollymoviehd.cc/",
+      "published_types": [
+        "movie",
+        "tv"
+      ],
+      "manifest_overrides": {
+        "disabledPlatforms": [],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ]
+      },
+      "provider_lego_scripts": [
+        "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py": {
+          "provider": "hollymoviehd",
+          "name": "HollyMovieHD",
+          "bases": [
+            "https://hollymoviehd.cc",
+            "https://yeshd.net",
+            "https://novamovie.net",
+            "https://nmovies.cc"
+          ],
+          "max_bases": 4,
+          "max_depth": 2,
+          "max_streams": 20
+        }
+      },
+      "learned_routes": [
+        "/episode/{slug}-season-{season}-episode-{episode}",
+        "/series/{slug}-season-{season}",
+        "/?s={query}",
+        "/{slug}-{year}"
+      ],
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
       }
     }
   },
