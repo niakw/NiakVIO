@@ -1,0 +1,267 @@
+diff --git a/app/src/main/java/com/nuvio/tv/core/streams/StreamBadgeGrouping.kt b/app/src/main/java/com/nuvio/tv/core/streams/StreamBadgeGrouping.kt
+new file mode 100644
+index 0000000..2c92aa7
+--- /dev/null
++++ b/app/src/main/java/com/nuvio/tv/core/streams/StreamBadgeGrouping.kt
+@@ -0,0 +1,33 @@
++package com.nuvio.tv.core.streams
++
++import com.nuvio.tv.domain.model.AddonStreams
++import com.nuvio.tv.domain.model.Stream
++import com.nuvio.tv.domain.model.scraperIdFromPluginBingeGroup
++
++/**
++ * Key used to remember which stream groups already went through badge matching.
++ *
++ * With repository grouping off, plugin streams carry the provider as their addon
++ * name (and regular addons have no plugin source), so the key stays the addon
++ * name and the previous incremental behavior is unchanged.
++ *
++ * With repository grouping on, every provider from one repository shares the
++ * repository addon name. Include the provider's scraper identity so each
++ * provider group gets its own key instead of being skipped with the repository.
++ */
++internal fun AddonStreams.badgeGroupKey(): String =
++    badgeGroupKey(addonName, streams)
++
++internal fun Stream.badgeGroupKey(): String =
++    badgeGroupKey(addonGroupName, listOf(this))
++
++private fun badgeGroupKey(addonName: String, streams: List<Stream>): String {
++    val providers = streams.mapNotNull { stream ->
++        val providerName = stream.pluginSourceName?.trim()?.takeIf { it.isNotEmpty() }
++            ?: return@mapNotNull null
++        if (providerName == addonName) return@mapNotNull null
++        val scraperId = scraperIdFromPluginBingeGroup(stream.behaviorHints?.bingeGroup).orEmpty()
++        "$providerName:$scraperId"
++    }.distinct().sorted()
++    return if (providers.isEmpty()) addonName else "$addonName|${providers.joinToString("|")}"
++}
+diff --git a/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt b/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt
+index 682c6b7..299ee5d 100644
+--- a/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt
++++ b/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt
+@@ -522,7 +522,7 @@ class PlayerRuntimeController(
+     internal var streamFallbackError: String? = null
+     internal var sourceBadgeJob: Job? = null
+     internal var sourceFilterFullList: List<com.nuvio.tv.domain.model.Stream> = emptyList()
+-    internal var sourceBadgedAddonNames: Set<String> = emptySet()
++    internal var sourceBadgedGroupKeys: Set<String> = emptySet()
+     internal var sourceStreamsScope: kotlinx.coroutines.CoroutineScope? = null
+     internal var episodeStreamsScope: kotlinx.coroutines.CoroutineScope? = null
+     internal var episodeBadgeJob: Job? = null
+diff --git a/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt b/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt
+index 9ac1fc9..8173ca5 100644
+--- a/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt
++++ b/app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt
+@@ -7,6 +7,7 @@ import androidx.media3.common.util.UnstableApi
+ import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
+ import com.nuvio.tv.core.network.NetworkResult
+ import com.nuvio.tv.core.player.StreamAutoPlaySelector
++import com.nuvio.tv.core.streams.badgeGroupKey
+ import com.nuvio.tv.data.local.PlayerSettings
+ import com.nuvio.tv.data.local.StreamAutoPlayMode
+ import com.nuvio.tv.data.local.StreamAutoPlaySource
+@@ -36,19 +37,21 @@ private const val CLOUD_LIBRARY_AUTO_NEXT_TIMEOUT_MS = 65_000L
+ 
+ /**
+  * Schedules incremental badge matching for source streams in the background.
+- * Only processes addon groups not yet badged, emits UI update every 5 streams.
++ * Only processes stream groups not yet badged, emits UI update every 5 streams.
+  */
+ internal fun PlayerRuntimeController.scheduleSourceBadgeApplication() {
+     val state = _uiState.value
+-    val newAddons = state.sourceAvailableAddons.filter { it !in sourceBadgedAddonNames }
+-    if (newAddons.isEmpty()) return
++    val newGroupKeys = state.sourceAllStreams
++        .asSequence()
++        .map { it.badgeGroupKey() }
++        .filter { it !in sourceBadgedGroupKeys }
++        .toSet()
++    if (newGroupKeys.isEmpty()) return
+ 
+     sourceBadgeJob = scope.launch(kotlinx.coroutines.Dispatchers.Default) {
+-        val allNewStreams = newAddons.flatMap { addonName ->
+-            _uiState.value.sourceAllStreams.filter { it.addonGroupName == addonName }
+-        }
++        val allNewStreams = _uiState.value.sourceAllStreams.filter { it.badgeGroupKey() in newGroupKeys }
+         if (allNewStreams.isEmpty() || !streamBadgePresentation.hasActiveFilters()) {
+-            sourceBadgedAddonNames = sourceBadgedAddonNames + newAddons.toSet()
++            sourceBadgedGroupKeys = sourceBadgedGroupKeys + newGroupKeys
+             return@launch
+         }
+         val chunks = allNewStreams.chunked(5)
+@@ -72,9 +75,8 @@ internal fun PlayerRuntimeController.scheduleSourceBadgeApplication() {
+                         else fullFiltered.subList(0, pageEnd)
+                 )
+             }
+-            val coveredAddons = chunk.map { it.addonGroupName }.toSet()
+-            sourceBadgedAddonNames = sourceBadgedAddonNames + coveredAddons
+         }
++        sourceBadgedGroupKeys = sourceBadgedGroupKeys + newGroupKeys
+     }
+ }
+ 
+@@ -212,7 +214,7 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean) {
+     sourceStreamsJob = newScope.launch {
+         sourceStreamsCacheRequestKey = requestKey
+         sourceStreamsFetchCompleted = false
+-        if (forceRefresh || targetChanged) sourceBadgedAddonNames = emptySet()
++        if (forceRefresh || targetChanged) sourceBadgedGroupKeys = emptySet()
+         _uiState.update {
+             it.copy(
+                 isLoadingSourceStreams = true,
+diff --git a/app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt b/app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt
+index c3f116e..9f6e19a 100644
+--- a/app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt
++++ b/app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt
+@@ -23,6 +23,7 @@ import com.nuvio.tv.core.tracking.TrackingScrobbleCoordinator
+ import com.nuvio.tv.core.tracking.buildTrackingMediaReference
+ import com.nuvio.tv.core.util.parseRuntimeMinutes
+ import com.nuvio.tv.core.streams.StreamBadgePresentation
++import com.nuvio.tv.core.streams.badgeGroupKey
+ import com.nuvio.tv.core.streams.YouTubeStreamResolver
+ import com.nuvio.tv.data.local.PlayerPreference
+ import com.nuvio.tv.data.local.PlayerSettings
+@@ -130,7 +131,7 @@ class StreamScreenViewModel @Inject constructor(
+     private var streamFilterExpandJob: Job? = null
+     private var streamFilterFullList: List<Stream> = emptyList()
+     private var streamBadgePresentationRequestId = 0L
+-    private var badgedAddonNames: Set<String> = emptySet()
++    private var badgedGroupKeys: Set<String> = emptySet()
+     private var playbackMetaVideos: List<Video>? = null
+ 
+     private val embeddedStreamGroupName: String by lazy {
+@@ -235,8 +236,8 @@ class StreamScreenViewModel @Inject constructor(
+     }
+ 
+     private fun scheduleStreamBadgePresentation(groups: List<AddonStreams>) {
+-        // Only process addon groups that haven't been badged yet
+-        val newGroups = groups.filter { it.addonName !in badgedAddonNames }
++        // Only process stream groups that haven't been badged yet
++        val newGroups = groups.filter { it.badgeGroupKey() !in badgedGroupKeys }
+         if (newGroups.isEmpty()) return
+ 
+         // Don't cancel a running job — let it finish its current addons.
+@@ -247,7 +248,7 @@ class StreamScreenViewModel @Inject constructor(
+             // Nothing can match without active filters, so skip rebuilding the
+             // stream lists for every chunk.
+             if (!streamBadgePresentation.hasActiveFilters()) {
+-                badgedAddonNames = badgedAddonNames + newGroups.map { it.addonName }.toSet()
++                badgedGroupKeys = badgedGroupKeys + newGroups.map { it.badgeGroupKey() }.toSet()
+                 return@launch
+             }
+             var pending = newGroups
+@@ -288,11 +289,11 @@ class StreamScreenViewModel @Inject constructor(
+                         )
+                     }
+                 }
+-                // Mark processed addons as done
+-                badgedAddonNames = badgedAddonNames + pending.map { it.addonName }.toSet()
++                // Mark processed groups as done
++                badgedGroupKeys = badgedGroupKeys + pending.map { it.badgeGroupKey() }.toSet()
+                 // Check if new addons arrived while we were processing
+                 val currentAddons = _uiState.value.addonStreams
+-                pending = currentAddons.filter { it.addonName !in badgedAddonNames }
++                pending = currentAddons.filter { it.badgeGroupKey() !in badgedGroupKeys }
+             }
+         }
+     }
+@@ -429,7 +430,7 @@ class StreamScreenViewModel @Inject constructor(
+         streamBadgePresentationJob?.cancel()
+         streamBadgePresentationRequestId += 1
+         if (forceRefresh || _uiState.value.addonStreams.isEmpty()) {
+-            badgedAddonNames = emptySet()
++            badgedGroupKeys = emptySet()
+         }
+         sourceChipErrorDismissJob?.cancel()
+         val newScope = kotlinx.coroutines.CoroutineScope(viewModelScope.coroutineContext + kotlinx.coroutines.SupervisorJob())
+diff --git a/app/src/test/java/com/nuvio/tv/core/streams/StreamBadgeGroupingTest.kt b/app/src/test/java/com/nuvio/tv/core/streams/StreamBadgeGroupingTest.kt
+new file mode 100644
+index 0000000..da1b840
+--- /dev/null
++++ b/app/src/test/java/com/nuvio/tv/core/streams/StreamBadgeGroupingTest.kt
+@@ -0,0 +1,83 @@
++package com.nuvio.tv.core.streams
++
++import com.nuvio.tv.domain.model.AddonStreams
++import com.nuvio.tv.domain.model.Stream
++import com.nuvio.tv.domain.model.StreamBehaviorHints
++import com.nuvio.tv.domain.model.pluginBingeGroup
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertNotEquals
++import org.junit.Test
++
++class StreamBadgeGroupingTest {
++    private fun stream(
++        addon: String,
++        provider: String?,
++        scraperId: String? = null,
++        name: String = "stream"
++    ) = Stream(
++        name = name,
++        title = null,
++        description = null,
++        url = "https://stream.example/$name.m3u8",
++        ytId = null,
++        infoHash = null,
++        fileIdx = null,
++        externalUrl = null,
++        behaviorHints = scraperId?.let { id ->
++            StreamBehaviorHints(
++                notWebReady = null,
++                bingeGroup = pluginBingeGroup(id),
++                countryWhitelist = null,
++                proxyHeaders = null
++            )
++        },
++        addonName = addon,
++        addonLogo = null,
++        pluginSourceName = provider
++    )
++
++    @Test fun `ungrouped plugin providers keep their addon name as badge group key`() {
++        val alpha = stream("Alpha", "Alpha", "alpha")
++        val beta = stream("Beta", "Beta", "beta")
++        assertEquals("Alpha", alpha.badgeGroupKey())
++        assertEquals("Beta", beta.badgeGroupKey())
++        assertEquals("Alpha", AddonStreams("Alpha", null, listOf(alpha)).badgeGroupKey())
++    }
++
++    @Test fun `regular addons keep their addon name as badge group key`() {
++        val stream = stream("Addon", null)
++        assertEquals("Addon", stream.badgeGroupKey())
++        assertEquals("Addon", AddonStreams("Addon", null, listOf(stream)).badgeGroupKey())
++    }
++
++    @Test fun `repository grouped providers get distinct badge group keys`() {
++        val first = AddonStreams(
++            addonName = "Repository",
++            addonLogo = null,
++            streams = listOf(stream("Repository", "First provider", "first"))
++        )
++        val second = AddonStreams(
++            addonName = "Repository",
++            addonLogo = null,
++            streams = listOf(stream("Repository", "Second provider", "second"))
++        )
++        assertNotEquals(first.badgeGroupKey(), second.badgeGroupKey())
++        val badgedKeys = setOf(first.badgeGroupKey())
++        assertEquals(
++            listOf(second),
++            listOf(first, second).filter { it.badgeGroupKey() !in badgedKeys }
++        )
++    }
++
++    @Test fun `grouped provider streams share a key and duplicate names stay distinct by scraper`() {
++        val first = stream("Repository", "Provider", "first", "one")
++        val second = stream("Repository", "Provider", "first", "two")
++        val duplicateName = stream("Repository", "Provider", "second", "three")
++        assertEquals(first.badgeGroupKey(), second.badgeGroupKey())
++        assertEquals(
++            AddonStreams("Repository", null, listOf(first, second)).badgeGroupKey(),
++            first.badgeGroupKey()
++        )
++        assertNotEquals(first.badgeGroupKey(), duplicateName.badgeGroupKey())
++    }
++}

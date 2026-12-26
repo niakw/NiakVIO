@@ -2,7 +2,9 @@
 
 Ce dossier documente le blocage « contract_review_required » du gate
 `CORE - Finalize Accepted Release`. Il ne vaut pas acceptation : aucune
-référence cliente n'est avancée. La revue réelle des contrats reste à faire.
+référence cliente n'est avancée. Une revue source réelle des contrats a été
+menée le 25 décembre 2026 sur les têtes courantes ; la ré-audit native du
+lecteur reste bloquante pour les fichiers sémantiques sensibles.
 
 ## Source du constat
 
@@ -103,6 +105,105 @@ client (20 Mobile, 19 Desktop, 98 TV). Les jetons surveillés dans
 `automation/nuvio-client-upstreams.json` couvrent notamment les contrats
 plugin/streams (`getStreams`, `PluginRuntimeResult`, `StreamItem`, `behaviorHints`)
 et les couches lecteur (Media3, ExoPlayer, sous-titres, pistes audio).
+
+## Revue source du 25 décembre 2026 (têtes courantes)
+
+Rapport frais généré par `python3 scripts/check_nuvio_client_upstreams.py`
+(`generated_at=2026-12-25T09:58:09Z`, fichier temporaire non versionné ; le
+rapport de référence versionné du 22/12 reste inchangé). Les trois clients
+restent `contract_review_required` avec `auto_advance_safe=false` :
+
+| Client | Référence acceptée | Tête revue | Fichiers changés | Contrat dur | Sémantiques sensibles |
+|---|---|---|---:|---:|---:|
+| nuvio-mobile | `b66f7725ca08f0455e5097797253a2d7ac432f84` | `d1f88ea796741f3196017aa3026efc6de9c62970` | 1119 | 17 | 23 |
+| nuvio-desktop | `35bdb2a77ca86b4141588832a3fc3ca0c80bfc4d` | `1d282e566d35438e20906bf5e71ac8cabef03797` | 1348 | 26 | 19 |
+| nuvio-tv | `253eaf6d4de85932e08124ca9dc83eff060091b0` | `29184842c62eedffd60082ff250f060303b7492e` | 1136 | 11 | 100 |
+
+### Constat par fichier de contrat dur
+
+Tous les fichiers ci-dessous ont été comparés individuellement (`accepted_ref` →
+tête amont) à partir des versions brutes GitHub. Sauf mention contraire, le
+constat est **source-compatible additif** : aucun champ, argument ou résultat
+existant du chemin provider/getStreams n'est supprimé ou renommé.
+
+#### nuvio-mobile (17 fichiers, tous source-compatibles)
+
+- `AddonPlatform.android.kt` : UA Nuvio par défaut si absent, en-têtes explicites conservés ; réponse limitée par `API_RESPONSE_MAX_BYTES`.
+- `PluginRepository.android.kt` : ajout de `preload` no-op.
+- `PluginMediaType.kt` (nouveau) : `jsPluginMediaType` mappe `tv`→`series` seulement si le manifeste déclare `series` et saison+épisode fournis ; les providers NiakVIO déclarent `tv`/`movie`/`anime`, donc pas d'impact.
+- `PluginModels.kt` : `clearKeys` optionnel additif.
+- `PluginRepository.kt` : ajout de `suspend fun preload(profileId: Int)`.
+- `StreamFetchSupport.kt` : `manifestUrl` avec défaut vide et `addonLogo` ajoutés.
+- `StreamLinkCacheRepository.kt` : champs de cache optionnels additifs.
+- `StreamModels.kt` : champs Usenet (`nzbUrl`, `nzbServers`, `fileMustInclude`, `publishedAt`, `usenetSeason`, `usenetEpisode`) et `clearKeys` optionnels ; prédicats playables étendus à Usenet uniquement.
+- `StreamParser.kt` : parse `nzbUrl`/`servers`/`fileMustInclude`, `subtitles` top-level et `behaviorHints.clearKeys` en plus.
+- `StreamsRepository.kt` : ajout de la source Usenet et des badges différés ; ordre/auto-play addons inchangé hors Usenet.
+- `PluginRepository.kt` (fullCommon) : `preload`, verrou de refresh par session et `jsPluginMediaType` ; `getStreams` et ses paramètres inchangés.
+- `PluginSettingsDialog.kt` : delta UI de réglages plugin.
+- `PluginRuntime.kt` (runtime fullCommon) : extraction `behaviorHints.clearKeys` ; signature positionnelle `getStreams(tmdbId, mediaType, season, episode)` inchangée.
+- `FetchBridge.kt` : UA par défaut suffixé `appUserAgent` si absent ; en-têtes explicites conservés.
+- `PluginRepository.ios.kt` : ajout de `preload` no-op.
+- `PluginRuntime.ios.kt` : limite `maxStackSize` QuickJS à 256 Ko.
+- `AddonPlatform.ios.kt` : UA par défaut `appUserAgent`.
+
+#### nuvio-desktop (26 fichiers, tous source-compatibles)
+
+- `PluginMediaType.kt` (nouveau) : même helper `jsPluginMediaType` que Mobile.
+- `PluginModels.kt` : `clearKeys` optionnel additif.
+- `PluginRepository.kt` : ajout de `suspend fun preload(profileId: Int)`.
+- `BadgeRegex.kt` et `DeferredStreamBadges.kt` (nouveaux) : moteur de badges différé, sans ABI provider.
+- `PlaybackAvailability.kt` : disponibilité Usenet ajoutée ; logique addons/plugins inchangée.
+- `StreamAutoPlaySelector.kt` : candidats Usenet et lien `nuvio://` ajoutés ; sélection addon/debrid existante inchangée.
+- `StreamBadgeChip.kt`, `StreamBadgePresentation.kt`, `StreamBadgeRules.kt`, `StreamBadgeSettingsRepository.kt`, `StreamCard.kt` : présentation/réglages de badges, sans ABI provider.
+- `StreamClearKeys.kt` (nouveau) : normalisation `clearKeys` (hex/base64), sans ABI provider.
+- `StreamFetchSupport.kt` : `manifestUrl` avec défaut vide et `addonLogo` ajoutés.
+- `StreamLinkCacheRepository.kt` : champs de cache optionnels additifs.
+- `StreamModels.kt` : champs Usenet et `clearKeys` optionnels additifs.
+- `StreamParser.kt` : parsing additif (`nzbUrl`, `servers`, `fileMustInclude`, `subtitles`, `clearKeys`).
+- `StreamSearchSessions.kt` : source Usenet ajoutée aux tâches ; tâches addons/plugins inchangées.
+- `StreamsRepository.kt` : source Usenet et badges différés ; pas de changement de l'ABI `getStreams`.
+- `StreamsScreen.kt` : delta UI (téléchargement/lecture), sans ABI provider.
+- `YouTubeStreamResolver.kt` : bascule sur `AppFeaturePolicy.youTubeTrailerPlaybackEnabled`.
+- `AddonPlatform.desktop.kt` : UA Nuvio par défaut si absent.
+- `PluginRuntime.desktop.kt` : dispatcher plugin limité à `limitedParallelism(1)` ; changement d'exécution à observer nativement.
+- `PluginRepository.kt` (fullCommon) : `preload`, refresh et `jsPluginMediaType` ; `getStreams` inchangé.
+- `PluginRuntime.kt` (runtime fullCommon) : extraction `behaviorHints.clearKeys` ; signature positionnelle inchangée.
+- `FetchBridge.kt` : UA par défaut suffixé `appUserAgent` si absent.
+
+#### nuvio-tv (11 fichiers)
+
+- `PluginManager.kt` : **source-compatible** ; durcissement du cycle de vie dépôts/scrapers (filtrage/pruning des orphelins et retirés du manifeste, doublon de dépôt, mutex, refresh startup, préservation de l'état désactivé, éviction du cache d'extension). Signatures existantes conservées ; `getStreams`/runtime plugin inchangés.
+- `PluginRuntime.kt` : **source-compatible** ; UA `NuvioTV/<version>` et extraction `behaviorHints.clearKeys` ; signature positionnelle et globals `SCRAPER_ID`/`SCRAPER_SETTINGS`/`TMDB_API_KEY` inchangés.
+- `ExternalExtensionLoader.kt` : **source-compatible** ; installation atomique via `.part`, UA version et `Cache-Control: no-cache`.
+- `ExternalRepoParser.kt` : **source-compatible** ; UA version et `Cache-Control: no-cache`.
+- `AddonApi.kt` : **source-compatible** ; ajout de `getMetaSchedule`.
+- `StreamRepositoryImpl.kt` : **source-compatible** ; ajout Usenet, `clearKeys`, `declaredType`, `addonLogo` et paramètre optionnel `contentId` ; chemin plugin/getStreams inchangé.
+- `Plugin.kt` : **source-compatible** ; `clearKeys` et `declaredType` additifs.
+- `StreamRepository.kt` : **source-compatible** ; `contentId: String? = null` additif.
+- `StreamProviderGrouping.kt` : **source-compatible** ; rang Usenet géré, groupement addons/plugins inchangé.
+- `StreamScreen.kt` : **bloquant pour acceptation** ; changements UI/lecture (Usenet, `preparePlayback`, `clearKeys`) à ré-auditer nativement.
+- `StreamScreenViewModel.kt` : **bloquant pour acceptation** ; changements de lecture/fallback/Usenet/clearKeys à ré-auditer nativement.
+
+### Fichiers sémantiques sensibles lecteur
+
+La revue source ne remplace pas la ré-audit native du lecteur exigée par la
+politique. Les fichiers sémantiques sensibles changés sont : 23 Mobile (dont
+17 fichiers lecteur : Media3/ExoPlayer, dataSource/sourceFactory, ClearKey DRM,
+sous-titres/Libass, OkHttp/IPv4FirstDns), 19 Desktop (ExternalPlayer/mpv/vlc,
+ExoPlayer, actions de lecture, `behaviorHints`/`StreamItem`) et 100 TV
+(Media3/ExoPlayer, sous-titres et auto-sync, DRM ClearKey, networking de
+lecture, `MediaItem`/`setMedia`, `behaviorHints`/`proxyHeaders`). Aucun Native
+Lab lecteur n'a été exécuté dans cet environnement ; ces deltas restent donc
+bloquants et `verified_ref`/`audit_note` ainsi que `contract_ref`/`accepted_ref`
+ne sont pas modifiés.
+
+### Conséquence sur les projections NiakVIO
+
+Les contrats exécutables NiakVIO (`automation/platform-runtime-contracts.json`,
+`automation/nuvio-tv-runtime-contract.json`, `scripts/runtime_contract_gate.py`)
+ne sont pas modifiés : leurs `source_ref` restent épinglés aux révisions déjà
+auditées, et les nouveaux détails de capacité (UA, `clearKeys`, Usenet) ne
+seront propagés qu'après ré-audit complète et acceptation réelle.
 
 ## Ce que ce blocage ne signifie pas
 
