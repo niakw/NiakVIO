@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
     build = subprocess.run([
         "python3", str(BUILD),
         "--diagnosis", str(diagnosis),
-        "--manifest", str(ROOT / "manifest.json"),
+        "--manifest", str(ROOT / "vf" / "manifest.json"),
         "--learning-state", str(second),
         "--output-dir", str(repair_dir),
         "--fixture", "sinners-2025",

@@ -27,7 +27,7 @@ def player(provider: str, route: str, mode: str, state: str, *, status: int = 0,
 
 
 def evidence_lines(*, probe_state: str) -> list[str]:
-    provider = "anime-sama"  # semantic anime; transport aliases may already be materialized by an earlier fixed-point test
+    provider = "anikototv"  # active Global provider declaring semantic anime and transport tv
     phases = [
         "ui-launched",
         "repository-load",
