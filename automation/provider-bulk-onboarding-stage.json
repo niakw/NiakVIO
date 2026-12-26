@@ -1,33 +1,33 @@
 {
-  "providerCount": 3,
+  "providerCount": 4,
   "newProviderCount": 0,
-  "replaceProviderCount": 3,
+  "replaceProviderCount": 4,
   "newProviders": [],
   "replaceProviders": [
-    "dpstream",
-    "flickystream",
-    "meowtv"
+    "hollymoviehd",
+    "nmovies",
+    "vidnest",
+    "yeshd"
   ],
   "strategies": {
     "api_stream_resolver": 1,
-    "mixed_embed_resolver": 2
+    "mixed_embed_resolver": 3
   },
   "declaredTypeCounts": {
-    "anime": 2,
-    "movie": 3,
-    "tv": 3
+    "movie": 4,
+    "tv": 4
   },
   "scopeCounts": {
-    "france": 1,
-    "global": 2
+    "global": 4
   },
   "safePendingRestageProviders": [
-    "dpstream",
-    "flickystream",
-    "meowtv"
+    "hollymoviehd",
+    "nmovies",
+    "vidnest",
+    "yeshd"
   ],
   "schemaVersion": 1,
-  "request": ".github/provider-onboarding/batch.json",
+  "request": "automation/provider-onboarding-request-2026-12-26.json",
   "mode": "staged-disabled-pending",
   "networkDiscoveryExecuted": false,
   "nativeLabExecuted": false,
@@ -35,47 +35,59 @@
   "nextStage": "sharded census -> repair batches -> proof-driven activation",
   "providers": [
     {
-      "id": "flickystream",
-      "name": "FlickyStream",
+      "id": "vidnest",
+      "name": "VidNest",
       "types": [
         "movie",
-        "tv",
-        "anime"
-      ],
-      "strategy": "mixed_embed_resolver",
-      "site": "https://flickystream.mov",
-      "scope": "global",
-      "pendingFilename": "provider-disabled/flickystream--nuvio--f28eae3a3924e7fd.js",
-      "pendingSha256": "f28eae3a3924e7fda137fef59f0fb082d32f3eb9409d51d066644f472a093c70",
-      "pendingFixedPoint": true
-    },
-    {
-      "id": "meowtv",
-      "name": "MeowTV",
-      "types": [
-        "movie",
-        "tv",
-        "anime"
+        "tv"
       ],
       "strategy": "api_stream_resolver",
-      "site": "https://meowtv.ru",
+      "site": "https://vidnest.fun/",
       "scope": "global",
-      "pendingFilename": "provider-disabled/meowtv--nuvio--6e46650c4b7fa712.js",
-      "pendingSha256": "6e46650c4b7fa7120e393d4b30f7065896e9010f7056b67b505fab34568d88dd",
+      "pendingFilename": "provider-disabled/vidnest--nuvio--e0b431f8b0b071b1.js",
+      "pendingSha256": "e0b431f8b0b071b1a94aa481a1bdf667990553291b7b2768079f539afd426da3",
       "pendingFixedPoint": true
     },
     {
-      "id": "dpstream",
-      "name": "DPStream",
+      "id": "yeshd",
+      "name": "YESHD",
       "types": [
         "movie",
         "tv"
       ],
       "strategy": "mixed_embed_resolver",
-      "site": "https://dpstream.fyi/",
-      "scope": "france",
-      "pendingFilename": "provider-disabled/dpstream--nuvio--e5e1c3b834afd449.js",
-      "pendingSha256": "e5e1c3b834afd4493552869d7b47fc3d0da66aeae7de5b5f1b9693b6229f3fdb",
+      "site": "https://yeshd.net/",
+      "scope": "global",
+      "pendingFilename": "provider-disabled/yeshd--nuvio--ecd064de8e960dde.js",
+      "pendingSha256": "ecd064de8e960dde94429e28a72cc382d6f95093c085f258091b57f314714e31",
+      "pendingFixedPoint": true
+    },
+    {
+      "id": "nmovies",
+      "name": "NMovies",
+      "types": [
+        "movie",
+        "tv"
+      ],
+      "strategy": "mixed_embed_resolver",
+      "site": "https://nmovies.cc/",
+      "scope": "global",
+      "pendingFilename": "provider-disabled/nmovies--nuvio--7d547db0a9683a1a.js",
+      "pendingSha256": "7d547db0a9683a1a4c9aa8a1e669c899ccc1b14548f2576334055252b01c502a",
+      "pendingFixedPoint": true
+    },
+    {
+      "id": "hollymoviehd",
+      "name": "HollyMovieHD",
+      "types": [
+        "movie",
+        "tv"
+      ],
+      "strategy": "mixed_embed_resolver",
+      "site": "https://hollymoviehd.cc/",
+      "scope": "global",
+      "pendingFilename": "provider-disabled/hollymoviehd--nuvio--847a7dd4fb3ea040.js",
+      "pendingSha256": "847a7dd4fb3ea0405cb5013f81866fa7badd157d3a4d95c53f472182d0816aa7",
       "pendingFixedPoint": true
     }
   ]

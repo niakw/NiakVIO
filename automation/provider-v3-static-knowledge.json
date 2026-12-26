@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "providerCount": 74,
+  "providerCount": 78,
   "source": "niakvio.provider-contract-local-enricher",
   "role": "durable-structured-provider-data",
   "legacyProviderJsExecuted": false,
@@ -64373,6 +64373,362 @@
           "status": "recognized"
         }
       }
+    },
+    "vidnest": {
+      "model": {
+        "apiRecipe": null,
+        "authoring": "niakvio-owned-v3",
+        "displayName": "VidNest",
+        "domainSubstitutions": {},
+        "externalIdentityPlan": [],
+        "fixedApi": null,
+        "identityInput": {
+          "mode": "tmdb_direct",
+          "requiredFields": [
+            "tmdbId",
+            "mediaType"
+          ],
+          "requiresTmdbBeforeRun": false
+        },
+        "knownSite": "https://vidnest.fun/",
+        "modelSchemaVersion": 4,
+        "observedUrls": [
+          "https://first.vidnest.fun",
+          "https://vidnest.fun/"
+        ],
+        "officialApi": "https://first.vidnest.fun",
+        "officialHub": "https://vidnest.fun/",
+        "officialSite": "https://vidnest.fun/",
+        "origins": [
+          "https://vidnest.fun",
+          "https://first.vidnest.fun"
+        ],
+        "outputLanguageRules": [],
+        "outputUrlHostRewrites": [],
+        "proofDetailBases": [],
+        "proofProtectedHosts": [],
+        "proofSearchBases": [],
+        "providerValuePlan": [],
+        "reconstructionState": "learning-clean-seed",
+        "routePlanVersion": 3,
+        "routeProofVersion": 0,
+        "routes": [
+          "/hollymoviehd/movie/{tmdbId}",
+          "/hollymoviehd/tv/{tmdbId}/{season}/{episode}",
+          "/{server}/movie/{tmdbId}",
+          "/{server}/tv/{tmdbId}/{season}/{episode}"
+        ],
+        "runtimeDiscovery": false,
+        "runtimeRole": "reader",
+        "searchRequestPlan": [],
+        "sourceRuntimeFamily": "tmdb-direct-api",
+        "strategy": "api_stream_resolver",
+        "strictHtmlIdentity": false,
+        "strictIdentity": false,
+        "supportedTypes": [
+          "movie",
+          "tv"
+        ],
+        "upstreamCodeEmbedded": false,
+        "upstreamCodeExecuted": false
+      },
+      "knowledge": {
+        "hosts": [
+          "vidnest.fun",
+          "first.vidnest.fun"
+        ],
+        "routes": [
+          "/hollymoviehd/movie/{tmdbId}",
+          "/hollymoviehd/tv/{tmdbId}/{season}/{episode}",
+          "/{server}/movie/{tmdbId}",
+          "/{server}/tv/{tmdbId}/{season}/{episode}"
+        ],
+        "routeFragments": [],
+        "observedUrls": [
+          "https://first.vidnest.fun",
+          "https://vidnest.fun/"
+        ],
+        "decodedStaticStringCount": 0,
+        "runtimeFamily": "tmdb-direct-api"
+      },
+      "sources": [
+        {
+          "source": "activation-static-config",
+          "sourceName": "NiakVIO exact managed Provider CONFIG",
+          "upstreamId": "vidnest",
+          "manifestOrigin": "",
+          "upstreamSha256": "",
+          "upstreamKnowledgeSource": "managed-config-lego",
+          "codeRole": "knowledge-only",
+          "codeExecuted": false
+        }
+      ],
+      "legacyProviderJsExecuted": false,
+      "upstreamJsExecuted": false
+    },
+    "yeshd": {
+      "model": {
+        "apiRecipe": null,
+        "authoring": "niakvio-owned-v3",
+        "displayName": "YESHD",
+        "domainSubstitutions": {},
+        "externalIdentityPlan": [],
+        "fixedApi": null,
+        "identityInput": {
+          "mode": "tmdb_direct",
+          "requiredFields": [
+            "tmdbId",
+            "mediaType"
+          ],
+          "requiresTmdbBeforeRun": false
+        },
+        "knownSite": "https://yeshd.net/",
+        "modelSchemaVersion": 4,
+        "observedUrls": [
+          "https://yeshd.net/"
+        ],
+        "officialApi": null,
+        "officialHub": "https://yeshd.net/",
+        "officialSite": "https://yeshd.net/",
+        "origins": [
+          "https://yeshd.net"
+        ],
+        "outputLanguageRules": [],
+        "outputUrlHostRewrites": [],
+        "proofDetailBases": [],
+        "proofProtectedHosts": [],
+        "proofSearchBases": [],
+        "providerValuePlan": [],
+        "reconstructionState": "learning-clean-seed",
+        "routePlanVersion": 3,
+        "routeProofVersion": 0,
+        "routes": [
+          "/episode/{slug}-season-{season}-episode-{episode}",
+          "/series/{slug}-season-{season}",
+          "/?s={query}",
+          "/{slug}-{year}"
+        ],
+        "runtimeDiscovery": false,
+        "runtimeRole": "reader",
+        "searchRequestPlan": [],
+        "sourceRuntimeFamily": "catalogue-html-embed",
+        "strategy": "mixed_embed_resolver",
+        "strictHtmlIdentity": false,
+        "strictIdentity": false,
+        "supportedTypes": [
+          "movie",
+          "tv"
+        ],
+        "upstreamCodeEmbedded": false,
+        "upstreamCodeExecuted": false
+      },
+      "knowledge": {
+        "hosts": [
+          "yeshd.net"
+        ],
+        "routes": [
+          "/episode/{slug}-season-{season}-episode-{episode}",
+          "/series/{slug}-season-{season}",
+          "/?s={query}",
+          "/{slug}-{year}"
+        ],
+        "routeFragments": [],
+        "observedUrls": [
+          "https://yeshd.net/"
+        ],
+        "decodedStaticStringCount": 0,
+        "runtimeFamily": "catalogue-html-embed"
+      },
+      "sources": [
+        {
+          "source": "activation-static-config",
+          "sourceName": "NiakVIO exact managed Provider CONFIG",
+          "upstreamId": "yeshd",
+          "manifestOrigin": "",
+          "upstreamSha256": "",
+          "upstreamKnowledgeSource": "managed-config-lego",
+          "codeRole": "knowledge-only",
+          "codeExecuted": false
+        }
+      ],
+      "legacyProviderJsExecuted": false,
+      "upstreamJsExecuted": false
+    },
+    "nmovies": {
+      "model": {
+        "apiRecipe": null,
+        "authoring": "niakvio-owned-v3",
+        "displayName": "NMovies",
+        "domainSubstitutions": {},
+        "externalIdentityPlan": [],
+        "fixedApi": null,
+        "identityInput": {
+          "mode": "tmdb_direct",
+          "requiredFields": [
+            "tmdbId",
+            "mediaType"
+          ],
+          "requiresTmdbBeforeRun": false
+        },
+        "knownSite": "https://nmovies.cc/",
+        "modelSchemaVersion": 4,
+        "observedUrls": [
+          "https://nmovies.cc/"
+        ],
+        "officialApi": null,
+        "officialHub": "https://nmovies.cc/",
+        "officialSite": "https://nmovies.cc/",
+        "origins": [
+          "https://nmovies.cc"
+        ],
+        "outputLanguageRules": [],
+        "outputUrlHostRewrites": [],
+        "proofDetailBases": [],
+        "proofProtectedHosts": [],
+        "proofSearchBases": [],
+        "providerValuePlan": [],
+        "reconstructionState": "learning-clean-seed",
+        "routePlanVersion": 3,
+        "routeProofVersion": 0,
+        "routes": [
+          "/episode/{slug}-season-{season}-episode-{episode}",
+          "/series/{slug}-season-{season}",
+          "/?s={query}",
+          "/{slug}-{year}"
+        ],
+        "runtimeDiscovery": false,
+        "runtimeRole": "reader",
+        "searchRequestPlan": [],
+        "sourceRuntimeFamily": "catalogue-html-embed",
+        "strategy": "mixed_embed_resolver",
+        "strictHtmlIdentity": false,
+        "strictIdentity": false,
+        "supportedTypes": [
+          "movie",
+          "tv"
+        ],
+        "upstreamCodeEmbedded": false,
+        "upstreamCodeExecuted": false
+      },
+      "knowledge": {
+        "hosts": [
+          "nmovies.cc"
+        ],
+        "routes": [
+          "/episode/{slug}-season-{season}-episode-{episode}",
+          "/series/{slug}-season-{season}",
+          "/?s={query}",
+          "/{slug}-{year}"
+        ],
+        "routeFragments": [],
+        "observedUrls": [
+          "https://nmovies.cc/"
+        ],
+        "decodedStaticStringCount": 0,
+        "runtimeFamily": "catalogue-html-embed"
+      },
+      "sources": [
+        {
+          "source": "activation-static-config",
+          "sourceName": "NiakVIO exact managed Provider CONFIG",
+          "upstreamId": "nmovies",
+          "manifestOrigin": "",
+          "upstreamSha256": "",
+          "upstreamKnowledgeSource": "managed-config-lego",
+          "codeRole": "knowledge-only",
+          "codeExecuted": false
+        }
+      ],
+      "legacyProviderJsExecuted": false,
+      "upstreamJsExecuted": false
+    },
+    "hollymoviehd": {
+      "model": {
+        "apiRecipe": null,
+        "authoring": "niakvio-owned-v3",
+        "displayName": "HollyMovieHD",
+        "domainSubstitutions": {},
+        "externalIdentityPlan": [],
+        "fixedApi": null,
+        "identityInput": {
+          "mode": "tmdb_direct",
+          "requiredFields": [
+            "tmdbId",
+            "mediaType"
+          ],
+          "requiresTmdbBeforeRun": false
+        },
+        "knownSite": "https://hollymoviehd.cc/",
+        "modelSchemaVersion": 4,
+        "observedUrls": [
+          "https://hollymoviehd.cc/"
+        ],
+        "officialApi": null,
+        "officialHub": "https://hollymoviehd.cc/",
+        "officialSite": "https://hollymoviehd.cc/",
+        "origins": [
+          "https://hollymoviehd.cc"
+        ],
+        "outputLanguageRules": [],
+        "outputUrlHostRewrites": [],
+        "proofDetailBases": [],
+        "proofProtectedHosts": [],
+        "proofSearchBases": [],
+        "providerValuePlan": [],
+        "reconstructionState": "learning-clean-seed",
+        "routePlanVersion": 3,
+        "routeProofVersion": 0,
+        "routes": [
+          "/episode/{slug}-season-{season}-episode-{episode}",
+          "/series/{slug}-season-{season}",
+          "/?s={query}",
+          "/{slug}-{year}"
+        ],
+        "runtimeDiscovery": false,
+        "runtimeRole": "reader",
+        "searchRequestPlan": [],
+        "sourceRuntimeFamily": "catalogue-html-embed",
+        "strategy": "mixed_embed_resolver",
+        "strictHtmlIdentity": false,
+        "strictIdentity": false,
+        "supportedTypes": [
+          "movie",
+          "tv"
+        ],
+        "upstreamCodeEmbedded": false,
+        "upstreamCodeExecuted": false
+      },
+      "knowledge": {
+        "hosts": [
+          "hollymoviehd.cc"
+        ],
+        "routes": [
+          "/episode/{slug}-season-{season}-episode-{episode}",
+          "/series/{slug}-season-{season}",
+          "/?s={query}",
+          "/{slug}-{year}"
+        ],
+        "routeFragments": [],
+        "observedUrls": [
+          "https://hollymoviehd.cc/"
+        ],
+        "decodedStaticStringCount": 0,
+        "runtimeFamily": "catalogue-html-embed"
+      },
+      "sources": [
+        {
+          "source": "activation-static-config",
+          "sourceName": "NiakVIO exact managed Provider CONFIG",
+          "upstreamId": "hollymoviehd",
+          "manifestOrigin": "",
+          "upstreamSha256": "",
+          "upstreamKnowledgeSource": "managed-config-lego",
+          "codeRole": "knowledge-only",
+          "codeExecuted": false
+        }
+      ],
+      "legacyProviderJsExecuted": false,
+      "upstreamJsExecuted": false
     }
   },
   "gowaruSourceRef": "c3ce6f43a1ba8ccf2f3838b5cd9db40745c33fa2",
@@ -64388,7 +64744,7 @@
     "mode": "niakvio-local-data",
     "externalProviderRepositoriesRequired": false,
     "providerJavaScriptExecuted": false,
-    "providerCount": 74,
+    "providerCount": 78,
     "seedCount": 6,
     "prunedRouteCount": 476,
     "canonicalRouteData": "providers.<id>.model.routeData",
@@ -64397,7 +64753,7 @@
   "routeReconstruction": {
     "version": 1,
     "canonicalRouteData": "providers.<id>.model.routeData",
-    "providerCount": 74,
+    "providerCount": 78,
     "routeCount": 401,
     "httpProvenRouteCount": 6,
     "unknownProviders": [
@@ -64408,7 +64764,7 @@
   },
   "routeRecovery": {
     "schemaVersion": 5,
-    "providerCount": 74,
+    "providerCount": 78,
     "provenRouteCount": 0,
     "apiRecipeCount": 0,
     "authority": "upstream-or-native-provider-runtime-http-proof",

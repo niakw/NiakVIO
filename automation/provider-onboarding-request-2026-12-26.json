@@ -1,0 +1,190 @@
+{
+  "requestVersion": 1,
+  "source": "user-requested-4-provider-onboarding-2026-12-26",
+  "activationPolicy": "bulk_offline_contract_live_unverified",
+  "targetActive": {
+    "global": 60,
+    "france": 60
+  },
+  "validationPolicy": {
+    "githubNetworkFailuresAreInconclusive": true,
+    "offlineContractRequired": true,
+    "exactByteProofRequired": true,
+    "nodeSyntaxRequired": true,
+    "providerV3ContractRequired": true,
+    "liveNativeValidationStillRequiredForFullOk": true,
+    "neverPromoteOfflineProofToFullOk": true
+  },
+  "providers": [
+    {
+      "id": "vidnest",
+      "name": "VidNest",
+      "scope": "global",
+      "types": ["movie", "tv"],
+      "languages": ["en"],
+      "formats": ["mp4", "m3u8"],
+      "hub": "https://vidnest.fun/",
+      "direct": "https://vidnest.fun/",
+      "api": "https://first.vidnest.fun",
+      "aliases": ["vidnest"],
+      "search_queries": ["\"VidNest\" official domain"],
+      "strategy": "api_stream_resolver",
+      "category": "International",
+      "description": "VidNest provider using the repository-owned TMDB-direct API runtime (includes the hollymoviehd server and season 0).",
+      "routes": [
+        "/hollymoviehd/movie/{tmdbId}",
+        "/hollymoviehd/tv/{tmdbId}/{season}/{episode}",
+        "/{server}/movie/{tmdbId}",
+        "/{server}/tv/{tmdbId}/{season}/{episode}"
+      ],
+      "routeDiscoveryEvidence": {
+        "reason": "observed_identity_executable_routes",
+        "transport": "direct-http-probe",
+        "routeCount": 4
+      },
+      "providerBlocks": [
+        {
+          "script": "scripts/provider_patches/vidnest_runtime_v1.py",
+          "options": {
+            "api_base": "https://first.vidnest.fun",
+            "proxy_url": "https://vidnest.animanga.fun/proxy",
+            "decrypt_url": "https://aesdec.nuvioapp.space/decrypt",
+            "servers": ["hollymoviehd", "primesrc", "ophim", "flixhq", "vidlink", "rogflix"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "yeshd",
+      "name": "YESHD",
+      "scope": "global",
+      "types": ["movie", "tv"],
+      "languages": ["en"],
+      "formats": ["mp4", "m3u8"],
+      "hub": "https://yeshd.net/",
+      "direct": "https://yeshd.net/",
+      "aliases": ["yeshd"],
+      "search_queries": ["\"YESHD\" official domain"],
+      "strategy": "mixed_embed_resolver",
+      "category": "International",
+      "description": "YESHD provider using the shared HollyMovieHD WordPress catalogue/AJAX hub runtime across yeshd.net, nmovies.cc, hollymoviehd.cc and novamovie.net.",
+      "routes": [
+        "/episode/{slug}-season-{season}-episode-{episode}",
+        "/series/{slug}-season-{season}",
+        "/?s={query}",
+        "/{slug}-{year}"
+      ],
+      "routeDiscoveryEvidence": {
+        "reason": "observed_identity_executable_routes",
+        "transport": "direct-http-probe",
+        "routeCount": 4
+      },
+      "providerBlocks": [
+        {
+          "script": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "options": {
+            "provider": "yeshd",
+            "name": "YESHD",
+            "bases": [
+              "https://yeshd.net",
+              "https://nmovies.cc",
+              "https://hollymoviehd.cc",
+              "https://novamovie.net"
+            ],
+            "max_bases": 4,
+            "max_depth": 2,
+            "max_streams": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "nmovies",
+      "name": "NMovies",
+      "scope": "global",
+      "types": ["movie", "tv"],
+      "languages": ["en"],
+      "formats": ["mp4", "m3u8"],
+      "hub": "https://nmovies.cc/",
+      "direct": "https://nmovies.cc/",
+      "aliases": ["nmovies", "novamovie"],
+      "search_queries": ["\"NMovies\" Novamovie official domain"],
+      "strategy": "mixed_embed_resolver",
+      "category": "International",
+      "description": "NMovies (Novamovie) provider using the shared HollyMovieHD WordPress catalogue/AJAX hub runtime across nmovies.cc, yeshd.net, hollymoviehd.cc and novamovie.net.",
+      "routes": [
+        "/episode/{slug}-season-{season}-episode-{episode}",
+        "/series/{slug}-season-{season}",
+        "/?s={query}",
+        "/{slug}-{year}"
+      ],
+      "routeDiscoveryEvidence": {
+        "reason": "observed_identity_executable_routes",
+        "transport": "direct-http-probe",
+        "routeCount": 4
+      },
+      "providerBlocks": [
+        {
+          "script": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "options": {
+            "provider": "nmovies",
+            "name": "NMovies",
+            "bases": [
+              "https://nmovies.cc",
+              "https://yeshd.net",
+              "https://hollymoviehd.cc",
+              "https://novamovie.net"
+            ],
+            "max_bases": 4,
+            "max_depth": 2,
+            "max_streams": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "hollymoviehd",
+      "name": "HollyMovieHD",
+      "scope": "global",
+      "types": ["movie", "tv"],
+      "languages": ["en"],
+      "formats": ["mp4", "m3u8"],
+      "hub": "https://hollymoviehd.cc/",
+      "direct": "https://hollymoviehd.cc/",
+      "aliases": ["hollymoviehd", "holly"],
+      "search_queries": ["\"HollyMovieHD\" official domain"],
+      "strategy": "mixed_embed_resolver",
+      "category": "International",
+      "description": "HollyMovieHD provider using the shared HollyMovieHD WordPress catalogue/AJAX hub runtime across hollymoviehd.cc, yeshd.net, novamovie.net and nmovies.cc.",
+      "routes": [
+        "/episode/{slug}-season-{season}-episode-{episode}",
+        "/series/{slug}-season-{season}",
+        "/?s={query}",
+        "/{slug}-{year}"
+      ],
+      "routeDiscoveryEvidence": {
+        "reason": "observed_identity_executable_routes",
+        "transport": "direct-http-probe",
+        "routeCount": 4
+      },
+      "providerBlocks": [
+        {
+          "script": "scripts/provider_patches/hollymoviehd_hub_runtime_v1.py",
+          "options": {
+            "provider": "hollymoviehd",
+            "name": "HollyMovieHD",
+            "bases": [
+              "https://hollymoviehd.cc",
+              "https://yeshd.net",
+              "https://novamovie.net",
+              "https://nmovies.cc"
+            ],
+            "max_bases": 4,
+            "max_depth": 2,
+            "max_streams": 20
+          }
+        }
+      ]
+    }
+  ]
+}

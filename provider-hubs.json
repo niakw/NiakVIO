@@ -2728,30 +2728,47 @@
     },
     "vidnest": {
       "id": "vidnest",
-      "name": "Vidnest",
-      "manifest_status": "Désactivé",
+      "name": "VidNest",
+      "manifest_status": "Active",
       "category": "International",
-      "hub": null,
-      "direct": null,
-      "source": "curated_user_registry",
+      "hub": "https://vidnest.fun/",
+      "direct": "https://vidnest.fun/",
+      "telegram": null,
+      "api": "https://first.vidnest.fun",
+      "source": "provider_onboarding_workflow",
       "schema_notes": "Address sources are evaluated in trust order and every terminal route is runtime-validated before persistence.",
       "aliases": [
         "vidnest"
       ],
-      "direct_candidates": [],
-      "allowed_terminal_hosts": [],
+      "direct_candidates": [
+        "https://vidnest.fun/"
+      ],
+      "allowed_terminal_hosts": [
+        "vidnest.fun"
+      ],
       "search_queries": [
-        "\"Vidnest\" official streaming site"
+        "\"VidNest\" official domain"
       ],
       "sources": [
         {
+          "type": "hub",
+          "url": "https://vidnest.fun/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
           "type": "search",
-          "query": "\"Vidnest\" official streaming site",
-          "priority": 25,
-          "purpose": "Conservative fallback discovery; requires consecutive runtime validation before activation"
+          "query": "\"VidNest\" official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
         }
       ],
-      "search_confirmation_runs": 2
+      "search_confirmation_runs": 2,
+      "terminal_aliases": [
+        "vidnest"
+      ]
     },
     "vidnest-anime": {
       "id": "vidnest-anime",
@@ -6691,6 +6708,163 @@
         }
       ],
       "search_confirmation_runs": 2
+    },
+    "yeshd": {
+      "id": "yeshd",
+      "name": "YESHD",
+      "manifest_status": "Active",
+      "category": "International",
+      "hub": "https://yeshd.net/",
+      "direct": "https://yeshd.net/",
+      "telegram": null,
+      "api": null,
+      "source": "provider_onboarding_workflow",
+      "schema_notes": "Address sources are evaluated in trust order and every terminal route is runtime-validated before persistence.",
+      "aliases": [
+        "yeshd"
+      ],
+      "direct_candidates": [
+        "https://yeshd.net/",
+        "https://nmovies.cc/",
+        "https://hollymoviehd.cc/",
+        "https://novamovie.net/"
+      ],
+      "allowed_terminal_hosts": [
+        "yeshd.net",
+        "nmovies.cc",
+        "hollymoviehd.cc",
+        "novamovie.net"
+      ],
+      "search_queries": [
+        "\"YESHD\" official domain"
+      ],
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://yeshd.net/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"YESHD\" official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "search_confirmation_runs": 2,
+      "historical_terminal_candidates": [],
+      "terminal_aliases": [
+        "yeshd"
+      ]
+    },
+    "nmovies": {
+      "id": "nmovies",
+      "name": "NMovies",
+      "manifest_status": "Active",
+      "category": "International",
+      "hub": "https://nmovies.cc/",
+      "direct": "https://nmovies.cc/",
+      "telegram": null,
+      "api": null,
+      "source": "provider_onboarding_workflow",
+      "schema_notes": "Address sources are evaluated in trust order and every terminal route is runtime-validated before persistence.",
+      "aliases": [
+        "nmovies",
+        "novamovie"
+      ],
+      "direct_candidates": [
+        "https://nmovies.cc/",
+        "https://yeshd.net/",
+        "https://hollymoviehd.cc/",
+        "https://novamovie.net/"
+      ],
+      "allowed_terminal_hosts": [
+        "nmovies.cc",
+        "yeshd.net",
+        "hollymoviehd.cc",
+        "novamovie.net"
+      ],
+      "search_queries": [
+        "\"NMovies\" Novamovie official domain"
+      ],
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://nmovies.cc/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"NMovies\" Novamovie official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "search_confirmation_runs": 2,
+      "historical_terminal_candidates": [],
+      "terminal_aliases": [
+        "nmovies",
+        "novamovie"
+      ]
+    },
+    "hollymoviehd": {
+      "id": "hollymoviehd",
+      "name": "HollyMovieHD",
+      "manifest_status": "Active",
+      "category": "International",
+      "hub": "https://hollymoviehd.cc/",
+      "direct": "https://hollymoviehd.cc/",
+      "telegram": null,
+      "api": null,
+      "source": "provider_onboarding_workflow",
+      "schema_notes": "Address sources are evaluated in trust order and every terminal route is runtime-validated before persistence.",
+      "aliases": [
+        "hollymoviehd",
+        "holly"
+      ],
+      "direct_candidates": [
+        "https://hollymoviehd.cc/",
+        "https://yeshd.net/",
+        "https://novamovie.net/",
+        "https://nmovies.cc/"
+      ],
+      "allowed_terminal_hosts": [
+        "hollymoviehd.cc",
+        "yeshd.net",
+        "novamovie.net",
+        "nmovies.cc"
+      ],
+      "search_queries": [
+        "\"HollyMovieHD\" official domain"
+      ],
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://hollymoviehd.cc/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"HollyMovieHD\" official domain",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "search_confirmation_runs": 2,
+      "historical_terminal_candidates": [],
+      "terminal_aliases": [
+        "hollymoviehd",
+        "holly"
+      ]
     }
   },
   "resolution_policy": {
