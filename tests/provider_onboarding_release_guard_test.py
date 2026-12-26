@@ -172,10 +172,32 @@ for pid in PROVIDERS:
 
     stage_row = stage_rows.get(pid)
     assert isinstance(stage_row, dict), f"{pid}: stage row missing"
-    assert proof.get("stageInitialSha256") == stage_row.get("pendingSha256"), (
+    assert stage.get("stageTraceStatus") == "historical-activated-rematerialized"
+    assert str(stage.get("stageTraceNote") or "").strip()
+    assert stage_row.get("pendingFilename") == relative, (
         pid,
-        "stage binding mismatch",
+        stage_row.get("pendingFilename"),
+        relative,
     )
+    assert stage_row.get("pendingSha256") == digest, (
+        pid,
+        stage_row.get("pendingSha256"),
+        digest,
+    )
+    assert (ROOT / str(stage_row.get("pendingFilename") or "")).is_file(), pid
+    initial_sha = str(stage_row.get("stageInitialSha256") or "").strip().casefold()
+    initial_filename = str(stage_row.get("stageInitialFilename") or "")
+    assert proof.get("stageInitialSha256") == initial_sha, (
+        pid,
+        "stage initial binding mismatch",
+    )
+    assert initial_filename.startswith("provider-disabled/"), (pid, initial_filename)
+    assert Path(initial_filename).name == f"{pid}--nuvio--{initial_sha[:16]}.js", (
+        pid,
+        initial_filename,
+        initial_sha,
+    )
+    assert stage_row.get("pendingFixedPoint") is True, f"{pid}: pending fixed point missing"
     activation_row = activation_rows.get(pid)
     assert activation_row == {"provider": pid, **proof}, f"{pid}: activation proof mismatch"
 
