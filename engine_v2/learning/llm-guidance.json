@@ -1,0 +1,77 @@
+{
+  "brainLlmSha": "381abb0c41cb8573718e1f73764532c2a8a86ede",
+  "directMutationAuthority": false,
+  "minConfidence": 0.8,
+  "proofAuthority": false,
+  "providerCount": 2,
+  "publicationAuthority": false,
+  "rawMutationContentRetained": false,
+  "rows": [
+    {
+      "confidence": 0.86,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 5,
+        "maxEmbeds": 20,
+        "maxPages": 32,
+        "maxRecipePasses": 5,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": true,
+        "roleOrder": [
+          "search",
+          "api",
+          "detail",
+          "player",
+          "source",
+          "episode",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer_generic",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "f563c9e34edc01f92e9ebea0dc0488918658aaaed580712202a33389bc627e66",
+      "failureClass": "search_gap",
+      "priorOnly": true,
+      "profile": "search_contract_inference_v1",
+      "providerId": "hexa",
+      "strategy": "meta-gap-search-contract-composition",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.86,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": true,
+        "maxDepth": 4,
+        "maxEmbeds": 16,
+        "maxPages": 18,
+        "maxRecipePasses": 5,
+        "recipePolicy": "current_plus_provider",
+        "responseSalvage": true,
+        "roleOrder": [
+          "api",
+          "detail",
+          "search",
+          "player",
+          "source",
+          "episode",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer",
+        "sessionBootstrap": true,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "c46c46391c806b6373c7805b4ed5af30711d99b85ef0d65784df64f2ae979a3f",
+      "failureClass": "transport_blocked",
+      "priorOnly": true,
+      "profile": "provider_origin_failover_v1",
+      "providerId": "watch-cartoon-online",
+      "strategy": "meta-gap-provider-transport-composition",
+      "targetLayer": "provider"
+    }
+  ],
+  "schemaVersion": 2,
+  "sourceSha": "38c7979652131d70f4ab3a65d26e4919708756d4"
+}
