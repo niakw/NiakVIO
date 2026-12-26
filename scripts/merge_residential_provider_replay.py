@@ -40,6 +40,14 @@ def _safe_token(value: object, fallback: str = "", limit: int = 64) -> str:
     return text if re.fullmatch(r"[A-Za-z0-9_.:/-]+", text) else fallback
 
 
+def _is_opaque_short_param(name: str, value: str) -> bool:
+    if len(name.strip()) > 2:
+        return False
+    if len(value) < 8 or value.isdigit():
+        return False
+    return bool(re.fullmatch(r"[A-Za-z0-9._~+/=-]+", value))
+
+
 def _safe_fetch_url(raw: object) -> str:
     text = _redact_credential_shapes(str(raw or "").strip())
     try:
@@ -57,7 +65,7 @@ def _safe_fetch_url(raw: object) -> str:
         path = quote(parts.path or "/", safe="/:@!$&'()*+,;=-._~%")
         params: list[tuple[str, str]] = []
         for name, value in parse_qsl(parts.query, keep_blank_values=True):
-            safe_value = "redacted" if _SENSITIVE_QUERY_KEY.search(name) else _redact_credential_shapes(value)
+            safe_value = "redacted" if _SENSITIVE_QUERY_KEY.search(name) or _is_opaque_short_param(name, value) else _redact_credential_shapes(value)
             params.append((name, safe_value))
         safe = urlunsplit((parts.scheme.casefold(), netloc, path, urlencode(params), ""))
         return _redact_credential_shapes(safe).replace("\r", "").replace("\n", "")[:500]
