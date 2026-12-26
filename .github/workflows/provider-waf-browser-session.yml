@@ -36,6 +36,7 @@ jobs:
       TS_TAG_NAME: ${{ secrets.TS_TAG_NAME }}
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+      NIAKVIO_TMDB_METADATA_TIMEOUT_MS: "15000"
       TARGET_PROVIDERS: ${{ inputs.target_providers || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -99,6 +100,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
@@ -333,8 +338,21 @@ jobs:
             echo "NIAKVIO_RESIDENTIAL_PROVIDER_REPLAY=1" >> "$GITHUB_ENV"
           fi
 
+      - name: Verify TMDB API access through private residential exit
+        id: tmdb_access
+        if: ${{ env.NIAKVIO_RESIDENTIAL_PROVIDER_REPLAY == '1' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/verify_waf_tmdb_access.py \
+            --timeout-ms "${NIAKVIO_TMDB_METADATA_TIMEOUT_MS:-15000}" \
+            --output /tmp/provider-waf-tmdb-access.json
+
       - name: Replay full providers through private residential exit
         if: ${{ env.NIAKVIO_RESIDENTIAL_PROVIDER_REPLAY == '1' }}
+        env:
+          NIAKVIO_QUICK_YIELD_TIMEOUT: "90"
+          NIAKVIO_QUICK_YIELD_PROVIDER_BUDGET: "240"
         shell: bash
         run: |
           set -euo pipefail

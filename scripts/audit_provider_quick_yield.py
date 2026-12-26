@@ -355,6 +355,76 @@ def _provider_fetches(debug: dict[str, Any]) -> list[dict[str, Any]]:
     return output
 
 
+def _tmdb_metadata_diagnostic(debug: dict[str, Any]) -> dict[str, Any]:
+    """Keep a bounded, credential-free trace of TMDB metadata attempts."""
+    def integer(value: object) -> int | None:
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            return None
+        return number if number >= 0 else None
+
+    def token(value: object, fallback: str = "") -> str:
+        text = str(value or "").strip()
+        return text[:64] if re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", text) else fallback
+
+    def failure(value: object, event: str = "failure") -> dict[str, Any] | None:
+        if not isinstance(value, dict):
+            return None
+        return {
+            "event": token(value.get("event"), event),
+            "error": token(value.get("error"), "Error"),
+            "errorCode": token(value.get("errorCode") if value.get("errorCode") is not None else value.get("error_code")),
+            "status": integer(value.get("status")) or 0,
+            "timeoutMs": integer(value.get("timeoutMs") if value.get("timeoutMs") is not None else value.get("timeout_ms")),
+            "durationMs": integer(value.get("durationMs") if value.get("durationMs") is not None else value.get("duration_ms")),
+        }
+
+    raw = debug.get("tmdb_metadata") if isinstance(debug.get("tmdb_metadata"), dict) else {}
+    fetched = []
+    for row in debug.get("fetches") if isinstance(debug.get("fetches"), list) else []:
+        if not isinstance(row, dict):
+            continue
+        try:
+            host = str(urlsplit(str(row.get("url") or "")).hostname or "").casefold()
+        except ValueError:
+            host = ""
+        if host == "api.themoviedb.org":
+            fetched.append(row)
+    attempts = integer(raw.get("attempts"))
+    if attempts is None:
+        attempts = len(fetched)
+    failure_count = integer(raw.get("failure_count"))
+    if failure_count is None:
+        failure_count = sum(
+            1 for row in fetched
+            if row.get("error") or int(row.get("status") or 0) == 0 or int(row.get("status") or 0) >= 400
+        )
+    last_raw = raw.get("last_failure") if isinstance(raw.get("last_failure"), dict) else None
+    if last_raw is None:
+        bad = [
+            row for row in fetched
+            if row.get("error") or int(row.get("status") or 0) == 0 or int(row.get("status") or 0) >= 400
+        ]
+        if bad:
+            row = bad[-1]
+            last_raw = {
+                "event": "response" if int(row.get("status") or 0) else "fetch_failed",
+                "error": row.get("error") or ("HttpStatusError" if int(row.get("status") or 0) >= 400 else "Error"),
+                "error_code": row.get("error_code"),
+                "status": row.get("status"),
+                "timeout_ms": None,
+                "duration_ms": row.get("duration_ms"),
+            }
+    return {
+        "host": "api.themoviedb.org",
+        "configuredTimeoutMs": integer(raw.get("configured_timeout_ms")),
+        "attempts": attempts,
+        "failureCount": failure_count,
+        "lastFailure": failure(last_raw),
+    }
+
+
 def _provider_progress_stage(debug: dict[str, Any]) -> str:
     """Describe how far a zero-stream provider got without calling it healthy."""
     successful = []
@@ -774,6 +844,7 @@ def run_single(task: dict[str, Any], *, timeout_seconds: int | None = None) -> d
         "debug_fetch_count": int(debug.get("fetch_count") or 0),
         "debug_provider_fetch_count": len(_provider_fetches(debug)),
         "debug_progress_stage": _provider_progress_stage(debug),
+        "debug_tmdb_metadata": _tmdb_metadata_diagnostic(debug),
         "debug_fetches": debug.get("fetches") or [],
         "debug_provider_value_trace_v18": debug.get("provider_value_trace_v18"),
         "debug_provider_value_trace_history_v21": _provider_value_trace_history(debug),
@@ -798,6 +869,7 @@ def _compact_sample(row: dict[str, Any]) -> dict[str, Any]:
         key: row.get(key)
         for key in (
             "fixture_title", "fixture", "status", "debug_stage", "debug_progress_stage",
+            "debug_tmdb_metadata",
             "raw", "playable", "verified", "contradictions", "duration_ms",
             "streams_returned", "announced_player_candidates", "announced_variant_candidates",
             "announced_player_hosts", "announced_quality_heights", "explored_player_requests",
