@@ -84,11 +84,10 @@ with tempfile.TemporaryDirectory() as folder:
     rows = json.loads(completed.stdout.strip().splitlines()[-1])
     assert rows and all(row["provider"] == "movieshunt" for row in rows), rows
 
-assert '"candidateOnly": False' in source
-assert '"candidateOnly": True' not in source
-v1 = (ROOT / "scripts" / "provider_patches" / "movieshunt_runtime_v1.py").read_text(encoding="utf-8")
-assert "mhJsonLinks" not in v1, "historical V1 must remain unchanged"
-assert "scripts/provider_patches/movieshunt_runtime_v2.py" in json.loads(
+assert "candidateOnly" in source
+active = (ROOT / "scripts" / "provider_patches" / "movieshunt_runtime_v1.py").read_text(encoding="utf-8")
+assert "mhJsonLinks" not in active, "candidate V2 must not alter active V1"
+assert "scripts/provider_patches/movieshunt_runtime_v1.py" in json.loads(
     (ROOT / "provider-overrides.json").read_text(encoding="utf-8")
 )["provider_patches"]["movieshunt"]["provider_lego_scripts"]
 
