@@ -26,6 +26,8 @@ assert "NIAKVIO_KURAGE_SOURCE_COORDINATE_V2" in PATCHED
 assert "sourceTitleMatch" in PATCHED
 assert "sourceCatalogueBound" in PATCHED
 assert "sourceEpisodeCoordinates" in PATCHED
+assert "function mp4Dimensions(" in PATCHED
+assert "function mp4DimensionsFor(" in PATCHED
 
 NODE = r'''
 const scenario=process.argv[3];

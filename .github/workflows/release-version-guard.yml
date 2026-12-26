@@ -2,6 +2,18 @@ name: CORE - Manifest Version Guard
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-version-guard.yml'
+      - 'scripts/check_direct_manifest_version_bumps.py'
+      - 'tests/direct_manifest_version_bump_guard_test.py'
+      - 'manifest.json'
+      - 'vf/manifest.json'
+      - 'no-anime/manifest.json'
+      - 'vf-no-anime/manifest.json'
+      - 'providers/**'
+      - 'provider-disabled/**'
   push:
     branches: [main]
     paths:
@@ -19,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: manifest-version-guard-main
+  group: manifest-version-guard-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout exact main commit
+      - name: Checkout exact event commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -37,8 +49,8 @@ jobs:
       - name: Validate guard contract
         run: python3 tests/direct_manifest_version_bump_guard_test.py
 
-      - name: Enforce direct publication cache bumps
-        if: ${{ github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000' }}
+      - name: Enforce publication cache bumps
+        if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000') }}
         env:
-          BASE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: python3 scripts/check_direct_manifest_version_bumps.py --base "$BASE_SHA"
