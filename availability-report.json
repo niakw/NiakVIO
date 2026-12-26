@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-26T01:18:12.878347+00:00",
+  "generated_at": "2026-12-26T02:08:16.482051+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 73,
   "status_counts": {
-    "healthy": 22,
+    "healthy": 24,
     "reachable": 0,
-    "blocked": 16,
+    "blocked": 15,
     "degraded": 0,
-    "no_streams": 34,
+    "no_streams": 29,
     "provider_unreachable": 0,
     "runtime_error": 0,
-    "unavailable": 1,
+    "unavailable": 5,
     "excluded": 0
   },
   "policy": {
@@ -1197,7 +1197,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "blocked",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -2473,24 +2473,28 @@
     },
     {
       "id": "kurage",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "kurage.live"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
+          "last_checked_at": "2026-12-26T02:08:16.482051+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 327,
+          "latency_ms": 1158,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 43,
+          "consecutive_successes": 44,
           "consecutive_blocked": 0
         }
       },
@@ -3607,7 +3611,7 @@
     },
     {
       "id": "neobam",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -3945,28 +3949,32 @@
     },
     {
       "id": "rivestream-app",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "oppai.raildock.dev"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "oppai.raildock.dev": {
-          "last_checked_at": "2026-12-26T00:59:07.314207+00:00",
+          "last_checked_at": "2026-12-26T02:08:16.482051+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 666,
+          "latency_ms": 154,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 2,
+          "consecutive_successes": 3,
           "consecutive_blocked": 0
         },
         "ss-cf.ehgfdas.workers.dev": {
-          "last_checked_at": "2026-12-26T00:59:07.314207+00:00",
+          "last_checked_at": "2026-12-26T02:08:16.482051+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3977,7 +3985,7 @@
           "consecutive_blocked": 0
         },
         "media.vumeto.live": {
-          "last_checked_at": "2026-12-26T00:59:07.314207+00:00",
+          "last_checked_at": "2026-12-26T02:08:16.482051+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3993,17 +4001,21 @@
     },
     {
       "id": "rivestream-ru",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "oppai.raildock.dev"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "media.vumeto.live": {
-          "last_checked_at": "2026-12-26T00:59:07.314207+00:00",
+          "last_checked_at": "2026-12-26T02:08:16.482051+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4014,18 +4026,18 @@
           "consecutive_blocked": 0
         },
         "oppai.raildock.dev": {
-          "last_checked_at": "2026-12-26T00:59:07.314207+00:00",
+          "last_checked_at": "2026-12-26T02:08:16.482051+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 539,
+          "latency_ms": 183,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 2,
+          "consecutive_successes": 3,
           "consecutive_blocked": 0
         },
         "ss-cf.ehgfdas.workers.dev": {
-          "last_checked_at": "2026-12-26T00:59:07.314207+00:00",
+          "last_checked_at": "2026-12-26T02:08:16.482051+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4249,7 +4261,7 @@
     },
     {
       "id": "vidlink",
-      "status": "healthy",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -4431,7 +4443,7 @@
     },
     {
       "id": "youtitou",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -4445,7 +4457,7 @@
     },
     {
       "id": "zone-streaming",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
