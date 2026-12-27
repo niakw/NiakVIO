@@ -191,6 +191,74 @@ function qualityOf(text){
   return m[1]+"p";
 }
 function directMedia(u){return /\.(?:m3u8|mpd|mp4|m4v|mkv|webm)(?:[?#]|$)|(?:\/hls\/|\/dash\/|master\.m3u8)/i.test(s(u))}
+function isGoodstreamEmbed(u){try{var x=new URL(u);return /(?:^|\.)goodstream\.cc$/i.test(x.hostname)&&/^\/embed\/[^/?#]+/i.test(x.pathname)}catch(_e){return false}}
+async function resolveGoodstream(embedUrl,pageUrl,quality){
+  try{
+    var page=await g.fetch(embedUrl,{headers:headers(pageUrl,{"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}),redirect:"follow"});
+    if(!page||!page.ok)return [];
+    var finalUrl=s(page.url)||embedUrl;
+    var html=await page.text();
+    var match=/id=["']csrf_token["'][^>]*value=["']([^"']+)["']/i.exec(html||"")
+      ||/value=["']([^"']+)["'][^>]*id=["']csrf_token["']/i.exec(html||"");
+    var csrf=match?htmlDecode(match[1]):"";
+    if(!csrf)return [];
+    var token="";
+    var tokenMatch=/(?:[?&])e=([^&#]*)/.exec(embedUrl||"");
+    if(tokenMatch){
+      try{token=decodeURIComponent(tokenMatch[1].replace(/\+/g," "))}
+      catch(_e){token=tokenMatch[1]||""}
+    }
+    var originUrl=origin(finalUrl)||"https://goodstream.cc";
+    var response=await g.fetch(finalUrl,{
+      method:"POST",
+      headers:headers(finalUrl,{
+        "Accept":"application/json, text/javascript, */*; q=0.01",
+        "Content-Type":"application/x-www-form-urlencoded; charset=UTF-8",
+        "Origin":originUrl,
+        "X-Requested-With":"XMLHttpRequest"
+      }),
+      body:"token=&csrf_token="+encodeURIComponent(csrf),
+      redirect:"follow"
+    });
+    if(!response||!response.ok)return [];
+    var text=await response.text(),data;
+    try{data=JSON.parse(text)}catch(_e){return []}
+    var list=Array.isArray(data&&data.sources)?data.sources:[];
+    var out=[];
+    for(var i=0;i<list.length;i++){
+      var row=list[i]||{},file=htmlDecode(s(row.file||row.url||row.src));
+      if(!file)continue;
+      var absoluteUrl="";
+      if(/^https?:\/\//i.test(file))absoluteUrl=file;
+      else if(file.indexOf("//")===0)absoluteUrl="https:"+file;
+      else if(file.charAt(0)==="/")absoluteUrl=originUrl+file;
+      else try{absoluteUrl=new URL(file,finalUrl).href}catch(_e){absoluteUrl=""}
+      if(!/^https?:\/\//i.test(absoluteUrl))continue;
+      if(token){
+        try{
+          var hash="";
+          var hashAt=absoluteUrl.indexOf("#");
+          if(hashAt>=0){hash=absoluteUrl.slice(hashAt);absoluteUrl=absoluteUrl.slice(0,hashAt)}
+          if(/[?&]e=(?:[&#]|$)/.test(absoluteUrl)){
+            absoluteUrl=absoluteUrl.replace(/([?&])e=(?=[&#]|$)/,"$1e="+encodeURIComponent(token));
+          }else if(!/[?&]e=[^&#]+/.test(absoluteUrl)){
+            absoluteUrl+=(absoluteUrl.indexOf("?")>=0?"&":"?")+"e="+encodeURIComponent(token);
+          }
+          absoluteUrl+=hash;
+        }catch(_e){}
+      }
+      out.push({
+        url:absoluteUrl,
+        quality:quality||"",
+        label:s(row.label),
+        type:s(row.type)||"hls",
+        isDirect:true,
+        headers:{"Referer":finalUrl,"Origin":originUrl}
+      });
+    }
+    return out;
+  }catch(_e){return []}
+}
 function seedRows(data){
   var rows=[],index={};
   function add(url,quality,server){
@@ -281,7 +349,16 @@ async function streamsFromPage(pageUrl,data,q,meta,names){
     var seed=seeds[i],u=s(seed.url);
     if(!/^https?:\/\//i.test(u))continue;
     var rows=[];
-    if(directMedia(u)){
+    if(isGoodstreamEmbed(u)){
+      rows=await resolveGoodstream(u,pageUrl,seed.quality||"");
+      if(!rows.length){
+        try{
+          if(typeof _crawlDirectMedia==="function"){
+            rows=await _crawlDirectMedia([u],pageUrl,Math.max(1,Math.min(3,Number(c.maxDepth)||2)));
+          }
+        }catch(_e){rows=[]}
+      }
+    }else if(directMedia(u)){
       rows=[{url:u,isDirect:true,quality:seed.quality||"auto",headers:{"Referer":pageUrl,"User-Agent":c.userAgent}}];
     }else{
       try{
