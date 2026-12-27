@@ -273,3 +273,26 @@ print("provider Autopilot in-flight fail-closed guard passed")
 # The fleet Autopilot must not treat a generic zero-stream symptom as a
 # transferable family defect; keep per-provider causal gating upstream.
 assert "ISOLATE_UNVERIFIED=true" in (ROOT / ".github/workflows/provider-brain-autopilot.yml").read_text()
+
+# Every census refresh path must rebuild the execution plan and the Brain
+# recovery coverage snapshot in the same commit as the census/batch plan.
+census_refresh_workflows = {
+    "provider-waf-browser-session.yml": waf,
+    "provider-census-sharded.yml": census,
+    "provider-retest.yml": retest,
+    "targeted-transport-census-projection.yml": (
+        ROOT / ".github/workflows/targeted-transport-census-projection.yml"
+    ).read_text(encoding="utf-8"),
+    "residential-replay-census-projection.yml": (
+        ROOT / ".github/workflows/residential-replay-census-projection.yml"
+    ).read_text(encoding="utf-8"),
+}
+for name, workflow in census_refresh_workflows.items():
+    plan_pos = workflow.index("scripts/build_provider_execution_plan.py")
+    coverage_pos = workflow.index("scripts/build_brain_recovery_coverage.py", plan_pos)
+    assert "--allow-uncovered" in workflow[coverage_pos:coverage_pos + 400], name
+    after = workflow[coverage_pos:]
+    assert "git add" in after, name
+    assert "automation/provider-execution-plan-latest.json" in after, name
+    assert "automation/provider-brain-recovery-coverage.json" in after, name
+print("census refresh execution-plan and Brain coverage sync passed")

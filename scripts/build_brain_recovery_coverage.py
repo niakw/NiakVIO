@@ -149,6 +149,11 @@ def build() -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--allow-uncovered",
+        action="store_true",
+        help="Write the snapshot and exit 0 even when some providers are uncovered (census refresh workflows).",
+    )
     args = parser.parse_args()
     report = build()
     if args.output:
@@ -162,7 +167,10 @@ def main() -> int:
         f"uncovered={len(summary['activeUncovered']) + len(summary['disabledUncovered'])} "
         "publication=false"
     )
-    return 0 if not summary["activeUncovered"] and not summary["disabledUncovered"] else 1
+    covered = not summary["activeUncovered"] and not summary["disabledUncovered"]
+    if not covered:
+        print("FIELD_BRAIN_RECOVERY_COVERAGE_UNCOVERED action=report-written")
+    return 0 if covered or args.allow_uncovered else 1
 
 
 if __name__ == "__main__":

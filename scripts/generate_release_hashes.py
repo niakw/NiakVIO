@@ -82,6 +82,7 @@ IGNORED_FILES = {
     "automation/provider-onboarding-pending-census-latest.json",
     "automation/provider-onboarding-pending-status-latest.json",
     "automation/provider-execution-plan-latest.json",
+    "automation/provider-brain-recovery-coverage.json",
     "docs/PROVIDER_REPAIR_DIFFICULTY.md",
 }
 IGNORED_PREFIXES = (

@@ -141,10 +141,20 @@ rebuild_after_rebase = workflow.index(
     "python scripts/build_provider_repair_batch_plan.py",
     canonical_copy_after_rebase,
 )
+execution_plan_after_rebuild = workflow.index(
+    "python scripts/build_provider_execution_plan.py",
+    rebuild_after_rebase,
+)
+coverage_after_plan = workflow.index(
+    "python scripts/build_brain_recovery_coverage.py",
+    execution_plan_after_rebuild,
+)
 assert (
     reset < persist_waf_merge < transport_rebase < transport_rebase_output
     < transport_rebase_move < canonical_copy_after_rebase < rebuild_after_rebase
 )
+assert rebuild_after_rebase < execution_plan_after_rebuild < coverage_after_plan
+assert "--allow-uncovered" in workflow[coverage_after_plan:coverage_after_plan + 300]
 assert "FIELD_SHARDED_CENSUS_TRANSPORT_REBASE" in workflow
 assert "source=current-main-waf-rebased-state" in workflow
 

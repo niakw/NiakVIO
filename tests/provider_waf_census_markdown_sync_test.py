@@ -9,6 +9,9 @@ required = [
     "--status automation/provider-census-status.json",
     "--output PROVIDER_CENSUS_STATUS.md",
     "automation/provider-repair-batch-plan-latest.json \\",
+    "scripts/build_provider_execution_plan.py",
+    "scripts/build_brain_recovery_coverage.py",
+    "--output automation/provider-brain-recovery-coverage.json",
     "PROVIDER_CENSUS_STATUS.md",
 ]
 
@@ -20,6 +23,12 @@ render_pos = workflow.index("scripts/render_provider_census_status_from_state.py
 git_add_pos = workflow.index("git add", render_pos)
 markdown_add_pos = workflow.index("PROVIDER_CENSUS_STATUS.md", git_add_pos)
 assert merge_pos < render_pos < git_add_pos < markdown_add_pos
+plan_pos = workflow.index("scripts/build_provider_execution_plan.py", merge_pos)
+coverage_pos = workflow.index("scripts/build_brain_recovery_coverage.py", plan_pos)
+assert merge_pos < plan_pos < coverage_pos < render_pos
+persist_add = workflow[git_add_pos:markdown_add_pos]
+assert "automation/provider-execution-plan-latest.json" in persist_add
+assert "automation/provider-brain-recovery-coverage.json" in persist_add
 
 print("provider WAF census Markdown synchronization contract passed")
 
