@@ -39,6 +39,7 @@ from typing import Any, Callable
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+NIAKVIO_MANIFEST_NAME = re.compile(r"^NiakVIO(?:\s+(VO|VF))?(?:\s+v\d+\.\d+\.\d+)?(?=\s*(?:—|$))")
 
 URL_RE = re.compile(r"https?://[^\s'\"`<>]+", re.IGNORECASE)
 HTML_LANG_FR_RE = re.compile(
@@ -137,6 +138,26 @@ def excluded_from_no_anime(entry: dict[str, Any]) -> bool:
     return anime_only or "anim" in identity
 
 
+def projection_manifest_name(
+    source: dict[str, Any],
+    *,
+    family: str | None = None,
+    suffix: str = "",
+) -> str:
+    name = str(source.get("name") or "NiakVIO").strip()
+    version = str(source.get("version") or "").strip()
+    match = NIAKVIO_MANIFEST_NAME.match(name)
+    if match:
+        resolved = family or match.group(1) or ("VF" if "VF uniquement" in name else "VO")
+        base = f"NiakVIO {resolved}"
+        if version:
+            base += f" v{version}"
+        if suffix and suffix != "VF uniquement":
+            base += f" — {suffix}"
+        return base
+    return f"{name} — {suffix}" if suffix else name
+
+
 def build_no_anime_manifest(source: dict[str, Any], name_suffix: str = "Without anime providers") -> dict[str, Any]:
     """Copy a manifest while removing providers matching the deterministic anime filter."""
     entries = [
@@ -145,7 +166,7 @@ def build_no_anime_manifest(source: dict[str, Any], name_suffix: str = "Without 
         if isinstance(entry, dict) and not excluded_from_no_anime(entry)
     ]
     return {
-        "name": f"{source.get('name', 'NiakVIO')} — {name_suffix}",
+        "name": projection_manifest_name(source, suffix=name_suffix),
         "version": source.get("version"),
         "scrapers": entries,
     }
@@ -468,8 +489,9 @@ def build_manifest(
             raise ValueError(f"{identity}: France-only provider was duplicated in Global")
         entries.append(nested_entry(france_row))
 
+    projection_family = "VF" if accepted_groups == {"vf"} else None
     return {
-        "name": f"{source.get('name', 'NiakVIO')} — {name_suffix}",
+        "name": projection_manifest_name(source, family=projection_family, suffix=name_suffix),
         "version": source.get("version"),
         "scrapers": entries,
     }

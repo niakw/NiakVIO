@@ -11,6 +11,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+VISIBLE_NIAKVIO_VERSION = re.compile(r"^NiakVIO(?:\s+(VO|VF))?(?:\s+v\d+\.\d+\.\d+)?(?=\s*(?:—|$))")
 MANIFESTS = ("manifest.json", "vf/manifest.json")
 
 
@@ -25,7 +26,18 @@ def canonical_id(value: object) -> str:
 
 def normalize_name(value: object) -> str:
     text = str(value or "").strip()
-    return re.sub(r"^NiakVIO(?:\s+v\d+\.\d+\.\d+)?(?=\s*(?:—|$))", "NiakVIO", text, count=1)
+    match = VISIBLE_NIAKVIO_VERSION.match(text)
+    if not match:
+        return text
+    rest = text[match.end():].strip()
+    family = match.group(1)
+    if "— VF uniquement" in rest:
+        family = "VF"
+        rest = rest.replace("— VF uniquement", "", 1).strip()
+    if family is None:
+        family = "VO"
+    normalized = f"NiakVIO {family}"
+    return f"{normalized} {rest}".strip() if rest else normalized
 
 
 def comparable_manifest(value: dict[str, Any]) -> dict[str, Any]:
