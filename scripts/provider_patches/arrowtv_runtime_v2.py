@@ -9,9 +9,11 @@ public JSON endpoints keyed directly by TMDB id:
 * ``GET https://punkflix.net/tv/<tmdbId>/<season>/<episode>.json``
 
 The JSON carries a validated EXTM3U HLS manifest on ``media.punkflix.net``.
-A ``proxy1.flikhub.net`` Sadie source is kept as fallback.  Requests use the
-same public player Referer/Origin that the Cinezo bundle sends.  Identity is
-the TMDB route itself (``tmdb-direct-route-v1``).
+The former ``proxy1.flikhub.net`` Sadie fallback is removed: it returned
+unrelated films for an exact TMDB id and could not prove identity.  Requests use
+the same public player Referer/Origin that the Cinezo bundle sends.  Identity is
+the TMDB route itself (``tmdb-direct-route-v1``) plus the JSON source title/year
+when supplied.
 """
 from __future__ import annotations
 
@@ -39,11 +41,15 @@ function request(args){var first=args&&args[0],obj=first&&typeof first==="object
  var episodic=media!=="movie";
  var season=Number(obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season)),episode=Number(obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.episode));
  if(episodic&&(!Number.isInteger(season)||season<0||season>100||!Number.isInteger(episode)||episode<1||episode>5000))return null;
- return{tmdbId:raw,mediaType:media,episodic:episodic,season:episodic?season:0,episode:episodic?episode:0};
+ var md=(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||ctx.tmdbMetadata||null;if(md&&md.state==="ok"&&md.metadata)md=md.metadata;md=md&&typeof md==="object"?md:{};
+ var date=s(md.release_date||md.first_air_date||md.year||((obj&&obj.year)||""));
+ return{tmdbId:raw,mediaType:media,episodic:episodic,season:episodic?season:0,episode:episodic?episode:0,title:s(md.title||md.name||md.original_title||md.original_name||(obj&&obj.title)||""),year:Number((date.match(/(?:19|20)\d{2}/)||[])[0]||0)||0};
 }
-function qualityFromJson(j){var m=/^(\d+)x(\d+)$/i.exec(s(j&&j.quality&&j.quality.resolution));if(!m)return"HD";var w=Number(m[1]);return w>=3600?"2160p":(w>=1800?"1080p":(w>=1200?"720p":(w>=800?"480p":"HD")))}
+function norm(v){var x=s(v);try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.toLowerCase().replace(/\([^)]*\)/g," ").replace(/[^a-z0-9]+/g," ").trim()}
+function qualityFromJson(j){var m=/^(\d+)x(\d+)$/i.exec(s(j&&j.quality&&j.quality.resolution));if(!m)return"";var h=Number(m[2]);if(h>=2000)return"2160p";if(h>=1350)return"1440p";if(h>=900)return"1080p";if(h>=650)return"720p";if(h>=450)return"480p";if(h>=330)return"360p";return""}
 function langFromJson(j){try{var a=j&&j.audio||[];for(var i=0;i<a.length;i++){var l=s(a[i]&&a[i].language).toLowerCase();if(l.indexOf("fr")===0)return"VF"}return"VO"}catch(_e){return"VO"}}
-function baseRow(q){var label=c.brand||"ArrowTV";return{name:label,title:label,provider:c.provider||"arrowtv",isDirect:true,headers:{"User-Agent":c.ua,"Referer":c.readerOrigin+"/","Origin":c.readerOrigin,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.mediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true}}
+function jsonMatchesIdentity(j,q){if(!j||typeof j!=="object")return false;var title=s(j.title||j.name),year=Number(j.year||0)||0;if(q.title&&title){var a=norm(title),b=norm(q.title);if(a&&b&&a!==b&&a.indexOf(b)<0&&b.indexOf(a)<0)return false}if(q.mediaType==="movie"&&q.year){if(!year||Math.abs(year-Number(q.year))>1)return false}return true}
+function baseRow(q,j){var label=c.brand||"ArrowTV",row={name:label,title:label,provider:c.provider||"arrowtv",isDirect:true,headers:{"User-Agent":c.ua,"Referer":c.readerOrigin+"/","Origin":c.readerOrigin,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.mediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true};if(j&&typeof j==="object"){var st=s(j.title||j.name);if(st)row.niakvioIdentitySourceTitle=st;var sy=Number(j.year||0)||0;if(sy)row.niakvioIdentitySourceYear=sy}return row}
 function manifestOk(text){var t=s(text).replace(/^\uFEFF/,"").trim();return t.slice(0,7)==="#EXTM3U"}
 async function resolve(args,_ctx){
  var q=request(args);if(!q)return[];
@@ -52,7 +58,7 @@ async function resolve(args,_ctx){
  var jr=await req(jurl,{ref:c.readerOrigin+"/",origin:c.readerOrigin,json:true});
  if(jr&&jr.ok){
   var j=null;try{j=JSON.parse(jr.text||"")}catch(_e){}
-  if(j&&j.stream){
+  if(j&&j.stream&&jsonMatchesIdentity(j,q)){
    var matches=true;
    if(q.episodic)matches=Number(j.season)===q.season&&Number(j.episode)===q.episode;
    if(matches){
@@ -60,23 +66,8 @@ async function resolve(args,_ctx){
     if(/^https:\/\//i.test(hu)&&hostIs(hu,"punkflix.net")){
      var master=await req(hu,{ref:c.readerOrigin+"/",origin:c.readerOrigin});
      if(master&&master.ok&&manifestOk(master.text)){
-      var row=baseRow(q);row.quality=qualityFromJson(j);row.language=langFromJson(j);row.url=hu;out.push(row);
+      var row=baseRow(q,j);var jsonQuality=qualityFromJson(j);if(jsonQuality)row.quality=jsonQuality;row.language=langFromJson(j);row.url=hu;out.push(row);
      }
-    }
-   }
-  }
- }
- if(out.length<1){
-  var surl=c.flikhubOrigin+(q.episodic?("/tv?id="+q.tmdbId+"&season="+q.season+"&episode="+q.episode+"&mode=json&sources=sadie&hevc=1"):("/movie?id="+q.tmdbId+"&mode=json&sources=sadie&hevc=1"));
-  var sr=await req(surl,{ref:c.readerOrigin+"/",origin:c.readerOrigin,json:true});
-  if(sr&&sr.ok){
-   var sj=null;try{sj=JSON.parse(sr.text||"")}catch(_e){}
-   if(sj&&sj.source){
-    var su=s(sj.source.url||"");
-    if(!su&&sj.source.qualities&&typeof sj.source.qualities==="object"){for(var qk in sj.source.qualities){var qc=s(sj.source.qualities[qk]&&sj.source.qualities[qk].url||"");if(/^https:\/\//i.test(qc)){su=qc;break}}}
-    if(/^https:\/\//i.test(su)&&su.indexOf(c.flikhubOrigin+"/")===0){
-     var sp=await req(su,{ref:c.readerOrigin+"/",origin:c.readerOrigin,timeout:Math.max(Number(c.timeout)||9000,Number(c.assetTimeout)||16000)});
-     if(sp&&sp.ok&&manifestOk(sp.text)){var srow=baseRow(q);srow.quality="HD";srow.language="VO";srow.url=sp.url||su;out.push(srow)}
     }
    }
   }
@@ -96,7 +87,6 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "brand": str(cfg.get("brand") or "ArrowTV"),
         "readerOrigin": str(cfg.get("reader_origin") or "https://player.cinezo.live").rstrip("/"),
         "readerJsonOrigin": str(cfg.get("reader_json_origin") or "https://punkflix.net").rstrip("/"),
-        "flikhubOrigin": str(cfg.get("flikhub_origin") or "https://proxy1.flikhub.net").rstrip("/"),
         "ua": str(
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
@@ -117,8 +107,9 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "runtime": payload,
             "discovery": "tmdb-direct-public-reader-json",
             "reader": "player.cinezo.live headers -> punkflix.net movie/tv/<tmdbId>[/s/e].json -> media.punkflix.net EXTM3U HLS",
-            "fallback": "proxy1.flikhub.net sadie JSON -> validated EXTM3U",
-            "identityAuthority": "tmdb-direct-route-v1",
+            "fallback": "disabled-fail-closed",
+            "identityAuthority": "tmdb-direct-route-v1 + source-title-year",
+            "qualityAuthority": "resolution-height-v2",
             "terminal": "2xx + EXTM3U HLS",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,

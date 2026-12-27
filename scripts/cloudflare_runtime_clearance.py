@@ -84,6 +84,47 @@ def provider_needs_cloudflare_bypass(
     return normalize_blocker_class(evidence_row.get("blockerClass") or evidence_row.get("class")) == "cloudflare-challenge"
 
 
+def clearance_target_urls(
+    provider_id: object,
+    *,
+    overrides: dict[str, Any] | None = None,
+    hubs: dict[str, Any] | None = None,
+) -> list[str]:
+    """Return the official site plus bounded external player clearance origins.
+
+    Some providers host the Cloudflare-protected player on a separate domain.
+    The override key is an explicit list of HTTP(S) URLs, capped at four, so
+    the browser clearance can issue bounded cookies for those exact hosts.
+    """
+    provider = canon(provider_id)
+    if not provider:
+        return []
+    overrides = overrides if isinstance(overrides, dict) else _load_json(OVERRIDES_PATH)
+    patch = (overrides.get("provider_patches") or {}).get(provider)
+    patch = patch if isinstance(patch, dict) else {}
+    urls: list[str] = []
+    site = official_site_url(provider, overrides=overrides, hubs=hubs)
+    if site:
+        urls.append(site)
+    raw = patch.get("cloudflare_clearance_urls")
+    if isinstance(raw, list):
+        for value in raw:
+            url = str(value or "").strip()
+            if not url.startswith(("http://", "https://")) or len(url) > 500:
+                continue
+            try:
+                if not urlparse(url).hostname:
+                    continue
+            except ValueError:
+                continue
+            url = url.rstrip("/")
+            if url not in urls:
+                urls.append(url)
+            if len(urls) >= 5:
+                break
+    return urls
+
+
 def official_site_url(
     provider_id: object,
     *,
@@ -227,7 +268,8 @@ def acquire_cloudflare_clearance(
     if not provider_needs_cloudflare_bypass(provider, status=status, evidence=evidence):
         return {"status": "not-needed", "provider": provider}
     site = official_site_url(provider, overrides=overrides, hubs=hubs)
-    if not site:
+    targets = clearance_target_urls(provider, overrides=overrides, hubs=hubs)
+    if not site or not targets:
         return {"status": "no-site", "provider": provider}
     fetcher = None
     challenge_check = None
@@ -251,27 +293,68 @@ def acquire_cloudflare_clearance(
             )
             challenge_check = is_cloudflare_challenge
         fetch = getattr(fetcher, "fetch", fetcher)
-        result = fetch(site)
-        if not isinstance(result, dict):
+        results: list[tuple[str, dict[str, Any]]] = []
+        for target in targets:
+            fetched = fetch(target)
+            if isinstance(fetched, dict):
+                results.append((target, fetched))
+        if not results:
             return {"status": "bypass-failed", "provider": provider, "siteUrl": site, "reason": "invalid_fetch_result"}
-        still_challenge = bool(challenge_check is not None and challenge_check(result))
-        if result.get("ok") is not True or still_challenge:
+        allowed_urls = [target for target, _ in results]
+        for _, fetched in results:
+            final = str(fetched.get("url") or "")
+            if final and final not in allowed_urls:
+                allowed_urls.append(final)
+        cookies: list[dict[str, Any]] = []
+        user_agent = ""
+        cookie_user_agent = ""
+        via = ""
+        final_url = ""
+        challenge_present = False
+        failed_status = 0
+        failure_reason = ""
+        success_count = 0
+        for target, result in results:
+            still_challenge = bool(challenge_check is not None and challenge_check(result))
+            if still_challenge:
+                challenge_present = True
+            if result.get("ok") is not True or still_challenge:
+                if not failed_status:
+                    failed_status = int(result.get("status") or 0)
+                    failure_reason = str(
+                        result.get("error") or ("challenge_still_present" if still_challenge else "challenge_not_cleared")
+                    )[:160]
+                continue
+            success_count += 1
+            added_cookie = False
+            for row in _safe_cookie_rows(result.get("cookies"), allowed_urls):
+                if row not in cookies:
+                    cookies.append(row)
+                    added_cookie = True
+            target_agent = str(
+                result.get("userAgent")
+                or result.get("serviceUserAgent")
+                or ""
+            ).strip()
+            if not user_agent and target_agent:
+                user_agent = target_agent
+            if added_cookie and target_agent and not cookie_user_agent:
+                cookie_user_agent = target_agent
+            if not via and result.get("via"):
+                via = str(result.get("via"))[:80]
+            if not final_url:
+                final_url = str(result.get("url") or target)[:500]
+        if not success_count:
             return {
                 "status": "bypass-failed",
                 "provider": provider,
                 "siteUrl": site,
-                "httpStatus": int(result.get("status") or 0),
-                "reason": str(
-                    result.get("error") or ("challenge_still_present" if still_challenge else "challenge_not_cleared")
-                )[:160],
+                "httpStatus": failed_status,
+                "reason": failure_reason or ("challenge_still_present" if challenge_present else "challenge_not_cleared"),
             }
-        cookies = _safe_cookie_rows(
-            result.get("cookies"),
-            [site, str(result.get("url") or site)],
-        )
         user_agent = str(
-            result.get("userAgent")
-            or result.get("serviceUserAgent")
+            cookie_user_agent
+            or user_agent
             or applied_user_agent
             or previous_user_agent
             or ""
@@ -287,7 +370,7 @@ def acquire_cloudflare_clearance(
                     "status": "cleared",
                     "provider": provider,
                     "siteUrl": site,
-                    "finalUrl": str(result.get("url") or site)[:500],
+                    "finalUrl": final_url or site,
                     "userAgent": user_agent,
                     "cookies": [],
                     "via": "evidence-ua",
@@ -299,10 +382,10 @@ def acquire_cloudflare_clearance(
             "status": "cleared",
             "provider": provider,
             "siteUrl": site,
-            "finalUrl": str(result.get("url") or site)[:500],
+            "finalUrl": final_url or site,
             "userAgent": user_agent,
-            "cookies": cookies,
-            "via": str(result.get("via") or "browser-bypass")[:80],
+            "cookies": cookies[:40],
+            "via": via or "browser-bypass",
             "obtainedAt": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as error:  # noqa: BLE001 - bypass failure must not abort Brain

@@ -28,12 +28,18 @@ MARKER_COMMENT = f"/* {MARKER} */"
 OLD_HLS = r'''        var hls=normalizeHlsText(text,finalUrl);
         if(!hls)return false;
         recoverQuality(stream,hls.text,finalUrl);
+        var delimited=await measureHlsPlaylist(stream,hls.text,finalUrl,headersFor(stream,referer));
+        if(delimited===false)return false;
         if(hls.repaired){
           stream.url=repairedHlsUrl(hls.text);
           if(!stream.type)stream.type="hls";
           if(!stream.mimeType)stream.mimeType="application/vnd.apple.mpegurl";
           stream.isDirect=true;
-        }else markDirect(stream,finalUrl);
+        }else{
+          var playable=hlsPlayableUrl(finalUrl);
+          markDirect(stream,playable);
+          if(playable!==finalUrl){if(!stream.type)stream.type="hls";if(!stream.mimeType)stream.mimeType="application/vnd.apple.mpegurl";stream.isDirect=true}
+        }
         syncPlaybackHeaders(stream);
         return true;'''
 
@@ -48,12 +54,18 @@ PREVIOUS_V11_HLS = r'''        var hls=normalizeHlsText(text,finalUrl);
         }
         if(depth>0&&referer)try{stream.playerHost=hostOf(referer)}catch(_e){}
         try{stream.terminalHost=hostOf(finalUrl)}catch(_e){}
+        var delimited=await measureHlsPlaylist(stream,hls.text,finalUrl,headersFor(stream,referer));
+        if(delimited===false)return false;
         if(hls.repaired){
           stream.url=repairedHlsUrl(hls.text);
           if(!stream.type)stream.type="hls";
           if(!stream.mimeType)stream.mimeType="application/vnd.apple.mpegurl";
           stream.isDirect=true;
-        }else markDirect(stream,finalUrl);
+        }else{
+          var playable=hlsPlayableUrl(finalUrl);
+          markDirect(stream,playable);
+          if(playable!==finalUrl){if(!stream.type)stream.type="hls";if(!stream.mimeType)stream.mimeType="application/vnd.apple.mpegurl";stream.isDirect=true}
+        }
         syncPlaybackHeaders(stream);
         return true;'''
 
@@ -88,12 +100,18 @@ NEW_HLS = r'''        var hls=normalizeHlsText(text,finalUrl);
         }
         if(depth>0&&referer)try{stream.playerHost=hostOf(referer)}catch(_e){}
         try{stream.terminalHost=hostOf(finalUrl)}catch(_e){}
+        var delimited=await measureHlsPlaylist(stream,hls.text,finalUrl,headersFor(stream,referer));
+        if(delimited===false)return false;
         if(hls.repaired){
           stream.url=repairedHlsUrl(hls.text);
           if(!stream.type)stream.type="hls";
           if(!stream.mimeType)stream.mimeType="application/vnd.apple.mpegurl";
           stream.isDirect=true;
-        }else markDirect(stream,finalUrl);
+        }else{
+          var playable=hlsPlayableUrl(finalUrl);
+          markDirect(stream,playable);
+          if(playable!==finalUrl){if(!stream.type)stream.type="hls";if(!stream.mimeType)stream.mimeType="application/vnd.apple.mpegurl";stream.isDirect=true}
+        }
         syncPlaybackHeaders(stream);
         return true;'''
 

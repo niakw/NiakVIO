@@ -192,6 +192,18 @@ function qualityOf(text){
 }
 function directMedia(u){return /\.(?:m3u8|mpd|mp4|m4v|mkv|webm)(?:[?#]|$)|(?:\/hls\/|\/dash\/|master\.m3u8)/i.test(s(u))}
 function isGoodstreamEmbed(u){try{var x=new URL(u);return /(?:^|\.)goodstream\.cc$/i.test(x.hostname)&&/^\/embed\/[^/?#]+/i.test(x.pathname)}catch(_e){return false}}
+function playableGoodstreamUrl(raw){
+  var u=s(raw);
+  try{
+    var x=new URL(u);
+    if(!/(?:^|\.)goodstream\.cc$/i.test(x.hostname))return u;
+    if(/^\/(?:streamsvr|pl)\//i.test(x.pathname)){
+      var parts=x.pathname.split("/").filter(Boolean),last=parts.length?parts[parts.length-1]:"";
+      if(last&&!/\.[a-z0-9]{2,5}$/i.test(last))x.pathname=x.pathname.replace(/\/+$/,"")+".m3u8";
+    }
+    return x.toString();
+  }catch(_e){return u}
+}
 async function resolveGoodstream(embedUrl,pageUrl,quality){
   try{
     var page=await g.fetch(embedUrl,{headers:headers(pageUrl,{"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}),redirect:"follow"});
@@ -247,11 +259,19 @@ async function resolveGoodstream(embedUrl,pageUrl,quality){
           absoluteUrl+=hash;
         }catch(_e){}
       }
+      absoluteUrl=playableGoodstreamUrl(absoluteUrl);
+      var sourceLabel=s(row.label||row.name||row.server);
+      try{
+        var sourcePath=new URL(absoluteUrl).pathname;
+        if(/^\/streamsvr\//i.test(sourcePath))sourceLabel=sourceLabel||"LS-25";
+        else if(/^\/pl\//i.test(sourcePath))sourceLabel=sourceLabel||"GS-25";
+      }catch(_e){}
       out.push({
         url:absoluteUrl,
         quality:quality||"",
-        label:s(row.label),
-        type:s(row.type)||"hls",
+        label:sourceLabel,
+        type:"hls",
+        mimeType:"application/vnd.apple.mpegurl",
         isDirect:true,
         headers:{"Referer":finalUrl,"Origin":originUrl}
       });
@@ -260,17 +280,38 @@ async function resolveGoodstream(embedUrl,pageUrl,quality){
   }catch(_e){return []}
 }
 function seedRows(data){
-  var rows=[],index={};
+  var rows=[],index={},bareIndex={};
   function add(url,quality,server){
     url=htmlDecode(s(url));
     if(!/^https?:\/\//i.test(url))return;
-    var key;try{var u=new URL(url);key=u.hostname.toLowerCase()+(/goodstream|streamsvr/i.test(u.hostname)?u.pathname:u.pathname+u.search)}catch(_e){key=url}
+    var host="",path="",search="";
+    try{var u=new URL(url);host=u.hostname.toLowerCase();path=u.pathname;search=u.search||""}catch(_e){host="";path="";search=""}
+    var shared=/goodstream|streamsvr/i.test(host);
+    var key=host?host+path+search:url;
+    if(shared){
+      var bareKey=host+path,existingBare=bareIndex[bareKey];
+      if(existingBare){
+        if(!search){if(quality&&!existingBare.quality)existingBare.quality=quality;return}
+        if(!existingBare.query){
+          var idx=rows.indexOf(existingBare);
+          if(idx>=0){
+            var replacement={url:url,quality:quality||existingBare.quality||"",server:server||existingBare.server||"streamsvr",query:search};
+            rows[idx]=replacement;
+            delete index[bareKey];
+            index[key]=replacement;
+            bareIndex[bareKey]=replacement;
+            return;
+          }
+        }
+      }
+    }
     if(index[key]){
       if(quality&&!index[key].quality)index[key].quality=quality;
       return;
     }
-    var item={url:url,quality:quality||"",server:server||"streamsvr"};
+    var item={url:url,quality:quality||"",server:server||"streamsvr",query:search};
     index[key]=item;
+    if(shared)bareIndex[host+path]=item;
     rows.push(item);
   }
   function bag(value,quality,server){
@@ -359,7 +400,7 @@ async function streamsFromPage(pageUrl,data,q,meta,names){
         }catch(_e){rows=[]}
       }
     }else if(directMedia(u)){
-      rows=[{url:u,isDirect:true,quality:seed.quality||"auto",headers:{"Referer":pageUrl,"User-Agent":c.userAgent}}];
+      rows=[{url:playableGoodstreamUrl(u),isDirect:true,quality:seed.quality||"",headers:{"Referer":pageUrl,"User-Agent":c.userAgent}}];
     }else{
       try{
         if(typeof _crawlDirectMedia==="function"){
@@ -369,26 +410,40 @@ async function streamsFromPage(pageUrl,data,q,meta,names){
     }
     if(!Array.isArray(rows))continue;
     for(var j=0;j<rows.length&&out.length<max;j++){
-      var row=rows[j]||{},url=s(row.url);
-      if(!/^https?:\/\//i.test(url)||seen[url])continue;
-      seen[url]=1;
+      var row=rows[j]||{},url=playableGoodstreamUrl(s(row.url));
+      if(!/^https?:\/\//i.test(url))continue;
+      var rowLabel=s(row.label||row.sourceLabel||row.server||seed.server||"");
+      var dedupeKey=url+"|"+rowLabel;
+      if(seen[dedupeKey])continue;
+      seen[dedupeKey]=1;
       var x=Object.assign({},row);
       x.url=url;
       x.provider=c.provider;
-      var qual=qualityOf(x.quality||x.label||x.name||"")||seed.quality||"auto";
-      x.quality=qual;
-      x.name=c.name;
-      x.title=c.name+epTag+" - "+qual;
+      var qual=qualityOf(x.quality||x.label||x.name||"")||s(seed.quality)||"";
+      if(qual&&qual!=="auto")x.quality=qual;else delete x.quality;
+      x.sourceLabel=rowLabel||s(seed.server)||"";
+      x.server=s(seed.server)||rowLabel||"streamsvr";
+      x.sourceName=x.server;
+      x.sourceProvider=x.server;
+      x.name=c.name+(x.sourceLabel?" | "+x.sourceLabel:"");
+      x.title=c.name+(x.sourceLabel?" | "+x.sourceLabel:"")+epTag+(x.quality?" - "+x.quality:"");
       x.language=s(x.language)||"en";
       if(q.type==="tv"){x.season=q.season;x.episode=q.episode}
       var inherited=(x.headers&&typeof x.headers==="object")?x.headers:{};
-      x.headers=Object.assign({"User-Agent":c.userAgent,"Referer":u,"Origin":origin(u)||origin(pageUrl)},inherited);
-      x.isDirect=x.isDirect===true||directMedia(url);
+      x.headers=Object.assign({"User-Agent":c.userAgent,"Referer":finalReferer(row,u,pageUrl),"Origin":origin(u)||origin(pageUrl)},inherited);
+      x.isDirect=x.isDirect===true||directMedia(url)||/\.m3u8(?:[?#]|$)/i.test(url);
+      x.niakvioIdentityAuthority="provider-title-slug-v1";
+      x.niakvioIdentityMediaType=q.type;
+      x.niakvioIdentitySeason=q.type==="tv"?q.season:0;
+      x.niakvioIdentityEpisode=q.type==="tv"?q.episode:0;
+      x.niakvioPresentationOnly=true;
+      if(/goodstream\.cc\/streamsvr\//i.test(url)||/goodstream\.cc\/pl\//i.test(url)){x.mimeType="application/vnd.apple.mpegurl";x.type="hls"}
       out.push(x);
     }
   }
   return out;
 }
+function finalReferer(row,u,pageUrl){var h=row&&row.headers&&typeof row.headers==="object"?row.headers:{};var r=h.Referer||h.referer||"";return s(r)||u||pageUrl}
 async function fromPage(base,pageUrl,html,q,meta,names){
   var a=attrs(html);
   if(!a.streamkey||!a.nonce)return{blocked:false,contentFound:false,streams:[]};
@@ -481,18 +536,23 @@ async function resolve(args){
   if(!names.length)return[];
   var bases=Array.isArray(c.bases)&&c.bases.length?c.bases:[c.base];
   var limit=Math.max(1,Math.min(4,Number(c.maxBases)||bases.length||1));
-  var tried=0;
-  for(var i=0;i<bases.length&&tried<limit;i++){
+  var maxStreams=Math.max(1,Number(c.maxStreams)||20),out=[],seen={},tried=0;
+  for(var i=0;i<bases.length&&tried<limit&&out.length<maxStreams;i++){
     var base=s(bases[i]).replace(/\/+$/,"");
     if(!/^https?:\/\//i.test(base))continue;
     tried++;
     var result=await oneBase(base,q,meta,names);
-    if(result&&result.contentFound){
-      return (result.streams||[]).slice(0,Math.max(1,Number(c.maxStreams)||20));
+    if(result&&Array.isArray(result.streams)){
+      for(var si=0;si<result.streams.length&&out.length<maxStreams;si++){
+        var row=result.streams[si]||{};
+        var key=s(row.url)+"|"+s(row.sourceLabel||row.server||"");
+        if(!s(row.url)||seen[key])continue;
+        seen[key]=1;
+        out.push(row);
+      }
     }
-    if(result&&result.blocked)continue;
   }
-  return [];
+  return out;
 }
 function install(o,k){
   if(!o||typeof o[k]!=="function"||o[k].__niakvioHollymoviehdHubV1)return false;

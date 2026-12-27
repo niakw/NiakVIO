@@ -8,7 +8,11 @@
   "catalogue_resolution_policy": {
     "capabilities": [
       "html_scraper",
-      "mixed_embed_resolver"
+      "mixed_embed_resolver",
+      "api_stream_resolver",
+      "direct_media",
+      "iframe_player",
+      "official_domain_hub"
     ],
     "enabled": true,
     "global_discovery_hook": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -32,7 +36,10 @@
     "capabilities": [
       "html_scraper",
       "mixed_embed_resolver",
-      "api_stream_resolver"
+      "api_stream_resolver",
+      "direct_media",
+      "iframe_player",
+      "official_domain_hub"
     ],
     "enabled": true,
     "global_discovery_hook": "scripts/provider_patches/global_media_enrichment_v1.py",
@@ -3084,11 +3091,12 @@
       "generated_from_manifest": true,
       "generated_from_manifest_or_stage": true,
       "observed_origins": [
-        "https://watchott.org"
+        "https://cinesuper.lol",
+        "https://cinesrc.st"
       ],
       "requires_direct_media": false,
-      "strategy": "html_scraper",
-      "validation": "bulk_offline_contract_live_unverified"
+      "strategy": "iframe_player",
+      "validation": "residential_runtime_oracle_pending_terminal"
     },
     "waveanime": {
       "allow_html_url": true,
@@ -3368,7 +3376,10 @@
     "1jour1film0626": {
       "capability": "mixed_embed_resolver",
       "domain_substitutions": {
-        "1jour1film1126.shop": "1jour1film1026.monster"
+        "1jour1film1126.shop": "1jour1film1226c.cyou",
+        "1jour1film1026.monster": "1jour1film1226c.cyou",
+        "1jour1film1226b.shop": "1jour1film1226c.cyou",
+        "1jour1film1226.cfd": "1jour1film1226c.cyou"
       },
       "learned_routes": [
         "/index.php?do=search&subaction=search&story={query}"
@@ -3380,10 +3391,11 @@
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
-        "NIAKVIO_1JOUR1FILM0626_RUNTIME_V1: WP REST /wp-json/wp/v2 movies|tvshows|seasons|episodes -> admin-ajax doo_player_ajax -> reader vpm_get_sources (movies) or vidara embed (tv) -> /api/stream HLS. Movies use source title+reader year (provider-source-catalogue-movie-v1); episodes use source series title+S/E (provider-source-coordinate-v1)."
+        "NIAKVIO_1JOUR1FILM0626_RUNTIME_V1: WP REST /wp-json/wp/v2 movies|tvshows|seasons|episodes -> admin-ajax doo_player_ajax -> reader vpm_get_sources (movies) or vidara embed (tv) -> /api/stream HLS. Movies use source title+reader year (provider-source-catalogue-movie-v1); episodes use source series title+S/E (provider-source-coordinate-v1).",
+        "BROWSER_ORACLE_2026_12_27: current domain follows the 1jour1film1026.monster landing chain to 1jour1film1226c.cyou; WP REST and doo_player_ajax verified, movie page serves a vidfast.pro iframe, TV doo_player_ajax returns the reader embed; VidFast resolution uses enc-dec.app with a bounded VidFast clearance target."
       ],
       "official_hub": null,
-      "official_site": "https://1jour1film1026.monster",
+      "official_site": "https://1jour1film1226c.cyou",
       "profiles": [],
       "published_types": [
         "movie",
@@ -3391,11 +3403,17 @@
         "anime"
       ],
       "replacements": {
-        "1jour1film1126.shop": "1jour1film1026.monster"
+        "1jour1film1126.shop": "1jour1film1226c.cyou",
+        "1jour1film1026.monster": "1jour1film1226c.cyou",
+        "1jour1film1226b.shop": "1jour1film1226c.cyou",
+        "1jour1film1226.cfd": "1jour1film1226c.cyou"
       },
       "route_replacements": {},
       "runtime_domain_replacements": {
-        "1jour1film1126.shop": "1jour1film1026.monster"
+        "1jour1film1126.shop": "1jour1film1226c.cyou",
+        "1jour1film1026.monster": "1jour1film1226c.cyou",
+        "1jour1film1226b.shop": "1jour1film1226c.cyou",
+        "1jour1film1226.cfd": "1jour1film1226c.cyou"
       },
       "provider_lego_scripts": [
         "scripts/provider_patches/1jour1film0626_runtime_v1.py"
@@ -3404,8 +3422,10 @@
         "scripts/provider_patches/1jour1film0626_runtime_v1.py": {
           "provider": "1jour1film0626",
           "brand": "1jour1film0626",
-          "base": "https://1jour1film1226b.shop",
-          "timeout_ms": 12000
+          "base": "https://1jour1film1226c.cyou",
+          "timeout_ms": 12000,
+          "decrypt": "https://enc-dec.app/api",
+          "max_streams": 20
         }
       },
       "identity_input": {
@@ -3415,7 +3435,10 @@
           "mediaType"
         ],
         "requires_tmdb_before_run": false
-      }
+      },
+      "cloudflare_clearance_urls": [
+        "https://vidfast.pro/"
+      ]
     },
     "4khdhub": {
       "activation_eligible": false,
@@ -7541,8 +7564,7 @@
           "reader_json_origin": "https://punkflix.net",
           "fallback_origin": "https://q.vidgold.vip",
           "max_streams": 40,
-          "timeout_ms": 12000,
-          "flikhub_origin": "https://proxy1.flikhub.net"
+          "timeout_ms": 12000
         }
       },
       "identity_input": {
@@ -8115,12 +8137,14 @@
         "/search?query={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://cinetimes.org/en/",
@@ -8131,7 +8155,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "coflix": {
       "activation_eligible": false,
@@ -9219,7 +9247,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "BROWSER_ORACLE_2026_12_27: Regarder links redirect to neat-vastro.com, which serves the Cloudflare challenge; the bounded clearance target now includes that player origin."
       ],
       "official_hub": null,
       "official_site": "https://www.dulourd.hair",
@@ -9230,7 +9259,10 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "cloudflare_clearance_urls": [
+        "https://neat-vastro.com/"
+      ]
     },
     "emnexmovies": {
       "capability": "mixed_embed_resolver",
@@ -9370,12 +9402,14 @@
         "/search?q={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://filmarevoirnad.blogspot.com",
@@ -9385,7 +9419,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "flemmix": {
       "activation_eligible": false,
@@ -9780,12 +9818,14 @@
         "/search?q={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://flixer.gd",
@@ -9797,7 +9837,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "flixhq": {
       "capability": "html_scraper",
@@ -9844,12 +9888,14 @@
         "/recherche?q={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://franime.fr",
@@ -9859,7 +9905,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "frembed": {
       "capability": "mixed_embed_resolver",
@@ -14269,12 +14319,14 @@
         "/?s={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://www.neobam.fr/",
@@ -14286,7 +14338,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "neonflix": {
       "capability": "mixed_embed_resolver",
@@ -16171,12 +16227,14 @@
         "/search?q={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://reanime.to",
@@ -16200,7 +16258,11 @@
           "max_streams": 40,
           "max_candidates": 4
         }
-      }
+      },
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "rivestream": {
       "capability": "html_scraper",
@@ -20280,11 +20342,10 @@
       }
     },
     "watchott": {
-      "capability": "html_scraper",
+      "capability": "iframe_player",
       "learned_routes": [
-        "/search?q={query}",
-        "/movie/{tmdbId}-{slug}",
-        "/tv/{tmdbId}-{slug}"
+        "/media/movie-{tmdbId}",
+        "/media/tv-{tmdbId}-{season}-{episode}"
       ],
       "manifest_overrides": {
         "disabledPlatforms": []
@@ -20293,7 +20354,8 @@
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
-        "MAC_ORACLE_2026_11_14: residential search proved Interstellar TMDB 157336 and exact /movie/157336-interstellar detail; fixed-ID discovery examples are not reusable runtime authority."
+        "MAC_ORACLE_2026_11_14: residential search proved Interstellar TMDB 157336 and exact /movie/157336-interstellar detail; fixed-ID discovery examples are not reusable runtime authority.",
+        "NIAKVIO_WATCHOTT_TMDB_IFRAME_ORACLE_V1: browser test proved cinesuper.lol server-rendered movie/TV identity on /media/movie-{tmdbId} and /media/tv-{tmdbId}-{season}-{episode}, with an exact cinesrc.st iframe; runtime validates rendered title and season/episode before bounded iframe-to-terminal traversal."
       ],
       "official_hub": null,
       "official_site": "https://watchott.org",
@@ -20305,7 +20367,26 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/watchott_tmdb_iframe_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/watchott_tmdb_iframe_runtime_v1.py": {
+          "base": "https://cinesuper.lol",
+          "name": "WatchOTT",
+          "maxDepth": 2,
+          "maxStreams": 40
+        }
+      },
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "requires_tmdb_before_run": true,
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ]
+      }
     },
     "waveanime": {
       "capability": "mixed_embed_resolver",
@@ -20313,12 +20394,14 @@
         "/?s={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://waveanime.fr",
@@ -20328,7 +20411,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "webflix": {
       "capability": "api_stream_resolver",
@@ -20996,12 +21083,14 @@
         "/?s={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://youtitou.com/",
@@ -21011,7 +21100,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "zone-streaming": {
       "capability": "mixed_embed_resolver",
@@ -21020,12 +21113,14 @@
         "/index.php?do=search&subaction=search&story={query}"
       ],
       "manifest_overrides": {
-        "disabledPlatforms": []
+        "disabledPlatforms": [],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://www.zone-streaming.fr/",
@@ -21037,7 +21132,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "zone-telechargement": {
       "capability": "mixed_embed_resolver",
@@ -21052,12 +21151,14 @@
         "formats": [
           "mp4",
           "m3u8"
-        ]
+        ],
+        "enabled": false
       },
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "Archived by operator request: the provider cannot work in its current state and is retained in historical archive only."
       ],
       "official_hub": null,
       "official_site": "https://www.zone-telechargement.rentals/",
@@ -21068,7 +21169,11 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "route_data_state": "off",
+      "activation_eligible": false,
+      "manual_off_reason": "disabled_retained_nonfunctional_user_request",
+      "validation": "disabled_retained_nonfunctional_user_request"
     },
     "hdfull": {
       "notes": [

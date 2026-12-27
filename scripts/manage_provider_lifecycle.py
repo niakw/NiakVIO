@@ -52,11 +52,13 @@ PROOF_GAP_AUTO_OFF_REASONS = frozenset({
 })
 
 # A provider that needs an account, login or operator secrets is not usable.
-# It must be disabled and archived immediately; retention is only for providers
+# An operator-requested retirement of a nonfunctional provider is also terminal.
+# Both are disabled and archived immediately; retention is only for providers
 # that were usable without credentials.
 IMMEDIATE_ARCHIVE_REASONS = frozenset({
     "disabled_requires_operator_credentials",
     "disabled_requires_login",
+    "disabled_retained_nonfunctional_user_request",
 })
 
 

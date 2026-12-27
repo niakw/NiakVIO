@@ -140,14 +140,15 @@ for row in rows:
         assert positions[fix_id] > boundary, (provider_id, fix_id, positions[fix_id], boundary)
 
     # These are output/request wrappers whose ordering is itself part of the
-    # shared Core ABI. HLS/security run before host compatibility; normalized
-    # facts preserve discovery metadata; terminal resolution then runs before
-    # identity/media type/presentation so downstream checks see the real media.
-    # Safety precedes scoring; telemetry remains the outermost observer.
+    # shared Core ABI. Host compatibility and the runtime resolver dispatcher
+    # are installed before every output policy; HLS/security then run before
+    # normalized facts; terminal resolution runs before identity/media
+    # type/presentation so downstream checks see the real media. Safety
+    # precedes scoring; telemetry remains the outermost observer.
     ordered = (
+        "CORE.RUNTIME_COMPAT.V1",
         "CORE.HLS_RUNTIME_INTEGRITY.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
-        "CORE.RUNTIME_COMPAT.V1",
         "CORE.STREAM_FACTS.V1",
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_IDENTITY.V1",

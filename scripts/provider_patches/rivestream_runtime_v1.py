@@ -60,10 +60,14 @@ function unwrap(raw){var u=s(raw);if(!/^https?:\/\//i.test(u))return null;
   if(x.protocol!=="https:")return null;
   return{url:u,extra:{},originHost:x.hostname}
  }catch(_e){return null}}
+function placeholderHls(text,url){var value=s(text).replace(/^[\s\uFEFF]+/,"");if(!/^#EXTM3U/i.test(value))return false;
+ if(/\/(?:bumper|promo|placeholder|offline)(?:[._-][a-z0-9-]+)?\.(?:m3u8?|mp4)(?:[?#]|$)/i.test(s(url)))return true;
+ var re=/#EXTINF\s*:\s*([0-9]+(?:\.[0-9]+)?)/gi,m,total=0,count=0;while((m=re.exec(value))!==null){var n=Number(m[1]);if(Number.isFinite(n)&&n>0){total+=n;count++}}
+ if(!count)return false;var finite=/#EXT-X-ENDLIST(?:\s|$)/i.test(value)||/#EXT-X-PLAYLIST-TYPE\s*:\s*VOD\b/i.test(value);
+ if(finite)return total<60;if(/#EXT-X-(?:PROGRAM-DATE-TIME|SERVER-CONTROL|PART|SKIP)\s*:/i.test(value))return false;return count<=3&&total<30}
 async function verify(url,hdrs){var r=await get(url,hdrs,Math.min(Number(c.timeout)||8000,8000));if(!r||!r.ok||!r.text)return false;
- if(/mpegurl|m3u/i.test(s(r.text.slice(0,64)))||/^#EXTM3U/m.test(r.text))return true;
- var ct="";try{ct=s(r.text).slice(0,0)}catch(_e){}
- return /\.(?:m3u8|mp4|mkv|webm)(?:$|\?)/i.test(url)&&r.text.length>0}
+ var body=s(r.text);if(/mpegurl|m3u/i.test(body.slice(0,64))||/^[\s\uFEFF]*#EXTM3U/i.test(body))return !placeholderHls(body,r.url||url);
+ return /\.(?:m3u8|mp4|mkv|webm)(?:$|\?)/i.test(url)&&body.length>0&&!/\/(?:bumper|promo|placeholder|offline)(?:[._-][a-z0-9-]+)?\.(?:m3u8?|mp4)(?:[?#]|$)/i.test(url)}
 async function providerList(){var r=await get(s(c.base)+"/api/providers",apiHeaders(),5000);if(r&&r.ok&&r.text){try{var j=JSON.parse(r.text);if(j&&Array.isArray(j.data)){var list=j.data.filter(function(x){return typeof x==="string"&&/^[a-z0-9-]{2,32}$/i.test(x)});if(list.length)return list}}catch(_e){}}
  return Array.isArray(c.fallbackProviders)?c.fallbackProviders.slice():[]}
 function sourceRows(data){var out=[];if(!data)return out;var list=null;
@@ -74,8 +78,10 @@ function sourceRows(data){var out=[];if(!data)return out;var list=null;
  return out}
 async function resolve(args){var q=reqArgs(args);if(!q)return[];
  /* Season-zero specials have no verified source episode identity on these
-    mirrors (Spartacus S00E02 returned a 45-minute cut, not "Missio").
-    Reject the whole S00 lane everywhere instead of guessing a mirror. */
+    mirrors (Spartacus S00E02 returned a 15-second bumper/placeholder and
+    other mirrors leaked unrelated cuts). Reject the whole S00 lane everywhere
+    instead of guessing a mirror; verify() below also rejects short finite or
+    static placeholder manifests for every season. */
  if(q.transport==="tv"&&Number(q.season)===0)return[];
  var md=await meta(q);var want=title(md);if(!want)return[];
  var aliases=[md&&md.title,md&&md.name,md&&md.original_title,md&&md.original_name].map(norm).filter(Boolean);

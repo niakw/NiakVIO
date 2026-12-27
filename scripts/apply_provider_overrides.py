@@ -1781,6 +1781,40 @@ def apply_overrides(
                     "scope": "global_desktop_runtime_compat",
                 })
 
+        # Runtime portability is a Core concern. Apply it to every reconstructed
+        # provider before every output-policy wrapper. It only normalizes JS host
+        # semantics (URL/fetch/timers).
+        before = text
+        text = _apply_patch_script(text, provider_id, GLOBAL_RUNTIME_COMPAT, {}, None)
+        if text != before:
+            applied.append({
+                "type": "patch_script",
+                "path": GLOBAL_RUNTIME_COMPAT,
+                "phase": phase,
+                "scope": "global_runtime_compat",
+            })
+
+        # Provider-specific transport code may register a resolver in Provider Lego,
+        # but the final execution wrapper is Core-owned. Install the dispatcher before
+        # every output-policy hook so resolver output still traverses catalogue/
+        # enrichment, HLS integrity, facts, sanitizer, identity and presentation.
+        if "NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1" in text:
+            before = text
+            text = _apply_patch_script(
+                text,
+                provider_id,
+                GLOBAL_PROVIDER_RUNTIME_DISPATCH,
+                {},
+                None,
+            )
+            if text != before:
+                applied.append({
+                    "type": "patch_script",
+                    "path": GLOBAL_PROVIDER_RUNTIME_DISPATCH,
+                    "phase": phase,
+                    "scope": "global_provider_runtime_dispatch",
+                })
+
         _apply_playback_stage(pre_media_hooks)
         capability = str(specific.get("capability") or "").strip().casefold()
         catalogue_policy = config.get("catalogue_resolution_policy") or {}
@@ -1873,40 +1907,6 @@ def apply_overrides(
             if str(value).strip() and str(value) not in staged_hooks
         ]
         _apply_playback_stage(legacy_tail_hooks)
-
-        # Runtime portability is a Core concern. Apply it to every reconstructed
-        # provider after provider-specific network/playback recovery but before any
-        # stream wrapper. It only normalizes JS host semantics (URL/fetch/timers).
-        before = text
-        text = _apply_patch_script(text, provider_id, GLOBAL_RUNTIME_COMPAT, {}, None)
-        if text != before:
-            applied.append({
-                "type": "patch_script",
-                "path": GLOBAL_RUNTIME_COMPAT,
-                "phase": phase,
-                "scope": "global_runtime_compat",
-            })
-
-        # Provider-specific transport code may register a resolver in Provider Lego,
-        # but the final execution wrapper is Core-owned. Install the dispatcher
-        # before facts/identity so resolver output still traverses every shared Core
-        # output policy; MEDIA_TYPE remains outside it and provides canonical context.
-        if "NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1" in text:
-            before = text
-            text = _apply_patch_script(
-                text,
-                provider_id,
-                GLOBAL_PROVIDER_RUNTIME_DISPATCH,
-                {},
-                None,
-            )
-            if text != before:
-                applied.append({
-                    "type": "patch_script",
-                    "path": GLOBAL_PROVIDER_RUNTIME_DISPATCH,
-                    "phase": phase,
-                    "scope": "global_provider_runtime_dispatch",
-                })
 
         # Stream facts preserve provider/player metadata before terminal resolution.
         # The terminal sanitizer MUST run before identity/presentation: it may replace
