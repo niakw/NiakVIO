@@ -37,6 +37,8 @@ jobs:
           python scripts/merge_waf_census_transport.py             --status automation/provider-census-status.json             --waf automation/provider-waf-browser-session-latest.json             --authority-status automation/provider-authority-status.json             --output /tmp/provider-census-status-residential.json             --run-id "${GITHUB_RUN_ID}-residential-projection"             --sha "$(git rev-parse HEAD)"
           mv /tmp/provider-census-status-residential.json automation/provider-census-status.json
           python scripts/build_provider_repair_batch_plan.py             --status automation/provider-census-status.json             --overrides provider-overrides.json             --output automation/provider-repair-batch-plan-latest.json
+          python scripts/build_provider_execution_plan.py             --batch-plan automation/provider-repair-batch-plan-latest.json             --refined-plan automation/provider-repair-batch-refined-latest.json             --status automation/provider-census-status.json             --output automation/provider-execution-plan-latest.json
+          python scripts/build_brain_recovery_coverage.py             --output automation/provider-brain-recovery-coverage.json             --allow-uncovered
           python scripts/render_provider_census_status_from_state.py             --status automation/provider-census-status.json             --output PROVIDER_CENSUS_STATUS.md
 
       - name: Persist projected authority
@@ -45,7 +47,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add automation/provider-census-status.json automation/provider-repair-batch-plan-latest.json PROVIDER_CENSUS_STATUS.md
+          git add automation/provider-census-status.json automation/provider-repair-batch-plan-latest.json automation/provider-execution-plan-latest.json automation/provider-brain-recovery-coverage.json PROVIDER_CENSUS_STATUS.md
           if git diff --cached --quiet; then
             echo "FIELD_RESIDENTIAL_REPLAY_PROJECTION already-current"
             exit 0

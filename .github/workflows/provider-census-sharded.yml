@@ -706,6 +706,14 @@ jobs:
               batch_args+=(--fallback-sharded-census automation/provider-census-sharded-latest.json)
             fi
             "${batch_args[@]}"
+            python scripts/build_provider_execution_plan.py \
+              --batch-plan automation/provider-repair-batch-plan-latest.json \
+              --refined-plan automation/provider-repair-batch-refined-latest.json \
+              --status automation/provider-census-status.json \
+              --output automation/provider-execution-plan-latest.json
+            python scripts/build_brain_recovery_coverage.py \
+              --output automation/provider-brain-recovery-coverage.json \
+              --allow-uncovered
             # Difficulty scores are regenerated from this same exact census
             # and the same-run family plan. Never carry scores across SHAs.
             python scripts/rank_provider_repair_difficulty.py
@@ -771,6 +779,8 @@ jobs:
               automation/current-bytes-full-provider-census-latest-summary.json \
               automation/provider-census-status.json \
               automation/provider-repair-batch-plan-latest.json \
+              automation/provider-execution-plan-latest.json \
+              automation/provider-brain-recovery-coverage.json \
               automation/provider-repair-difficulty-latest.json \
               docs/PROVIDER_REPAIR_DIFFICULTY.md \
               automation/provider-census-proof-history.json \

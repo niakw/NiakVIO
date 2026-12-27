@@ -19,6 +19,7 @@ for mutable_evidence in (
     "automation/provider-census-status.json",
     "automation/provider-repair-batch-plan-latest.json",
     "automation/provider-waf-browser-session-latest.json",
+    "automation/provider-brain-recovery-coverage.json",
     "automation/PROVIDER-HISTORY-MATRIX.md",
     "automation/provider-history-matrix.json",
     "automation/current-bytes-full-provider-census-latest-summary.json",
@@ -89,6 +90,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / "automation/provider-census-status.json").write_text('{"run":1}\n', encoding="utf-8")
     (root / "automation/provider-repair-batch-plan-latest.json").write_text('{"run":1}\n', encoding="utf-8")
     (root / "automation/provider-waf-browser-session-latest.json").write_text('{"run":1}\n', encoding="utf-8")
+    (root / "automation/provider-brain-recovery-coverage.json").write_text('{"run":1}\n', encoding="utf-8")
     (root / ".github/ci-status").mkdir(parents=True)
     (root / ".github/triggers").mkdir(parents=True)
     (root / ".github/workflows").mkdir(parents=True)
@@ -106,6 +108,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "automation/provider-census-status.json" not in before
     assert "automation/provider-repair-batch-plan-latest.json" not in before
     assert "automation/provider-waf-browser-session-latest.json" not in before
+    assert "automation/provider-brain-recovery-coverage.json" not in before
     assert ".github/ci-status/current-runs.json" not in before
     assert ".github/triggers/query-current-actions-main" not in before
     assert ".github/workflows/release.yml" in before
@@ -117,6 +120,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / "automation/provider-census-status.json").write_text('{"run":2}\n', encoding="utf-8")
     (root / "automation/provider-repair-batch-plan-latest.json").write_text('{"run":2}\n', encoding="utf-8")
     (root / "automation/provider-waf-browser-session-latest.json").write_text('{"run":2}\n', encoding="utf-8")
+    (root / "automation/provider-brain-recovery-coverage.json").write_text('{"run":2}\n', encoding="utf-8")
     (root / ".github/ci-status/current-runs.json").write_text('{"run":2}\n', encoding="utf-8")
     (root / ".github/triggers/query-current-actions-main").write_text("probe-2\n", encoding="utf-8")
     (root / ".github/workflows/tmp-diagnostic.yml").write_text("name: temporary-v2\n", encoding="utf-8")

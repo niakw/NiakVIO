@@ -134,8 +134,16 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/build_provider_execution_plan.py \
+            --batch-plan automation/provider-repair-batch-plan-latest.json \
+            --refined-plan automation/provider-repair-batch-refined-latest.json \
+            --status automation/provider-census-status.json \
+            --output automation/provider-execution-plan-latest.json
+          python scripts/build_brain_recovery_coverage.py \
+            --output automation/provider-brain-recovery-coverage.json \
+            --allow-uncovered
           git add automation/provider-retest-brain-evidence-latest.json automation/provider-retest-brain-evidence-history.json
-          git add PROVIDER_CENSUS_STATUS.md             automation/provider-census-status.json             automation/provider-census-proof-history.json             automation/provider-repair-batch-plan-latest.json             automation/provider-retest-latest.json             automation/provider-retest-targets-latest.json
+          git add PROVIDER_CENSUS_STATUS.md             automation/provider-census-status.json             automation/provider-census-proof-history.json             automation/provider-repair-batch-plan-latest.json             automation/provider-execution-plan-latest.json             automation/provider-brain-recovery-coverage.json             automation/provider-retest-latest.json             automation/provider-retest-targets-latest.json
           if git diff --cached --quiet; then
             echo "Retest evidence already current"
           else

@@ -218,7 +218,9 @@ assert "FIELD_WAF_PERSIST_GUARD_VALIDATE" in persist
 assert "FIELD_WAF_PERSIST_GUARD_STATUS_REPORTED" in persist
 assert "FIELD_WAF_PERSIST_MAIN_PUSHED" in persist
 assert "FIELD_WAF_PERSIST_SCOPE_REJECTED" in persist
-assert "automation/provider-waf-browser-session-latest.json|automation/provider-census-status.json|automation/provider-repair-batch-plan-latest.json|PROVIDER_CENSUS_STATUS.md" in persist
+assert "automation/provider-waf-browser-session-latest.json|automation/provider-census-status.json|automation/provider-repair-batch-plan-latest.json|automation/provider-execution-plan-latest.json|automation/provider-brain-recovery-coverage.json|PROVIDER_CENSUS_STATUS.md" in persist
+assert "scripts/build_provider_execution_plan.py" in persist
+assert "scripts/build_brain_recovery_coverage.py" in persist
 assert "git fetch origin main" in persist
 assert "git reset --hard FETCH_HEAD" in persist
 assert 'git push origin HEAD:main' not in wf

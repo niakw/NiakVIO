@@ -487,6 +487,14 @@ jobs:
               --status automation/provider-census-status.json \
               --overrides provider-overrides.json \
               --output automation/provider-repair-batch-plan-latest.json
+            python scripts/build_provider_execution_plan.py \
+              --batch-plan automation/provider-repair-batch-plan-latest.json \
+              --refined-plan automation/provider-repair-batch-refined-latest.json \
+              --status automation/provider-census-status.json \
+              --output automation/provider-execution-plan-latest.json
+            python scripts/build_brain_recovery_coverage.py \
+              --output automation/provider-brain-recovery-coverage.json \
+              --allow-uncovered
             python scripts/render_provider_census_status_from_state.py \
               --status automation/provider-census-status.json \
               --output PROVIDER_CENSUS_STATUS.md
@@ -494,6 +502,8 @@ jobs:
               automation/provider-waf-browser-session-latest.json \
               automation/provider-census-status.json \
               automation/provider-repair-batch-plan-latest.json \
+              automation/provider-execution-plan-latest.json \
+              automation/provider-brain-recovery-coverage.json \
               PROVIDER_CENSUS_STATUS.md
           }
 
@@ -551,7 +561,7 @@ jobs:
             while IFS= read -r changed_path; do
               [ -n "$changed_path" ] || continue
               case "$changed_path" in
-                automation/provider-waf-browser-session-latest.json|automation/provider-census-status.json|automation/provider-repair-batch-plan-latest.json|PROVIDER_CENSUS_STATUS.md) ;;
+                automation/provider-waf-browser-session-latest.json|automation/provider-census-status.json|automation/provider-repair-batch-plan-latest.json|automation/provider-execution-plan-latest.json|automation/provider-brain-recovery-coverage.json|PROVIDER_CENSUS_STATUS.md) ;;
                 *)
                   echo "FIELD_WAF_PERSIST_SCOPE_REJECTED path=$changed_path" >&2
                   return 1
