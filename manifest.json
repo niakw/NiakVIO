@@ -1,6 +1,6 @@
 {
-  "name": "NiakVIO v5.21.235",
-  "version": "5.21.235",
+  "name": "NiakVIO v5.21.236",
+  "version": "5.21.236",
   "description": "NiakVIO Provider v3 production artifacts. One Provider JS per provider/version for TV, Mobile and Desktop; client manifests only project these same bytes.",
   "scrapers": [
     {
@@ -196,6 +196,54 @@
       "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/overlook.webp"
     },
     {
+      "id": "SHUTTLETV",
+      "name": "📺 ShuttleTV",
+      "description": "ShuttleTV provider managed by NiakVIO.",
+      "version": "1.0.81",
+      "author": "NiakVIO",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "filename": "providers/shuttletv--nuvio--003127ed561d7418.js",
+      "enabled": true,
+      "hasSettings": false,
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "contentLanguage": [
+        "en"
+      ],
+      "disabledPlatforms": [],
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/shuttletv.webp"
+    },
+    {
+      "id": "67MOVIES",
+      "name": "🎬 67Movies",
+      "description": "67Movies provider managed by NiakVIO.",
+      "version": "1.0.80",
+      "author": "NiakVIO",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "filename": "providers/67movies--nuvio--7c21d1ca7fd2ea28.js",
+      "enabled": true,
+      "hasSettings": false,
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "contentLanguage": [
+        "en"
+      ],
+      "disabledPlatforms": [],
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/67movies.webp"
+    },
+    {
       "id": "FLIXHQ",
       "name": "🎬 FlixHQ",
       "description": "FlixHQ provider managed by NiakVIO.",
@@ -262,52 +310,80 @@
       "disabledPlatforms": []
     },
     {
-      "id": "SHUTTLETV",
-      "name": "📺 ShuttleTV",
-      "description": "ShuttleTV provider managed by NiakVIO.",
-      "version": "1.0.81",
-      "author": "NiakVIO",
+      "id": "ANIKOTOTV",
+      "name": "📺 AnikotoTV",
+      "description": "Anime provider for AnikotoTV.to via Mapper API + Native Extractor",
+      "version": "1.0.229",
+      "author": "piratezoro9",
       "supportedTypes": [
-        "movie",
-        "tv",
-        "anime"
+        "anime",
+        "tv"
       ],
-      "filename": "providers/shuttletv--nuvio--003127ed561d7418.js",
+      "filename": "providers/anikototv--nuvio--b890d0eab7124530.js",
       "enabled": true,
-      "hasSettings": false,
+      "hasSettings": true,
       "formats": [
-        "mp4",
-        "m3u8"
+        "mp4"
       ],
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anikototv.webp",
       "contentLanguage": [
-        "en"
+        "en",
+        "ja"
       ],
       "disabledPlatforms": [],
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/shuttletv.webp"
+      "canonicalSupportedTypes": [
+        "anime"
+      ]
     },
     {
-      "id": "67MOVIES",
-      "name": "🎬 67Movies",
-      "description": "67Movies provider managed by NiakVIO.",
-      "version": "1.0.80",
+      "id": "KURAGE",
+      "name": "🪼 Kurage",
+      "description": "Kurage.live anime streaming with tRPC API and multi-server proxy support",
+      "version": "1.0.138",
+      "author": "Nuvio Team",
+      "supportedTypes": [
+        "anime",
+        "tv"
+      ],
+      "filename": "providers/kurage--nuvio--518d8e11059c710f.js",
+      "enabled": true,
+      "formats": [
+        "mp4",
+        "mkv",
+        "m3u8"
+      ],
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/kurage.webp",
+      "contentLanguage": [
+        "en"
+      ],
+      "disabledPlatforms": [],
+      "canonicalSupportedTypes": [
+        "anime"
+      ]
+    },
+    {
+      "id": "ANIDB",
+      "name": "🗃️ AniDB",
+      "description": "AniDB provider managed by NiakVIO.",
+      "version": "1.0.109",
       "author": "NiakVIO",
       "supportedTypes": [
-        "movie",
-        "tv",
-        "anime"
+        "anime",
+        "tv"
       ],
-      "filename": "providers/67movies--nuvio--7c21d1ca7fd2ea28.js",
+      "filename": "providers/anidb--nuvio--f3722b908a5c94d3.js",
       "enabled": true,
       "hasSettings": false,
       "formats": [
         "mp4",
         "m3u8"
       ],
-      "contentLanguage": [
-        "en"
-      ],
+      "contentLanguage": [],
       "disabledPlatforms": [],
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/67movies.webp"
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anidb.webp",
+      "canonicalSupportedTypes": [
+        "anime"
+      ]
     },
     {
       "id": "LATESTMOVIES",
@@ -573,12 +649,12 @@
       "id": "MOVIESHUNT",
       "name": "🎬 MoviesHunt",
       "description": "Hollywood & Bollywood Movies in Multi Language",
-      "version": "1.0.138",
+      "version": "1.0.139",
       "author": "piratezoro9",
       "supportedTypes": [
         "movie"
       ],
-      "filename": "providers/movieshunt--nuvio--c9fa2b8439e0f465.js",
+      "filename": "providers/movieshunt--nuvio--eb4ff65d80a806d9.js",
       "enabled": true,
       "hasSettings": false,
       "formats": [
@@ -629,82 +705,6 @@
       "contentLanguage": [],
       "disabledPlatforms": [],
       "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/documentary-area.webp"
-    },
-    {
-      "id": "ANIKOTOTV",
-      "name": "📺 AnikotoTV",
-      "description": "Anime provider for AnikotoTV.to via Mapper API + Native Extractor",
-      "version": "1.0.229",
-      "author": "piratezoro9",
-      "supportedTypes": [
-        "anime",
-        "tv"
-      ],
-      "filename": "providers/anikototv--nuvio--b890d0eab7124530.js",
-      "enabled": true,
-      "hasSettings": true,
-      "formats": [
-        "mp4"
-      ],
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anikototv.webp",
-      "contentLanguage": [
-        "en",
-        "ja"
-      ],
-      "disabledPlatforms": [],
-      "canonicalSupportedTypes": [
-        "anime"
-      ]
-    },
-    {
-      "id": "KURAGE",
-      "name": "🪼 Kurage",
-      "description": "Kurage.live anime streaming with tRPC API and multi-server proxy support",
-      "version": "1.0.138",
-      "author": "Nuvio Team",
-      "supportedTypes": [
-        "anime",
-        "tv"
-      ],
-      "filename": "providers/kurage--nuvio--518d8e11059c710f.js",
-      "enabled": true,
-      "formats": [
-        "mp4",
-        "mkv",
-        "m3u8"
-      ],
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/kurage.webp",
-      "contentLanguage": [
-        "en"
-      ],
-      "disabledPlatforms": [],
-      "canonicalSupportedTypes": [
-        "anime"
-      ]
-    },
-    {
-      "id": "ANIDB",
-      "name": "🗃️ AniDB",
-      "description": "AniDB provider managed by NiakVIO.",
-      "version": "1.0.109",
-      "author": "NiakVIO",
-      "supportedTypes": [
-        "anime",
-        "tv"
-      ],
-      "filename": "providers/anidb--nuvio--f3722b908a5c94d3.js",
-      "enabled": true,
-      "hasSettings": false,
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "contentLanguage": [],
-      "disabledPlatforms": [],
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anidb.webp",
-      "canonicalSupportedTypes": [
-        "anime"
-      ]
     },
     {
       "id": "WATCHOTT",

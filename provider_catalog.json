@@ -13,13 +13,13 @@
   },
   "manifestMeta": {
     "general": {
-      "name": "NiakVIO v5.21.235",
-      "version": "5.21.235",
+      "name": "NiakVIO v5.21.236",
+      "version": "5.21.236",
       "description": "NiakVIO Provider v3 production artifacts. One Provider JS per provider/version for TV, Mobile and Desktop; client manifests only project these same bytes."
     },
     "vf": {
-      "name": "NiakVIO v5.21.235 — VF uniquement",
-      "version": "5.21.235"
+      "name": "NiakVIO v5.21.236 — VF uniquement",
+      "version": "5.21.236"
     }
   },
   "manifestOrder": {
@@ -32,11 +32,14 @@
       "corsflix",
       "movy",
       "overlook",
+      "shuttletv",
+      "67movies",
       "flixhq",
       "hindmoviez",
       "castle",
-      "shuttletv",
-      "67movies",
+      "anikototv",
+      "kurage",
+      "anidb",
       "latestmovies",
       "cinemabz",
       "primewire",
@@ -52,9 +55,6 @@
       "movieshunt",
       "cinegram",
       "documentary-area",
-      "anikototv",
-      "kurage",
-      "anidb",
       "watchott",
       "watch-cartoon-online",
       "flixer",
@@ -76,6 +76,13 @@
       "purstream",
       "movix-fr",
       "frenchstream",
+      "anime-sama",
+      "animesama-co",
+      "mugiwarastream",
+      "anisama",
+      "french-manga",
+      "neko-sama",
+      "hianime",
       "streamzo",
       "nakios",
       "kidraz",
@@ -83,13 +90,6 @@
       "fawesome",
       "skstream",
       "webflix",
-      "anime-sama",
-      "animesama-co",
-      "anisama",
-      "french-manga",
-      "mugiwarastream",
-      "neko-sama",
-      "hianime",
       "zone-streaming",
       "moiflix",
       "cinetimes",
@@ -356,6 +356,68 @@
       }
     },
     {
+      "canonicalId": "shuttletv",
+      "scraper": {
+        "id": "SHUTTLETV",
+        "name": "📺 ShuttleTV",
+        "description": "ShuttleTV provider managed by NiakVIO.",
+        "version": "1.0.81",
+        "author": "NiakVIO",
+        "supportedTypes": [
+          "movie",
+          "tv",
+          "anime"
+        ],
+        "filename": "providers/shuttletv--nuvio--003127ed561d7418.js",
+        "enabled": true,
+        "hasSettings": false,
+        "formats": [
+          "mp4",
+          "m3u8"
+        ],
+        "contentLanguage": [
+          "en"
+        ],
+        "disabledPlatforms": [],
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/shuttletv.webp"
+      },
+      "projections": {
+        "general": true,
+        "vf": false
+      }
+    },
+    {
+      "canonicalId": "67movies",
+      "scraper": {
+        "id": "67MOVIES",
+        "name": "🎬 67Movies",
+        "description": "67Movies provider managed by NiakVIO.",
+        "version": "1.0.80",
+        "author": "NiakVIO",
+        "supportedTypes": [
+          "movie",
+          "tv",
+          "anime"
+        ],
+        "filename": "providers/67movies--nuvio--7c21d1ca7fd2ea28.js",
+        "enabled": true,
+        "hasSettings": false,
+        "formats": [
+          "mp4",
+          "m3u8"
+        ],
+        "contentLanguage": [
+          "en"
+        ],
+        "disabledPlatforms": [],
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/67movies.webp"
+      },
+      "projections": {
+        "general": true,
+        "vf": false
+      }
+    },
+    {
       "canonicalId": "flixhq",
       "scraper": {
         "id": "FLIXHQ",
@@ -443,30 +505,28 @@
       }
     },
     {
-      "canonicalId": "shuttletv",
+      "canonicalId": "anikototv",
       "scraper": {
-        "id": "SHUTTLETV",
-        "name": "📺 ShuttleTV",
-        "description": "ShuttleTV provider managed by NiakVIO.",
-        "version": "1.0.81",
-        "author": "NiakVIO",
+        "id": "ANIKOTOTV",
+        "name": "📺 AnikotoTV",
+        "description": "Anime provider for AnikotoTV.to via Mapper API + Native Extractor",
+        "version": "1.0.229",
+        "author": "piratezoro9",
         "supportedTypes": [
-          "movie",
-          "tv",
           "anime"
         ],
-        "filename": "providers/shuttletv--nuvio--003127ed561d7418.js",
+        "filename": "providers/anikototv--nuvio--b890d0eab7124530.js",
         "enabled": true,
-        "hasSettings": false,
+        "hasSettings": true,
         "formats": [
-          "mp4",
-          "m3u8"
+          "mp4"
         ],
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anikototv.webp",
         "contentLanguage": [
-          "en"
+          "en",
+          "ja"
         ],
-        "disabledPlatforms": [],
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/shuttletv.webp"
+        "disabledPlatforms": []
       },
       "projections": {
         "general": true,
@@ -474,30 +534,55 @@
       }
     },
     {
-      "canonicalId": "67movies",
+      "canonicalId": "kurage",
       "scraper": {
-        "id": "67MOVIES",
-        "name": "🎬 67Movies",
-        "description": "67Movies provider managed by NiakVIO.",
-        "version": "1.0.80",
-        "author": "NiakVIO",
+        "id": "KURAGE",
+        "name": "🪼 Kurage",
+        "description": "Kurage.live anime streaming with tRPC API and multi-server proxy support",
+        "version": "1.0.138",
+        "author": "Nuvio Team",
         "supportedTypes": [
-          "movie",
-          "tv",
           "anime"
         ],
-        "filename": "providers/67movies--nuvio--7c21d1ca7fd2ea28.js",
+        "filename": "providers/kurage--nuvio--518d8e11059c710f.js",
+        "enabled": true,
+        "formats": [
+          "mp4",
+          "mkv",
+          "m3u8"
+        ],
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/kurage.webp",
+        "contentLanguage": [
+          "en"
+        ],
+        "disabledPlatforms": []
+      },
+      "projections": {
+        "general": true,
+        "vf": false
+      }
+    },
+    {
+      "canonicalId": "anidb",
+      "scraper": {
+        "id": "ANIDB",
+        "name": "🗃️ AniDB",
+        "description": "AniDB provider managed by NiakVIO.",
+        "version": "1.0.109",
+        "author": "NiakVIO",
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/anidb--nuvio--f3722b908a5c94d3.js",
         "enabled": true,
         "hasSettings": false,
         "formats": [
           "mp4",
           "m3u8"
         ],
-        "contentLanguage": [
-          "en"
-        ],
+        "contentLanguage": [],
         "disabledPlatforms": [],
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/67movies.webp"
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anidb.webp"
       },
       "projections": {
         "general": true,
@@ -854,12 +939,12 @@
         "id": "MOVIESHUNT",
         "name": "🎬 MoviesHunt",
         "description": "Hollywood & Bollywood Movies in Multi Language",
-        "version": "1.0.138",
+        "version": "1.0.139",
         "author": "piratezoro9",
         "supportedTypes": [
           "movie"
         ],
-        "filename": "providers/movieshunt--nuvio--c9fa2b8439e0f465.js",
+        "filename": "providers/movieshunt--nuvio--eb4ff65d80a806d9.js",
         "enabled": true,
         "hasSettings": false,
         "formats": [
@@ -924,91 +1009,6 @@
         "contentLanguage": [],
         "disabledPlatforms": [],
         "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/documentary-area.webp"
-      },
-      "projections": {
-        "general": true,
-        "vf": false
-      }
-    },
-    {
-      "canonicalId": "anikototv",
-      "scraper": {
-        "id": "ANIKOTOTV",
-        "name": "📺 AnikotoTV",
-        "description": "Anime provider for AnikotoTV.to via Mapper API + Native Extractor",
-        "version": "1.0.229",
-        "author": "piratezoro9",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/anikototv--nuvio--b890d0eab7124530.js",
-        "enabled": true,
-        "hasSettings": true,
-        "formats": [
-          "mp4"
-        ],
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anikototv.webp",
-        "contentLanguage": [
-          "en",
-          "ja"
-        ],
-        "disabledPlatforms": []
-      },
-      "projections": {
-        "general": true,
-        "vf": false
-      }
-    },
-    {
-      "canonicalId": "kurage",
-      "scraper": {
-        "id": "KURAGE",
-        "name": "🪼 Kurage",
-        "description": "Kurage.live anime streaming with tRPC API and multi-server proxy support",
-        "version": "1.0.138",
-        "author": "Nuvio Team",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/kurage--nuvio--518d8e11059c710f.js",
-        "enabled": true,
-        "formats": [
-          "mp4",
-          "mkv",
-          "m3u8"
-        ],
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/kurage.webp",
-        "contentLanguage": [
-          "en"
-        ],
-        "disabledPlatforms": []
-      },
-      "projections": {
-        "general": true,
-        "vf": false
-      }
-    },
-    {
-      "canonicalId": "anidb",
-      "scraper": {
-        "id": "ANIDB",
-        "name": "🗃️ AniDB",
-        "description": "AniDB provider managed by NiakVIO.",
-        "version": "1.0.109",
-        "author": "NiakVIO",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/anidb--nuvio--f3722b908a5c94d3.js",
-        "enabled": true,
-        "hasSettings": false,
-        "formats": [
-          "mp4",
-          "m3u8"
-        ],
-        "contentLanguage": [],
-        "disabledPlatforms": [],
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anidb.webp"
       },
       "projections": {
         "general": true,
@@ -1579,6 +1579,215 @@
       }
     },
     {
+      "canonicalId": "anime-sama",
+      "scraper": {
+        "id": "anime-sama",
+        "name": "🐍 Anime-Sama",
+        "description": "Un des plus gros catalogues français, très actif, sorties du jour.",
+        "version": "1.1.234",
+        "author": "Gowaru",
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/anime-sama--nuvio--612450cdbaeb3a68.js",
+        "enabled": true,
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anime-sama.webp",
+        "contentLanguage": [
+          "fr"
+        ],
+        "formats": [
+          "mp4",
+          "mkv"
+        ],
+        "limited": false,
+        "disabledPlatforms": [],
+        "supportsExternalPlayer": false
+      },
+      "projections": {
+        "general": false,
+        "vf": true
+      }
+    },
+    {
+      "canonicalId": "animesama-co",
+      "scraper": {
+        "id": "ANIMESAMA-CO",
+        "name": "🐍 AnimeSama.co (DLE Mirror)",
+        "description": "Animes VF et VOSTFR en streaming sur AnimeSama.co (miroir DLE).",
+        "version": "1.0.133",
+        "author": "Gowaru",
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/animesama-co--nuvio--5265c3f46b4742a0.js",
+        "enabled": true,
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/animesama-co.webp",
+        "contentLanguage": [
+          "fr"
+        ],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ],
+        "limited": false,
+        "disabledPlatforms": [],
+        "supportsExternalPlayer": false
+      },
+      "projections": {
+        "general": false,
+        "vf": true
+      }
+    },
+    {
+      "canonicalId": "mugiwarastream",
+      "scraper": {
+        "id": "mugiwarastream",
+        "name": "👒 Mugiwara-no-Streaming",
+        "description": "Streaming gratuit d'animes et scans en bonne qualite via API Next.js.",
+        "version": "1.0.211",
+        "author": "Gowaru",
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/mugiwarastream--nuvio--b538c8736e22fb82.js",
+        "enabled": true,
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/mugiwarastream.webp",
+        "contentLanguage": [
+          "fr"
+        ],
+        "formats": [
+          "mp4",
+          "mkv",
+          "m3u8"
+        ],
+        "limited": false,
+        "disabledPlatforms": [],
+        "supportsExternalPlayer": false
+      },
+      "projections": {
+        "general": false,
+        "vf": true
+      }
+    },
+    {
+      "canonicalId": "anisama",
+      "scraper": {
+        "id": "ANISAMA",
+        "name": "🔗 Anisama",
+        "description": "Anisama provider managed by NiakVIO.",
+        "version": "1.0.6",
+        "author": "NiakVIO",
+        "enabled": true,
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anisama.webp",
+        "contentLanguage": [
+          "fr"
+        ],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ],
+        "hasSettings": false,
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/anisama--nuvio--1ca39502378a66d3.js",
+        "disabledPlatforms": []
+      },
+      "projections": {
+        "general": false,
+        "vf": true
+      }
+    },
+    {
+      "canonicalId": "french-manga",
+      "scraper": {
+        "id": "FRENCH-MANGA",
+        "name": "🇫🇷 French-Manga",
+        "description": "Animes VF et VOSTFR en streaming sur French-Manga.net",
+        "version": "1.0.217",
+        "author": "Gowaru",
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/french-manga--nuvio--66bcbf20da94134f.js",
+        "enabled": true,
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/french-manga.webp",
+        "contentLanguage": [
+          "fr"
+        ],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ],
+        "limited": false,
+        "disabledPlatforms": [],
+        "supportsExternalPlayer": false
+      },
+      "projections": {
+        "general": false,
+        "vf": true
+      }
+    },
+    {
+      "canonicalId": "neko-sama",
+      "scraper": {
+        "id": "neko-sama",
+        "name": "🐱 Neko-Sama",
+        "description": "Anime VF et VOSTFR en streaming sur animes-sama.su (via neko-sama.lol).",
+        "version": "0.0.155",
+        "author": "Gowaru",
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/neko-sama--nuvio--fbb639e2cdc53ec8.js",
+        "enabled": true,
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/neko-sama.webp",
+        "contentLanguage": [
+          "fr"
+        ],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ],
+        "limited": false,
+        "disabledPlatforms": [],
+        "supportsExternalPlayer": false
+      },
+      "projections": {
+        "general": false,
+        "vf": true
+      }
+    },
+    {
+      "canonicalId": "hianime",
+      "scraper": {
+        "id": "HIANIME",
+        "name": "🌸 HiAnime",
+        "description": "HiAnime provider managed by NiakVIO.",
+        "version": "1.0.46",
+        "author": "NiakVIO",
+        "enabled": true,
+        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/hianime.webp",
+        "contentLanguage": [
+          "fr"
+        ],
+        "formats": [
+          "mp4",
+          "m3u8"
+        ],
+        "hasSettings": false,
+        "supportedTypes": [
+          "anime"
+        ],
+        "filename": "providers/hianime--nuvio--96279322b00bcb36.js",
+        "disabledPlatforms": []
+      },
+      "projections": {
+        "general": false,
+        "vf": true
+      }
+    },
+    {
       "canonicalId": "streamzo",
       "scraper": {
         "id": "STREAMZO",
@@ -1780,215 +1989,6 @@
           "tv"
         ],
         "filename": "providers/webflix--nuvio--4ee66fc7e9eb0374.js",
-        "disabledPlatforms": []
-      },
-      "projections": {
-        "general": false,
-        "vf": true
-      }
-    },
-    {
-      "canonicalId": "anime-sama",
-      "scraper": {
-        "id": "anime-sama",
-        "name": "🐍 Anime-Sama",
-        "description": "Un des plus gros catalogues français, très actif, sorties du jour.",
-        "version": "1.1.234",
-        "author": "Gowaru",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/anime-sama--nuvio--612450cdbaeb3a68.js",
-        "enabled": true,
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anime-sama.webp",
-        "contentLanguage": [
-          "fr"
-        ],
-        "formats": [
-          "mp4",
-          "mkv"
-        ],
-        "limited": false,
-        "disabledPlatforms": [],
-        "supportsExternalPlayer": false
-      },
-      "projections": {
-        "general": false,
-        "vf": true
-      }
-    },
-    {
-      "canonicalId": "animesama-co",
-      "scraper": {
-        "id": "ANIMESAMA-CO",
-        "name": "🐍 AnimeSama.co (DLE Mirror)",
-        "description": "Animes VF et VOSTFR en streaming sur AnimeSama.co (miroir DLE).",
-        "version": "1.0.133",
-        "author": "Gowaru",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/animesama-co--nuvio--5265c3f46b4742a0.js",
-        "enabled": true,
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/animesama-co.webp",
-        "contentLanguage": [
-          "fr"
-        ],
-        "formats": [
-          "mp4",
-          "m3u8"
-        ],
-        "limited": false,
-        "disabledPlatforms": [],
-        "supportsExternalPlayer": false
-      },
-      "projections": {
-        "general": false,
-        "vf": true
-      }
-    },
-    {
-      "canonicalId": "anisama",
-      "scraper": {
-        "id": "ANISAMA",
-        "name": "🔗 Anisama",
-        "description": "Anisama provider managed by NiakVIO.",
-        "version": "1.0.6",
-        "author": "NiakVIO",
-        "enabled": true,
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anisama.webp",
-        "contentLanguage": [
-          "fr"
-        ],
-        "formats": [
-          "mp4",
-          "m3u8"
-        ],
-        "hasSettings": false,
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/anisama--nuvio--1ca39502378a66d3.js",
-        "disabledPlatforms": []
-      },
-      "projections": {
-        "general": false,
-        "vf": true
-      }
-    },
-    {
-      "canonicalId": "french-manga",
-      "scraper": {
-        "id": "FRENCH-MANGA",
-        "name": "🇫🇷 French-Manga",
-        "description": "Animes VF et VOSTFR en streaming sur French-Manga.net",
-        "version": "1.0.217",
-        "author": "Gowaru",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/french-manga--nuvio--66bcbf20da94134f.js",
-        "enabled": true,
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/french-manga.webp",
-        "contentLanguage": [
-          "fr"
-        ],
-        "formats": [
-          "mp4",
-          "m3u8"
-        ],
-        "limited": false,
-        "disabledPlatforms": [],
-        "supportsExternalPlayer": false
-      },
-      "projections": {
-        "general": false,
-        "vf": true
-      }
-    },
-    {
-      "canonicalId": "mugiwarastream",
-      "scraper": {
-        "id": "mugiwarastream",
-        "name": "👒 Mugiwara-no-Streaming",
-        "description": "Streaming gratuit d'animes et scans en bonne qualite via API Next.js.",
-        "version": "1.0.211",
-        "author": "Gowaru",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/mugiwarastream--nuvio--b538c8736e22fb82.js",
-        "enabled": true,
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/mugiwarastream.webp",
-        "contentLanguage": [
-          "fr"
-        ],
-        "formats": [
-          "mp4",
-          "mkv",
-          "m3u8"
-        ],
-        "limited": false,
-        "disabledPlatforms": [],
-        "supportsExternalPlayer": false
-      },
-      "projections": {
-        "general": false,
-        "vf": true
-      }
-    },
-    {
-      "canonicalId": "neko-sama",
-      "scraper": {
-        "id": "neko-sama",
-        "name": "🐱 Neko-Sama",
-        "description": "Anime VF et VOSTFR en streaming sur animes-sama.su (via neko-sama.lol).",
-        "version": "0.0.155",
-        "author": "Gowaru",
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/neko-sama--nuvio--fbb639e2cdc53ec8.js",
-        "enabled": true,
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/neko-sama.webp",
-        "contentLanguage": [
-          "fr"
-        ],
-        "formats": [
-          "mp4",
-          "m3u8"
-        ],
-        "limited": false,
-        "disabledPlatforms": [],
-        "supportsExternalPlayer": false
-      },
-      "projections": {
-        "general": false,
-        "vf": true
-      }
-    },
-    {
-      "canonicalId": "hianime",
-      "scraper": {
-        "id": "HIANIME",
-        "name": "🌸 HiAnime",
-        "description": "HiAnime provider managed by NiakVIO.",
-        "version": "1.0.46",
-        "author": "NiakVIO",
-        "enabled": true,
-        "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/hianime.webp",
-        "contentLanguage": [
-          "fr"
-        ],
-        "formats": [
-          "mp4",
-          "m3u8"
-        ],
-        "hasSettings": false,
-        "supportedTypes": [
-          "anime"
-        ],
-        "filename": "providers/hianime--nuvio--96279322b00bcb36.js",
         "disabledPlatforms": []
       },
       "projections": {

@@ -900,12 +900,13 @@ def run(task: dict[str, Any]) -> dict[str, Any]:
         row = run_single(current, timeout_seconds=max(1, int(remaining)))
         samples.append(_compact_sample(row))
         final = row
-        # A single title-level no-stream, HTTP error or provider exception is
-        # not enough to classify the whole declared lane. Historical strict
-        # proof advanced to the next provider fixture; keep the same bounded
-        # behaviour here. Stop only once output (good or bad) is observed, or
-        # once the bounded fixture queue is exhausted.
-        keep_sampling = row.get("status") in {"no_streams", "timeout"}
+        # A single title-level no-stream, HTTP error, provider exception or
+        # unplayable/quota-limited stream set is not enough to classify the
+        # whole declared lane. Historical strict proof advanced to the next
+        # provider fixture; keep the same bounded behaviour here. Stop only
+        # once playable output (verified or unverified) is observed, or once
+        # the bounded fixture queue is exhausted.
+        keep_sampling = row.get("status") in {"no_streams", "timeout", "returned_unplayable"}
         if keep_sampling and time.monotonic() >= deadline:
             provider_budget_exhausted = True
             break

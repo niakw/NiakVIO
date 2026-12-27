@@ -125,6 +125,30 @@ try:
     assert calls == ["a", "b"], calls
     assert result["sample_count"] == 2
     assert result["debug_stage"] == "provider_network_http_error", result
+
+    calls.clear()
+    def unplayable_then_playable(current, *, timeout_seconds=None):
+        slug = str(current["fixture"].get("slug") or "")
+        calls.append(slug)
+        positive = slug == "b"
+        return {
+            "provider_id": "example", "provider_name": "Example", "semantic_type": "movie",
+            "fixture_title": slug,
+            "status": "playable_verified" if positive else "returned_unplayable",
+            "debug_stage": "provider_returned_streams",
+            "raw": 1, "playable": 1 if positive else 0,
+            "verified": 1 if positive else 0, "contradictions": 0, "duration_ms": 1,
+        }
+    mod.run_single = unplayable_then_playable
+    result = mod.run({
+        "provider_id": "example", "provider_name": "Example", "filename": "unused.js",
+        "semantic_type": "movie", "fixture": {"slug": "a"},
+        "fixtures": [{"slug": "a"}, {"slug": "b"}],
+    })
+    # Dead or quota-limited streams on one title must not condemn the lane when
+    # a later bounded fixture proves playable streams.
+    assert calls == ["a", "b"], calls
+    assert result["verified"] == 1 and result["sample_count"] == 2, result
 finally:
     mod.run_single = original
 
