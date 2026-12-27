@@ -88,7 +88,7 @@ for provider in ("purstream", "movix", "cineby", "animepahe", "goated"):
 # embedded repository credential.
 native_source, _ = apply(
     "generic-core-test",
-    "module.exports={getStreams:async()=>[{name:'Source 1080p WEB-DL HEVC E-AC3 5.1',url:'https://media.example/master.m3u8'}]};\n",
+    "module.exports={getStreams:async()=>[{name:'Source 1080p WEB-DL HEVC E-AC3 5.1',url:'https://media.example/master.m3u8',quality:'1080p'}]};\n",
 )
 with tempfile.TemporaryDirectory(prefix="niakvio-presentation-order-") as raw:
     root = Path(raw)

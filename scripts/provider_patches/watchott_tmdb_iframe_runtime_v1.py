@@ -33,8 +33,10 @@ function req(a){
   var type=raw==="movie"?"movie":"tv";
   var id=s((o&&(o.tmdbId||o.tmdb_id||o.id))||(typeof first==="string"?first:"")||ctx.tmdbId);
   if(!/^\d+$/.test(id))return[];
-  var season=Number((o&&o.season)!=null?o.season:(a[2]!=null?a[2]:ctx.season))||1;
-  var episode=Number((o&&o.episode)!=null?o.episode:(a[3]!=null?a[3]:ctx.episode))||1;
+  var rawSeason=(o&&o.season)!=null?o.season:(a[2]!=null?a[2]:ctx.season);
+  var rawEpisode=(o&&o.episode)!=null?o.episode:(a[3]!=null?a[3]:ctx.episode);
+  var season=Number(rawSeason);if(rawSeason==null||rawSeason===""||!isFinite(season))season=1;
+  var episode=Number(rawEpisode);if(rawEpisode==null||rawEpisode===""||!isFinite(episode))episode=1;
   return{type:type,semantic:anime?"anime":type,tmdbId:id,season:season,episode:episode}
 }
 function headers(ref){var h={"User-Agent":c.ua,"Accept":"text/html,application/xhtml+xml,*/*","Accept-Language":"en-US,en;q=0.9"};if(ref)h.Referer=ref;return h}

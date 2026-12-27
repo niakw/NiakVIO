@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "authority": "provider-authority-arbiter-v1",
-  "censusStatusSource": "/home/runner/work/NiakVIO/NiakVIO/automation/provider-census-status.json",
+  "censusStatusSource": "/tmp/provider-census-preauthority.json",
   "productionFreshnessStatusSource": "persisted-all-scope",
   "policy": {
     "searchRole": "historical-supplement-only",
@@ -19,7 +19,7 @@
     "terminalPlaybackRequiredForActiveCurrentBytes": true,
     "bulkOnboardingPendingGetsTargetedProofWithoutRuntimeAuthority": true
   },
-  "providerCount": 68,
+  "providerCount": 74,
   "projectionScope": "Global+France visible union",
   "repairEligible": [
     "67movies",
@@ -34,7 +34,6 @@
     "french-manga",
     "frenchstream",
     "hindmoviez",
-    "hollymoviehd",
     "kurage",
     "meowtv",
     "moiflix",
@@ -44,7 +43,6 @@
     "mugiwarastream",
     "nakios",
     "neko-sama",
-    "nmovies",
     "papadustream",
     "primewire",
     "pstream",
@@ -53,9 +51,7 @@
     "rivestream-ru",
     "shuttletv",
     "streamzo",
-    "vidnest",
-    "webflix",
-    "yeshd"
+    "webflix"
   ],
   "repairBlocked": [
     "1jour1film0626",
@@ -67,11 +63,15 @@
     "boredflix",
     "cinegram",
     "cinemabz",
+    "cinetimes",
     "documentary-area",
     "dulourd",
     "fawesome",
     "fexini",
+    "film-a-revoir",
+    "flixer",
     "flixhq",
+    "franime",
     "frembed",
     "fsharetv",
     "hexa",
@@ -81,9 +81,11 @@
     "latestmovies",
     "movish",
     "movix-fr",
+    "neobam",
     "neonflix",
     "overlook",
     "rarefilmm",
+    "reanime-to",
     "skstream",
     "stigstream",
     "videasy",
@@ -91,7 +93,11 @@
     "voirserie",
     "vuflix",
     "watch-cartoon-online",
-    "watchott"
+    "watchott",
+    "waveanime",
+    "youtitou",
+    "zone-streaming",
+    "zone-telechargement"
   ],
   "disabledNow": [],
   "restoredDeprecatedNonfunctionalAutoOff": [],
@@ -108,7 +114,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -160,7 +166,7 @@
         "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -226,7 +232,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -352,6 +358,23 @@
       "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
+      "provider": "cinetimes",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:HARNESS MISMATCH"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
       "provider": "corsflix",
       "action": "KEEP_ROUTE_AUTHORITY",
       "repairEligible": true,
@@ -455,6 +478,40 @@
       "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
+      "provider": "film-a-revoir",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:HARNESS MISMATCH"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
+      "provider": "flixer",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:NO PROOF"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
       "provider": "flixhq",
       "action": "REDISCOVER_SEARCH",
       "repairEligible": false,
@@ -467,6 +524,23 @@
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:FULL OK"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
+      "provider": "franime",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:HARNESS MISMATCH"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -608,22 +682,6 @@
       "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
-      "provider": "hollymoviehd",
-      "action": "KEEP_ROUTE_AUTHORITY",
-      "repairEligible": true,
-      "confidence": "high",
-      "authorityClass": "hub-or-redirect",
-      "failureCount": 0,
-      "reasons": [
-        "authoritative_route_source",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:unknown"
-      ],
-      "productionFreshnessAuthorized": false,
-      "productionProofAuthority": "no-current-byte-production-proof"
-    },
-    {
       "provider": "ihavenotv",
       "action": "REDISCOVER_SEARCH",
       "repairEligible": false,
@@ -635,7 +693,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -864,6 +922,23 @@
       "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
+      "provider": "neobam",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:NO PROOF"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
       "provider": "neonflix",
       "action": "REDISCOVER_SEARCH",
       "repairEligible": false,
@@ -876,22 +951,6 @@
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:FULL OK"
-      ],
-      "productionFreshnessAuthorized": false,
-      "productionProofAuthority": "no-current-byte-production-proof"
-    },
-    {
-      "provider": "nmovies",
-      "action": "KEEP_ROUTE_AUTHORITY",
-      "repairEligible": true,
-      "confidence": "high",
-      "authorityClass": "hub-or-redirect",
-      "failureCount": 0,
-      "reasons": [
-        "authoritative_route_source",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:unknown"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -996,6 +1055,23 @@
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:FULL OK"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
+      "provider": "reanime-to",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:HARNESS/ENV BLOCKED"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -1134,25 +1210,6 @@
       "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
-      "provider": "vidnest",
-      "action": "KEEP_BACKEND",
-      "repairEligible": true,
-      "confidence": "high",
-      "authorityClass": "api-or-backend",
-      "failureCount": 0,
-      "backendUrls": [
-        "https://first.vidnest.fun"
-      ],
-      "reasons": [
-        "structured_backend_authority",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:unknown"
-      ],
-      "productionFreshnessAuthorized": false,
-      "productionProofAuthority": "no-current-byte-production-proof"
-    },
-    {
       "provider": "voirserie",
       "action": "REDISCOVER_SEARCH",
       "repairEligible": false,
@@ -1164,7 +1221,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -1198,7 +1255,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -1215,7 +1272,24 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:PROVIDER NETWORK BLOCKED"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
+      "provider": "waveanime",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:HARNESS MISMATCH"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -1237,17 +1311,52 @@
       "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
-      "provider": "yeshd",
-      "action": "KEEP_ROUTE_AUTHORITY",
-      "repairEligible": true,
-      "confidence": "high",
-      "authorityClass": "hub-or-redirect",
+      "provider": "youtitou",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
       "failureCount": 0,
       "reasons": [
-        "authoritative_route_source",
+        "direct_candidate_unproven",
+        "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:unknown"
+        "current_status:PROVIDER NETWORK BLOCKED"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
+      "provider": "zone-streaming",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:REGRESSION PROVIDER"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
+    },
+    {
+      "provider": "zone-telechargement",
+      "action": "REDISCOVER_SEARCH",
+      "repairEligible": false,
+      "confidence": "low",
+      "authorityClass": "unproven-direct-candidate",
+      "failureCount": 0,
+      "reasons": [
+        "direct_candidate_unproven",
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:NO PROOF"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"

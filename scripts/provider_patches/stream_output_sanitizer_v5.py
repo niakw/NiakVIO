@@ -323,7 +323,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
     while((m=re.exec(value))!==null){var n=Number(m[1]);if(Number.isFinite(n)&&n>0){durations.push(n);total+=n}}
     if(!durations.length)return false;
     var finite=/#EXT-X-ENDLIST(?:\s|$)/i.test(value)||/#EXT-X-PLAYLIST-TYPE\s*:\s*VOD\b/i.test(value);
-    var minimum=Number(config.minVodDurationSeconds||60)||60;
+    var configured=Number(config.minVodDurationSeconds),minimum=Number.isFinite(configured)&&configured>=0?configured:60;
+    if(minimum<=0)return false;
     if(finite)return total>0&&total<minimum;
     if(/#EXT-X-(?:PROGRAM-DATE-TIME|SERVER-CONTROL|PART|SKIP)\s*:/i.test(value))return false;
     return durations.length<=3&&total>0&&total<Math.min(minimum,30);

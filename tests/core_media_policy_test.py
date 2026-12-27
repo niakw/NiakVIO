@@ -129,7 +129,7 @@ finally:
 # quality in the title and canonicalizes generic French/VFF evidence to canonical fr.
 # Use a branded provider without a provider-specific runtime Bloc so this remains
 # a deterministic test of the shared presentation -> branding -> sanitizer chain.
-raw = b'''/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */\n/* BEGIN NIAKVIO_PROVIDER */\nglobalThis.getStreams=async function(){return [{url:"https://example.invalid/video.m3u8",name:"1080p VFF",title:"raw upstream title"}]};\n/* END NIAKVIO_PROVIDER */\n'''
+raw = b'''/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */\n/* BEGIN NIAKVIO_PROVIDER */\nglobalThis.getStreams=async function(){return [{url:"https://example.invalid/video.m3u8",name:"1080p VFF",title:"raw upstream title",quality:"1080p"}]};\n/* END NIAKVIO_PROVIDER */\n'''
 branded, records = apply_overrides("movieblast", raw, phase="discovery")
 branded_text = branded.decode("utf-8")
 assert "NUVIO_GLOBAL_STREAM_PRESENTATION_V1" in branded_text

@@ -110,7 +110,9 @@ def _validate_presentation_floor(text: str) -> None:
     if revision < 22:
         raise AssertionError(f"presentation revision below V22 floor: v{revision}")
     for needle in (
-        'best=Math.max(best,Number(m[1]||0))',
+        "function qualityFromHeightP(h)",
+        "distinctKeys.length>1",
+        "if(meaningful(r&&r.quality))",
         '["hindi","hi"]',
         "function quality(r)",
         "function detailedLanguage(r,fallback)",

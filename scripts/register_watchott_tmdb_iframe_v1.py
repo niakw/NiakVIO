@@ -38,7 +38,7 @@ def apply_document(data: dict) -> bool:
     ]
     row["identity_input"] = {
         "mode": "tmdb_direct",
-        "requires_tmdb_before_run": True,
+        "requires_tmdb_before_run": False,
         "required_fields": ["tmdbId", "mediaType"],
     }
 
