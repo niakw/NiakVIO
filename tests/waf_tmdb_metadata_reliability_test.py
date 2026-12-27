@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,8 @@ for needle in (
     "last_failure",
 ):
     assert needle in probe, f"probe missing TMDB timeout/trace contract: {needle}"
-assert "api.themoviedb.org" in probe
+metadata_host = re.search(r"const TMDB_METADATA_HOST = '([^']+)';", probe)
+assert metadata_host and metadata_host.group(1) == "api.themoviedb.org"
 assert "effectiveInit = { ...baseInit, signal: AbortSignal.timeout(effectiveTimeoutMs) }" in probe
 
 SCRIPT = ROOT / "scripts" / "audit_provider_quick_yield.py"

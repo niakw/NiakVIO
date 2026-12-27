@@ -25,8 +25,14 @@ async function decrypt(payload){
 }
 function proxy(url){
  var u=s(url);if(!u)return "";
- if(/flashstream\.cc|streamsvr\/|\/pl\/|rogflix|lethe399key\.com.*\/stream2\//i.test(u)){
-   var origin=/lethe399key\.com/i.test(u)?"https://lethe399key.com":"https://flashstream.cc";
+ var parsed=null;try{parsed=new URL(u)}catch(_e){}
+ if(!parsed||(parsed.protocol!=="http:"&&parsed.protocol!=="https:"))return u;
+ var host=s(parsed.hostname).toLowerCase();
+ var pathWithQuery=s(parsed.pathname)+s(parsed.search)+s(parsed.hash);
+ var lethe=host==="lethe399key.com"||host.endsWith(".lethe399key.com");
+ var needsProxy=lethe||host==="flashstream.cc"||host.endsWith(".flashstream.cc")||host.indexOf("rogflix")!==-1||pathWithQuery.indexOf("streamsvr/")!==-1||pathWithQuery.indexOf("/pl/")!==-1||pathWithQuery.indexOf("rogflix")!==-1||(lethe&&pathWithQuery.indexOf("/stream2/")!==-1);
+ if(needsProxy){
+   var origin=lethe?"https://lethe399key.com":"https://flashstream.cc";
    var h={"user-agent":c.playbackUserAgent,"accept":"*/*","origin":origin,"referer":origin+"/"};
    return c.proxyUrl+"?url="+encodeURIComponent(u)+"&headers="+encodeURIComponent(JSON.stringify(h));
  }
