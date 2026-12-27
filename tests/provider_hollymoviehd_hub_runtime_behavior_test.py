@@ -519,11 +519,18 @@ for pid, spec in EXPECTED.items():
         "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8",
         "https://media.example/spartacus-s00e02-480p.mp4",
     }, (pid, sorted(by_url))
+    expected_labels = {
+        "https://cdn.goodstream.example/spartacus-s00e02-720p.mp4": "streamsvr",
+        "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8": "hydrax",
+        "https://media.example/spartacus-s00e02-480p.mp4": "mq",
+    }
     for row in rows:
+        label = expected_labels[row["url"]]
         assert row["provider"] == pid, (pid, row)
-        assert row["name"] == name, (pid, row)
+        assert row["sourceLabel"] == label, (pid, row)
+        assert row["name"] == f"{name} | {label}", (pid, row)
         assert row["season"] == 0 and row["episode"] == 2, (pid, row)
-        assert row["title"].startswith(f"{name} - S0E2 - "), (pid, row["title"])
+        assert row["title"] == f"{name} | {label} - S0E2 - {row['quality']}", (pid, row)
         assert row["language"] == "en", (pid, row)
         assert row["isDirect"] is True, (pid, row)
     goodstream = by_url["https://cdn.goodstream.example/spartacus-s00e02-720p.mp4"]
@@ -552,24 +559,35 @@ for pid, spec in EXPECTED.items():
     assert len(goodstream_rows) == 2, (pid, goodstream_rows)
     goodstream_by_url = {row["url"]: row for row in goodstream_rows}
     assert set(goodstream_by_url) == {
-        "https://goodstream.cc/streamsvr/tUOTl8tcNS/1-50?e=test-token",
-        "https://goodstream.cc/pl/542I6dc4U71A2d7/0-50?e=test-token",
+        "https://goodstream.cc/streamsvr/tUOTl8tcNS/1-50.m3u8?e=test-token",
+        "https://goodstream.cc/pl/542I6dc4U71A2d7/0-50.m3u8?e=test-token",
     }, (pid, sorted(goodstream_by_url))
+    expected_goodstream_labels = {
+        "https://goodstream.cc/streamsvr/tUOTl8tcNS/1-50.m3u8?e=test-token": "LS-25",
+        "https://goodstream.cc/pl/542I6dc4U71A2d7/0-50.m3u8?e=test-token": "GS-25",
+    }
     for row in goodstream_rows:
-        assert row["provider"] == pid and row["name"] == name, (pid, row)
+        label = expected_goodstream_labels[row["url"]]
+        assert row["provider"] == pid and row["sourceLabel"] == label, (pid, row)
+        assert row["name"] == f"{name} | {label}", (pid, row)
         assert row["season"] == 0 and row["episode"] == 2, (pid, row)
-        assert row["title"] == f"{name} - S0E2 - 720p", (pid, row)
+        assert row["title"] == f"{name} | {label} - S0E2 - 720p", (pid, row)
         assert row["quality"] == "720p" and row["language"] == "en", (pid, row)
         assert row["isDirect"] is True, (pid, row)
         assert row["headers"]["Referer"] == GOODSTREAM_EMBED_TOKEN, (pid, row)
         assert row["headers"]["Origin"] == "https://goodstream.cc", (pid, row)
     goodstream_trace = goodstream_post["trace"]
-    assert [(row["method"], row["url"]) for row in goodstream_trace] == [
+    assert [(row["method"], row["url"]) for row in goodstream_trace[:4]] == [
         ("GET", ep_url),
         ("POST", ajax_url),
         ("GET", GOODSTREAM_EMBED_TOKEN),
         ("POST", GOODSTREAM_EMBED_TOKEN),
     ], (pid, goodstream_trace)
+    # The hub aggregates streams from every configured mirror, so the remaining
+    # bases are probed after the primary base produced its two Goodstream rows.
+    probed_base_hosts = {urlparse(row["url"]).hostname for row in goodstream_trace[4:]}
+    assert probed_base_hosts == {urlparse(base).hostname for base in bases[1:]}, (pid, goodstream_trace)
+    assert len(posts(goodstream_trace)) == 2, (pid, goodstream_trace)
     embed_post = posts(goodstream_trace)[1]
     assert embed_post["body"] == f"token=&csrf_token={GOODSTREAM_CSRF}", (pid, embed_post)
 
@@ -577,22 +595,28 @@ for pid, spec in EXPECTED.items():
     assert len(series["rows"]) == 1, (pid, series["rows"])
     series_row = series["rows"][0]
     assert series_row["url"] == "https://cdn.hydrax.example/spartacus-s00e02-1080p.m3u8", (pid, series_row)
-    assert series_row["provider"] == pid and series_row["name"] == name, (pid, series_row)
+    assert series_row["provider"] == pid and series_row["sourceLabel"] == "hydrax", (pid, series_row)
+    assert series_row["name"] == f"{name} | hydrax", (pid, series_row)
     assert series_row["season"] == 0 and series_row["episode"] == 2, (pid, series_row)
-    assert "S0E2" in series_row["title"], (pid, series_row["title"])
-    assert [(row["method"], row["url"]) for row in series["trace"]] == [
+    assert series_row["title"] == f"{name} | hydrax - S0E2 - 1080p", (pid, series_row["title"])
+    assert [(row["method"], row["url"]) for row in series["trace"][:4]] == [
         ("GET", ep_url),
         ("GET", series_url),
         ("GET", alt_ep_url),
         ("POST", ajax_url),
     ], (pid, series["trace"])
+    assert {urlparse(row["url"]).hostname for row in series["trace"][4:]} == {
+        urlparse(base).hostname for base in bases[1:]
+    }, (pid, series["trace"])
+    assert len(posts(series["trace"])) == 1, (pid, series["trace"])
 
     movie = result["movie_inception"]
     assert len(movie["rows"]) == 1, (pid, movie["rows"])
     movie_row = movie["rows"][0]
     assert movie_row["url"] == "https://cdn.streamsvr.example/inception-1080p.mp4", (pid, movie_row)
-    assert movie_row["title"] == f"{name} - 1080p", (pid, movie_row["title"])
-    assert movie_row["provider"] == pid and movie_row["name"] == name, (pid, movie_row)
+    assert movie_row["title"] == f"{name} | streamsvr - 1080p", (pid, movie_row["title"])
+    assert movie_row["provider"] == pid and movie_row["sourceLabel"] == "streamsvr", (pid, movie_row)
+    assert movie_row["name"] == f"{name} | streamsvr", (pid, movie_row)
     assert "season" not in movie_row and "episode" not in movie_row, (pid, movie_row)
     assert movie["trace"][0]["url"] == f"{primary}/inception-2010", (pid, movie["trace"])
     ajax_movie = posts(movie["trace"])
@@ -601,11 +625,15 @@ for pid, spec in EXPECTED.items():
 
     fallback = result["mirrors_fallback"]
     assert len(fallback["rows"]) == 1, (pid, fallback["rows"])
-    assert fallback["rows"][0]["provider"] == pid and fallback["rows"][0]["name"] == name
+    assert fallback["rows"][0]["provider"] == pid and fallback["rows"][0]["sourceLabel"] == "hydrax"
+    assert fallback["rows"][0]["name"] == f"{name} | hydrax"
     assert fallback["rows"][0]["season"] == 0 and fallback["rows"][0]["episode"] == 2
-    assert hosts(fallback["trace"]) == [primary_host, secondary_host, secondary_host], (pid, fallback["trace"])
-    assert [row["method"] for row in fallback["trace"]] == ["GET", "GET", "POST"], (pid, fallback["trace"])
+    assert hosts(fallback["trace"])[:3] == [primary_host, secondary_host, secondary_host], (pid, fallback["trace"])
+    assert [row["method"] for row in fallback["trace"][:3]] == ["GET", "GET", "POST"], (pid, fallback["trace"])
     assert fallback["trace"][0]["url"] == ep_url, (pid, fallback["trace"])
+    assert {urlparse(row["url"]).hostname for row in fallback["trace"][3:]} == {
+        urlparse(base).hostname for base in bases[2:]
+    }, (pid, fallback["trace"])
     assert len(posts(fallback["trace"])) == 1, (pid, fallback["trace"])
 
     blocked = result["mirrors_all_blocked"]

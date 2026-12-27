@@ -25,20 +25,20 @@ def apply_document(data: dict) -> bool:
     if not isinstance(options, dict):
         options = {}
     options[LEGO] = {
-        "base": "https://watchott.org",
+        "base": "https://cinesuper.lol",
         "name": "WatchOTT",
         "maxDepth": 2,
-        "maxStreams": 6,
+        "maxStreams": 40,
     }
     row["provider_lego_options"] = options
     row["capability"] = "iframe_player"
     row["learned_routes"] = [
-        "/play?id={tmdbId}&type=movie",
-        "/play?id={tmdbId}&type=tv&season={season}&episode={episode}",
+        "/media/movie-{tmdbId}",
+        "/media/tv-{tmdbId}-{season}-{episode}",
     ]
     row["identity_input"] = {
         "mode": "tmdb_direct",
-        "requires_tmdb_before_run": True,
+        "requires_tmdb_before_run": False,
         "required_fields": ["tmdbId", "mediaType"],
     }
 
@@ -48,9 +48,10 @@ def apply_document(data: dict) -> bool:
     elif not isinstance(notes, list):
         notes = []
     note = (
-        f"{MARKER}: residential Mac proved server-rendered movie/TV identity on /play "
-        "and an exact cinesrc.st iframe for Interstellar TMDB 157336; runtime validates "
-        "rendered title and season/episode before bounded iframe-to-terminal traversal."
+        f"{MARKER}: browser test proved cinesuper.lol server-rendered movie/TV identity "
+        "on /media/movie-{tmdbId} and /media/tv-{tmdbId}-{season}-{episode}, with an "
+        "exact cinesrc.st iframe; runtime validates rendered title and season/episode "
+        "before bounded iframe-to-terminal traversal."
     )
     if note not in notes:
         notes.append(note)
@@ -68,7 +69,7 @@ def apply_document(data: dict) -> bool:
         "validation": "residential_runtime_oracle_pending_terminal",
         "allow_html_url": True,
         "requires_direct_media": False,
-        "observed_origins": ["https://watchott.org", "https://cinesrc.st"],
+        "observed_origins": ["https://cinesuper.lol", "https://cinesrc.st"],
     })
     capabilities["watchott"] = cap
 
@@ -81,8 +82,8 @@ def validate_document(data: dict) -> None:
     if row.get("capability") != "iframe_player":
         raise AssertionError(f"unexpected WatchOTT capability: {row.get('capability')!r}")
     expected = [
-        "/play?id={tmdbId}&type=movie",
-        "/play?id={tmdbId}&type=tv&season={season}&episode={episode}",
+        "/media/movie-{tmdbId}",
+        "/media/tv-{tmdbId}-{season}-{episode}",
     ]
     if row.get("learned_routes") != expected:
         raise AssertionError(f"unexpected WatchOTT routes: {row.get('learned_routes')!r}")

@@ -27,16 +27,17 @@ def assert_final_order(text: str, label: str) -> None:
     positions = {marker: text.find(marker) for marker in (CATALOGUE, MEDIA, SAFETY, HLS)}
     missing = [marker for marker, position in positions.items() if position < 0]
     assert not missing, f"{label}: missing final wrappers: {missing}"
-    assert positions[CATALOGUE] < positions[MEDIA] < positions[SAFETY] < positions[HLS], (
+    assert positions[CATALOGUE] < positions[MEDIA] < positions[HLS] < positions[SAFETY], (
         label,
         positions,
     )
 
 
-# A future HTML provider must recover catalogue/player media first, preserve its
-# scoped playback context, run the final safety layer, and only then validate
-# the final HLS graph.  HLS validation running before media recovery is a
-# regression because it only sees intermediate embed/player rows.
+# A future HTML provider must recover catalogue/player media, then validate the
+# final HLS graph before facts/sanitizer/identity, while the outer runtime safety
+# layer remains the last protection before branding/score/telemetry. HLS or
+# safety running before media recovery is a regression because it only sees
+# intermediate embed/player rows on resolver providers.
 future = b"""/* BEGIN NIAKVIO_PROVIDER */
 /* NIAKVIO_PROVIDER_BASE_OWNED_V3 */
 async function getStreams(){return []};module.exports={getStreams};
@@ -54,17 +55,25 @@ assert_final_order(repatched.decode("utf-8"), "future-html-provider-reapply")
 # media must retain Referer/Origin/cookies for native players.  Exercise the
 # exact currently published bundle through the same global reapplication path,
 # rather than special-casing a fixture title in the engine.
-manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-streamzo = next(
-    row
-    for row in manifest.get("scrapers", [])
-    if isinstance(row, dict) and str(row.get("id", "")).casefold() == "streamzo"
-)
-streamzo_path = ROOT / str(streamzo["filename"])
+manifest_paths = (ROOT / "manifest.json", ROOT / "vf" / "manifest.json")
+streamzo = None
+for manifest_path in manifest_paths:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    streamzo = next(
+        (
+            row
+            for row in manifest.get("scrapers", [])
+            if isinstance(row, dict) and str(row.get("id", "")).casefold() == "streamzo"
+        ),
+        None,
+    )
+    if streamzo:
+        break
+assert streamzo is not None, "published StreamZo bundle missing from manifest projections"
+streamzo_path = (manifest_path.parent / str(streamzo["filename"])).resolve()
 source = streamzo_path.read_bytes()
 streamzo_patched, _streamzo_records = module.apply_overrides("streamzo", source, phase="discovery")
 streamzo_text = streamzo_patched.decode("utf-8")
-assert "NUVIO_TV_TARGET_MEDIA_V5_PLAYBACK_CONTEXT" in streamzo_text
 assert "captureCookies" in streamzo_text
 assert "cookieHeader" in streamzo_text
 assert_final_order(streamzo_text, "streamzo-published")

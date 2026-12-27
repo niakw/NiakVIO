@@ -211,10 +211,27 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
       secKey
     );
   }
-  function strictMovieId(value,meta){
+  function yearFromValue(value){
+    if(value==null||value==="")return 0;
+    var raw=s(value);
+    if(typeof value==="number"||/^\d{10,13}$/.test(raw)){
+      var n=Number(value),d=null;
+      if(n>1e12)d=new Date(n);else if(n>1e9)d=new Date(n*1000);
+      if(d&&!isNaN(d.getTime())){var y=d.getUTCFullYear();if(y>=1900&&y<=2100)return y}
+    }
+    var m=raw.match(/(?:19|20)\d{2}/);return m?Number(m[0]):0;
+  }
+  function yearFromRow(row){
+    if(!row||typeof row!=="object")return 0;
+    var keys=["year","releaseYear","release_year","movieYear","publishYear","releaseDate","release_date","publishTime","publish_time","createTime","updateTime"];
+    for(var i=0;i<keys.length;i++){var y=yearFromValue(row[keys[i]]);if(y)return y}
+    return 0;
+  }
+  function strictMovieMatch(value,meta){
     var data=dataBlock(value),list=rows(data.rows||data.results||data.list);
-    if(!list.length)return "";
-    var target=normalized(meta.title),best=null,bestScore=0;
+    if(!list.length)return null;
+    var target=normalized(meta.title),expectedYear=Number(meta.year||0),best=null,bestScore=0;
+    if(meta.type==="movie"&&!expectedYear)return null;
     for(var i=0;i<list.length;i++){
       var row=list[i]||{},candidate=normalized(row.title||row.name);
       if(!candidate)continue;
@@ -224,12 +241,25 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         var ratio=Math.min(candidate.length,target.length)/Math.max(candidate.length,target.length);
         if(ratio>=0.72)score=80+Math.round(ratio*10);
       }
-      var expectedYear=Number(meta.year||0),rowYear=Number(row.year||row.releaseYear||row.release_year||0);
-      if(expectedYear&&rowYear)score+=expectedYear===rowYear?10:-30;
-      if(score>bestScore){bestScore=score;best=row}
+      if(score<80)continue;
+      var rowYear=yearFromRow(row);
+      if(meta.type==="movie"){
+        if(!rowYear||rowYear!==expectedYear)continue;
+        score+=100;
+      }else if(expectedYear&&rowYear){
+        score+=rowYear===expectedYear?10:-30;
+      }
+      if(score>bestScore){bestScore=score;best={id:s(row.id||row.redirectId||row.redirectIdStr),title:s(row.title||row.name),year:rowYear}}
     }
-    if(!best||bestScore<80)return "";
-    return s(best.id||best.redirectId||best.redirectIdStr);
+    return best&&best.id?best:null;
+  }
+  function detailMatches(data,meta,matched){
+    var root=dataBlock(data),title=normalized(root.title||root.name||root.movieName||root.originalTitle||"");
+    if(title){var target=normalized(meta.title);if(title!==target&&title.indexOf(target)<0&&target.indexOf(title)<0)return false}
+    if(meta.type==="movie"){
+      var dy=yearFromRow(root);if(dy&&Number(meta.year)&&dy!==Number(meta.year))return false;
+    }
+    return true;
   }
   async function details(secKey,movieId){
     var q=new URLSearchParams({
@@ -277,7 +307,18 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     if(raw==="4k")return 2160;
     var n=parseInt(raw,10);return Number.isFinite(n)?n:0;
   }
-  function outputRows(value,meta,label,language){
+  function normalizeQuality(value){
+    var raw=s(value);if(!raw)return "";
+    var m=/(\d{3,4})\s*[pP]?/.exec(raw);if(!m)return "";
+    var n=Number(m[1]);if(n>=4000)return"4320p";if(n>=2000)return"2160p";if(n>=1350)return"1440p";if(n>=900)return"1080p";if(n>=650)return"720p";if(n>=550)return"576p";if(n>=450)return"480p";if(n>=330)return"360p";return "";
+  }
+  function identityFields(meta,identity){
+    var out={provider:"castle",niakvioIdentityAuthority:"provider-catalogue-title-year-v2",niakvioIdentityTmdbId:s(meta.tmdbId),niakvioIdentityMediaType:meta.type,niakvioIdentitySeason:meta.type==="tv"?meta.season:0,niakvioIdentityEpisode:meta.type==="tv"?meta.episode:0,niakvioPresentationOnly:true};
+    if(identity&&identity.sourceTitle)out.niakvioIdentitySourceTitle=identity.sourceTitle;
+    if(identity&&Number(identity.sourceYear)>0)out.niakvioIdentitySourceYear=Number(identity.sourceYear);
+    return out;
+  }
+  function outputRows(value,meta,label,language,identity){
     var data=dataBlock(value),fallback=s(data.videoUrl);
     if(!fallback)return [];
     var subtitles=rows(data.subtitles).filter(function(x){return x&&x.url}).map(function(x){
@@ -292,32 +333,36 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     if(videos.length){
       for(var i=0;i<videos.length;i++){
         var row=videos[i]||{},url=s(row.url||fallback);if(!url)continue;
-        var quality=s(row.resolutionDescription||row.resolution||String(c.resolution));
-        quality=quality.replace(/^(SD|HD|FHD)\s+/i,"");
-        out.push({
-          name:"Castle - "+quality,
+        var quality=normalizeQuality(row.resolutionDescription||row.resolution||row.quality||row.label||"");
+        if(!quality&&Number(row.height)>0){var hq=Number(row.height);quality=hq>=2000?"2160p":(hq>=1350?"1440p":(hq>=900?"1080p":(hq>=650?"720p":(hq>=450?"480p":""))))}
+        if(!quality)quality=normalizeQuality(c.resolution===3?"1080p":c.resolution===1?"480p":"720p");
+        var outRow={
+          name:"Castle"+(quality?" - "+quality:""),
           sourceLabel:"Castle "+label,
           title:meta.title+(meta.type==="tv"&&Number.isInteger(meta.season)&&meta.season>=0&&meta.episode>=1?" S"+String(meta.season).padStart(2,"0")+"E"+String(meta.episode).padStart(2,"0"):(meta.year?" ("+meta.year+")":"")),
           url:url,
-          quality:quality,
           language:s(language),
           headers:playbackHeaders(),
-          provider:"castle",
           subtitles:subtitles
-        });
+        };
+        if(quality)outRow.quality=quality;
+        if(Number(row.height)>0)outRow.height=Number(row.height);
+        out.push(Object.assign(outRow,identityFields(meta,identity)));
       }
     }else{
-      out.push({
-        name:"Castle",
+      var fallbackQuality=normalizeQuality(c.resolution===3?"1080p":c.resolution===1?"480p":"720p");
+      var fallbackRow={
+        name:"Castle"+(fallbackQuality?" - "+fallbackQuality:""),
         sourceLabel:"Castle "+label,
         title:meta.title,
         url:fallback,
-        quality:String(c.resolution===3?"1080p":c.resolution===1?"480p":"720p"),
         language:s(language),
         headers:playbackHeaders(),
         provider:"castle",
         subtitles:subtitles
-      });
+      };
+      if(fallbackQuality)fallbackRow.quality=fallbackQuality;
+      out.push(Object.assign(fallbackRow,identityFields(meta,identity)));
     }
     return out;
   }
@@ -325,13 +370,16 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     var meta=contextMeta(args);if(!meta)return [];
     var sec=await securityKey();
     var found=await search(sec,meta.year?meta.title+" "+meta.year:meta.title);
-    var movieId=strictMovieId(found,meta);if(!movieId)return [];
+    var matched=strictMovieMatch(found,meta);if(!matched)return [];
+    var movieId=matched.id,identity={sourceTitle:matched.title,sourceYear:matched.year};
     var detail=await details(sec,movieId),activeMovieId=movieId;
+    if(!detailMatches(detail,meta,matched))return [];
     if(meta.type==="tv"&&Number.isInteger(meta.season)&&meta.season>=0&&meta.episode>=1){
       var root=dataBlock(detail),season=rows(root.seasons).find(function(x){return Number(x&&x.number)===meta.season});
       if(season&&season.movieId&&s(season.movieId)!==movieId){
         activeMovieId=s(season.movieId);
         detail=await details(sec,activeMovieId);
+        if(!detailMatches(detail,meta,matched))return [];
       }
     }
     var data=dataBlock(detail),episodes=rows(data.episodes),episodeRow=null;
@@ -352,7 +400,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
           await video(sec,activeMovieId,episodeId,track.languageId),
           meta,
           label,
-          trackLanguage
+          trackLanguage,
+          identity
         ));
       }catch(_e){}
     }
@@ -362,7 +411,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
           await video(sec,activeMovieId,episodeId,null),
           meta,
           "[Shared]",
-          ""
+          "",
+          identity
         ));
       }catch(_e){}
     }
@@ -394,7 +444,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         wrapper,
         data={
             "runtime": payload,
-            "identity": "strict-title-year",
+            "identity": "strict-title-year-movie-v2-fail-closed",
+            "qualityAuthority": "resolution-description-normalized-v2",
             "tmdbSource": "core-context-only",
             "legacyExecutableSeed": False,
         },

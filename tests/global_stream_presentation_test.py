@@ -286,11 +286,12 @@ url_quality = run(
     "kehflix",
     "p.getStreams({mediaType:'movie',title:'Interstellar',year:2014}).then(v=>console.log(JSON.stringify(v[0])))",
 )
-assert url_quality["quality"] == "1080p", url_quality
-assert " - 1080p" in url_quality["title"], url_quality
-assert "1080p-full-hd" in url_quality["badgeIds"], url_quality
+assert "quality" not in url_quality, url_quality
+assert " - 1080p" not in url_quality["title"], url_quality
+assert "1080p-full-hd" not in url_quality["badgeIds"], url_quality
 assert "hls" in url_quality["badgeIds"], url_quality
 assert "HLS" in url_quality["description"], url_quality
+assert url_quality["title"] == "Kehflix", url_quality
 interlaced = run(
     "module.exports={getStreams:async()=>[{name:'Kehflix - 1080i',url:'https://cdn.example/a.ts',quality:'1080i'}]};\n",
     "kehflix",

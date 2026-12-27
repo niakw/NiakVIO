@@ -22,7 +22,15 @@ assert cat["enabled"] is True and cat["id_first"] is True
 assert cat["tmdb_and_imdb_first"] is True
 assert cat["version"] == 3
 assert cat["provider_specific_titles_forbidden"] is True
-assert set(cat["capabilities"]) == {"html_scraper", "mixed_embed_resolver"}
+assert set(cat["capabilities"]) == {
+    "html_scraper",
+    "mixed_embed_resolver",
+    "api_stream_resolver",
+    "direct_media",
+    "iframe_player",
+    "official_domain_hub",
+}
+assert set(media["capabilities"]) == set(cat["capabilities"])
 assert media["enabled"] is True and media["transcoding"] is False
 assert media["preserve_original"] is True
 
@@ -68,13 +76,22 @@ assert '"timeoutMs":4000' in papa_text
 assert '"budgetMs":25000' in papa_text
 assert papa_text.count("NUVIO_GLOBAL_CATALOGUE_ALIAS_RECOVERY_V2:") == 1
 
-# Direct-media providers remain ID-native; they may be inspected/protected but
-# are never rewritten into a title-search catalogue flow.
+# Direct-media providers keep their ID-native flow but receive the same
+# non-authoritative catalogue/media guards as every other active provider.
 direct, direct_records = module.apply_overrides("zinkmovies", future, phase="discovery")
 assert b"NUVIO_GLOBAL_CATALOGUE_ALIAS_RECOVERY_V2" not in direct
 assert not any(
     row.get("scope") == "global_catalogue_resolution"
     for row in direct_records
+    if isinstance(row, dict)
+)
+movieshunt, movieshunt_records = module.apply_overrides("movieshunt", future, phase="discovery")
+assert b"NUVIO_GLOBAL_CATALOGUE_ALIAS_RECOVERY_V2" in movieshunt
+assert b"NUVIO_GLOBAL_MEDIA_ENRICHMENT_V1" in movieshunt
+assert '"authoritative":false' in movieshunt.decode("utf-8")
+assert any(
+    row.get("scope") == "global_catalogue_resolution"
+    for row in movieshunt_records
     if isinstance(row, dict)
 )
 

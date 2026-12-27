@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """WatchOTT TMDB-direct server-rendered iframe runtime oracle.
 
-Observed on the residential Mac:
-- movie: /play?id={tmdbId}&type=movie
-- tv/anime transport: /play?id={tmdbId}&type=tv&season={season}&episode={episode}
-- the HTML server-renders requested content identity and a player iframe.
+Observed in the browser:
+- movie: /media/movie-{tmdbId}
+- tv/anime: /media/tv-{tmdbId}-{season}-{episode}
+- the HTML server-renders requested content identity and a cinesrc.st iframe.
 The iframe is handed to ProviderBase's bounded terminal-media crawler.
 """
 from __future__ import annotations
@@ -33,8 +33,10 @@ function req(a){
   var type=raw==="movie"?"movie":"tv";
   var id=s((o&&(o.tmdbId||o.tmdb_id||o.id))||(typeof first==="string"?first:"")||ctx.tmdbId);
   if(!/^\d+$/.test(id))return[];
-  var season=Number((o&&o.season)!=null?o.season:(a[2]!=null?a[2]:ctx.season))||1;
-  var episode=Number((o&&o.episode)!=null?o.episode:(a[3]!=null?a[3]:ctx.episode))||1;
+  var rawSeason=(o&&o.season)!=null?o.season:(a[2]!=null?a[2]:ctx.season);
+  var rawEpisode=(o&&o.episode)!=null?o.episode:(a[3]!=null?a[3]:ctx.episode);
+  var season=Number(rawSeason);if(rawSeason==null||rawSeason===""||!isFinite(season))season=1;
+  var episode=Number(rawEpisode);if(rawEpisode==null||rawEpisode===""||!isFinite(episode))episode=1;
   return{type:type,semantic:anime?"anime":type,tmdbId:id,season:season,episode:episode}
 }
 function headers(ref){var h={"User-Agent":c.ua,"Accept":"text/html,application/xhtml+xml,*/*","Accept-Language":"en-US,en;q=0.9"};if(ref)h.Referer=ref;return h}
@@ -64,8 +66,9 @@ function iframes(html,base){
 async function resolve(a,_ctx){
   var q=req(a);if(!q||!q.tmdbId)return[];
   var m=await meta(q),title=expectedTitle(m);
-  var url=c.base+"/play?id="+encodeURIComponent(q.tmdbId)+"&type="+encodeURIComponent(q.type);
-  if(q.type==="tv")url+="&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode));
+  var url=q.type==="movie"
+    ? c.base+"/media/movie-"+encodeURIComponent(q.tmdbId)
+    : c.base+"/media/tv-"+encodeURIComponent(q.tmdbId)+"-"+encodeURIComponent(String(q.season))+"-"+encodeURIComponent(String(q.episode));
   var page=await text(url,c.base+"/");if(!page)return[];
   if(!identityOk(page.text,q,title))return[];
   var frames=iframes(page.text,page.url);if(!frames.length)return[];
@@ -90,7 +93,7 @@ try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"watchott",resolve:resol
 
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
     cfg = {
-        "base": "https://watchott.org",
+        "base": "https://cinesuper.lol",
         "name": "WatchOTT",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/151 Safari/537.36",
         "maxDepth": 2,
@@ -106,7 +109,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         MANAGED_FIX_ID,
         js.lstrip(),
         data={
-            "runtimeFamily": "tmdb-direct-server-rendered-iframe-v1",
+            "runtimeFamily": "tmdb-direct-cinesuper-server-rendered-iframe-v2",
             "identity": "tmdb-route-plus-rendered-title-season-episode",
             "runtimeResolverRegistration": True,
             "coreFinalOutputOwnership": True,

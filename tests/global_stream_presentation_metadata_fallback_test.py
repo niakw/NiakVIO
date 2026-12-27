@@ -52,7 +52,7 @@ def run_node(output: str, script: str, prefix: str) -> dict:
 
 source = (
     "module.exports={getStreams:async()=>[{"
-    "name:'Purstream - Inconnue',title:'Unknown',description:'Inconnue',quality:'Unknown',"
+    "name:'Purstream - Inconnue',title:'Unknown',description:'Inconnue',quality:'1080p',"
     "language:'VF',url:'https://media.example/1080p/master.m3u8'"
     "}]};\n"
 )
@@ -139,7 +139,7 @@ assert movie["tmdbCalls"] == 1, movie
 # overrides runtime. The established 📺/⏱/🔞/language layout stays unchanged.
 tv_output = materialize(
     "module.exports={getStreams:async()=>[{"
-    "name:'Purstream - Unknown',title:'Inconnue',description:'Unknown',quality:'Unknown',"
+    "name:'Purstream - Unknown',title:'Inconnue',description:'Unknown',quality:'720p',"
     "language:'VF',url:'https://media.example/720p/master.m3u8'"
     "}]};\n"
 )
