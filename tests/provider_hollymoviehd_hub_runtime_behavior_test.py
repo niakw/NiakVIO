@@ -162,6 +162,8 @@ INCEPTION_ARGS = [
 ]
 
 GOODSTREAM_EMBED = "https://goodstream.cc/embed/tUOTl8tcNS"
+GOODSTREAM_EMBED_TOKEN = "https://goodstream.cc/embed/tUOTl8tcNS?e=test-token"
+GOODSTREAM_CSRF = "csrf-s00e02-test"
 
 
 def build_scenarios(provider_id: str) -> dict:
@@ -188,6 +190,44 @@ def build_scenarios(provider_id: str) -> dict:
             }
         ],
     }
+    goodstream_embed_html = (
+        "<!doctype html><html><body>"
+        f'<input type="hiden" id="csrf_token" value="{GOODSTREAM_CSRF}">'
+        "</body></html>"
+    )
+    goodstream_sources = json.dumps(
+        {
+            "success": True,
+            "sources": [
+                {
+                    "file": "/streamsvr/tUOTl8tcNS/1-50?e=",
+                    "label": "LS-25",
+                    "type": "hls",
+                },
+                {
+                    "file": "https://goodstream.cc/pl/542I6dc4U71A2d7/0-50?e=",
+                    "label": "GS-25",
+                    "type": "hls",
+                },
+            ],
+        }
+    )
+    goodstream_ajax_data = {
+        "servers_iframe": {"streamsvr": GOODSTREAM_EMBED_TOKEN},
+        "subtitles": [],
+        "mq": [
+            {
+                "keyid": "542I6dc4U71A2d7",
+                "title": "Spartacus.Gods.of.the.Arena.Part.2.720p.BluRay.x264-ESub.Hollymoviehd.mp4",
+                "subtitles": [],
+                "tag": "",
+                "servers_iframe": {
+                    "streamsvr": GOODSTREAM_EMBED,
+                    "hydrax": "https://playhydrax.com/?v=test-s00e02",
+                },
+            }
+        ],
+    }
     return {
         "s00e02_direct": {
             "args": SPARTACUS_ARGS,
@@ -210,6 +250,20 @@ def build_scenarios(provider_id: str) -> dict:
                     }
                 ],
             },
+        },
+        "s00e02_goodstream_post": {
+            "args": SPARTACUS_ARGS,
+            "routes": {
+                f"GET {ep_url}": response(200, episode_html(provider_name=name)),
+                f"POST {ajax_url}": ajax_response(goodstream_ajax_data),
+                f"GET {GOODSTREAM_EMBED_TOKEN}": response(
+                    200, goodstream_embed_html, content_type="text/html"
+                ),
+                f"POST {GOODSTREAM_EMBED_TOKEN}": response(
+                    200, goodstream_sources, content_type="application/json"
+                ),
+            },
+            "crawler": {},
         },
         "s00e02_series_fallback": {
             "args": SPARTACUS_ARGS,
@@ -492,6 +546,32 @@ for pid, spec in EXPECTED.items():
         GOODSTREAM_EMBED,
         f"{primary}/embed/hydrax-s00e02",
     }, (pid, direct["crawler"])
+
+    goodstream_post = result["s00e02_goodstream_post"]
+    goodstream_rows = goodstream_post["rows"]
+    assert len(goodstream_rows) == 2, (pid, goodstream_rows)
+    goodstream_by_url = {row["url"]: row for row in goodstream_rows}
+    assert set(goodstream_by_url) == {
+        "https://goodstream.cc/streamsvr/tUOTl8tcNS/1-50?e=test-token",
+        "https://goodstream.cc/pl/542I6dc4U71A2d7/0-50?e=test-token",
+    }, (pid, sorted(goodstream_by_url))
+    for row in goodstream_rows:
+        assert row["provider"] == pid and row["name"] == name, (pid, row)
+        assert row["season"] == 0 and row["episode"] == 2, (pid, row)
+        assert row["title"] == f"{name} - S0E2 - 720p", (pid, row)
+        assert row["quality"] == "720p" and row["language"] == "en", (pid, row)
+        assert row["isDirect"] is True, (pid, row)
+        assert row["headers"]["Referer"] == GOODSTREAM_EMBED_TOKEN, (pid, row)
+        assert row["headers"]["Origin"] == "https://goodstream.cc", (pid, row)
+    goodstream_trace = goodstream_post["trace"]
+    assert [(row["method"], row["url"]) for row in goodstream_trace] == [
+        ("GET", ep_url),
+        ("POST", ajax_url),
+        ("GET", GOODSTREAM_EMBED_TOKEN),
+        ("POST", GOODSTREAM_EMBED_TOKEN),
+    ], (pid, goodstream_trace)
+    embed_post = posts(goodstream_trace)[1]
+    assert embed_post["body"] == f"token=&csrf_token={GOODSTREAM_CSRF}", (pid, embed_post)
 
     series = result["s00e02_series_fallback"]
     assert len(series["rows"]) == 1, (pid, series["rows"])
