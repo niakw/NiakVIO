@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "sourceCensusRunId": "51570647340",
-  "sourceCensusSha": "ff988b876084326ec8f41a71f3800ff6a8285db0",
-  "sourceBatchRunId": "51570647340",
+  "sourceCensusRunId": "51941065213",
+  "sourceCensusSha": "5daa707519d2572a21da6498a38e3b875d91cd6a",
+  "sourceBatchRunId": "51941065213",
   "sourceCensusConsistent": true,
   "executionModel": {
     "controlPlane": "causal-owner-router",
@@ -11,21 +11,18 @@
     "memory": "prior-only; current census remains authority",
     "automaticCoreMutation": false
   },
-  "providerCount": 32,
-  "executionCount": 19,
-  "dispatchableExecutionCount": 19,
-  "blockedExecutionCount": 0,
+  "providerCount": 31,
+  "executionCount": 18,
+  "dispatchableExecutionCount": 16,
+  "blockedExecutionCount": 2,
   "providersByLane": {
     "BRAIN_LEARNING": [
       "1jour1film0626",
       "aniflix-uno",
       "animejlprovider",
       "animeonsen",
-      "arrowtv",
-      "cinegram",
       "cinetimes",
       "dulourd",
-      "film-a-revoir",
       "flixer",
       "french-anime",
       "fsharetv",
@@ -39,37 +36,39 @@
       "reanime-to",
       "watch-cartoon-online",
       "watchott",
-      "youtitou",
       "zone-streaming",
       "zone-telechargement"
     ],
     "CORE_CLIENT_LEARNING": [
-      "fexini",
+      "film-a-revoir",
       "franime",
       "ihavenotv",
-      "videasy",
       "voirserie",
-      "waveanime"
+      "waveanime",
+      "youtitou"
     ],
     "REMAT_TEST": [
-      "french-manga"
+      "hollymoviehd",
+      "nmovies",
+      "vidnest",
+      "yeshd"
     ]
   },
   "executions": [
     {
-      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:lookup",
+      "groupId": "candidate-replay|api_stream_resolver|runtime:api_stream_resolver|issue:live_native_validation_pending|depth:none",
       "repairScope": "candidate-replay",
       "providers": [
-        "french-manga"
+        "vidnest"
       ],
       "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "timeout",
-      "evidenceDepthSignature": "lookup",
+      "capabilityStrategy": "api_stream_resolver",
+      "runtimeFamilySignature": "api_stream_resolver",
+      "causalIssueSignature": "live_native_validation_pending",
+      "evidenceDepthSignature": "none",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
+        "active manifest provider missing from census: live native validation pending"
       ],
       "dynamicVariantProviders": [],
       "authorityQualified": false,
@@ -79,12 +78,52 @@
       "owner": "PROVIDER_BYTES",
       "lane": "REMAT_TEST",
       "workflow": "provider-remat-test.yml",
-      "dispatchAllowed": true,
+      "dispatchAllowed": false,
       "mutatesProduction": false,
       "fallbackLane": "FAST_REPAIR",
       "decision": "prove whether current structured DATA already rebuilds a better candidate before inventing new repair",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
+      "queueConsistent": false,
+      "queueMismatchProviders": [
+        "vidnest"
+      ],
+      "blocker": "batch/census queue mismatch; rebuild Retest before dispatch"
+    },
+    {
+      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:live_native_validation_pending|depth:none",
+      "repairScope": "candidate-replay",
+      "providers": [
+        "hollymoviehd",
+        "nmovies",
+        "yeshd"
+      ],
+      "providerCount": 3,
+      "capabilityStrategy": "mixed_embed_resolver",
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "live_native_validation_pending",
+      "evidenceDepthSignature": "none",
+      "transportSignature": "not-applicable",
+      "selectionAuthorities": [
+        "active manifest provider missing from census: live native validation pending"
+      ],
+      "dynamicVariantProviders": [],
+      "authorityQualified": false,
+      "fastExhaustedLearningDebt": false,
+      "blockerClass": "",
+      "blockerHandler": "",
+      "owner": "PROVIDER_BYTES",
+      "lane": "REMAT_TEST",
+      "workflow": "provider-remat-test.yml",
+      "dispatchAllowed": false,
+      "mutatesProduction": false,
+      "fallbackLane": "FAST_REPAIR",
+      "decision": "prove whether current structured DATA already rebuilds a better candidate before inventing new repair",
+      "queueConsistent": false,
+      "queueMismatchProviders": [
+        "hollymoviehd",
+        "nmovies",
+        "yeshd"
+      ],
+      "blocker": "batch/census queue mismatch; rebuild Retest before dispatch"
     },
     {
       "groupId": "harness-compatibility|html_scraper|harness:native-policy-reachable",
@@ -120,44 +159,11 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:browser-profile-only",
-      "repairScope": "harness-compatibility",
-      "providers": [
-        "waveanime"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "transportSignature": "browser-profile-only",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "lane": "CORE_CLIENT_LEARNING",
-      "workflow": "provider-waf-browser-session.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": "BRAIN_ARCHITECTURE_LEARNING",
-      "strategyBlueprint": "browser_session_transport_bridge_v1",
-      "decision": "run targeted browser/direct/OkHttp/residential transport differential first; keep provider mutation forbidden and escalate persistent client/harness gaps to architecture Learning",
-      "applicationValidated": false,
-      "applicationBlocker": "evidence collection is autonomous; Core/client production mutation still requires a validated native-Lab application contract",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
       "repairScope": "harness-compatibility",
       "providers": [
-        "fexini",
-        "franime"
+        "franime",
+        "waveanime"
       ],
       "providerCount": 2,
       "capabilityStrategy": "mixed_embed_resolver",
@@ -190,9 +196,10 @@
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
       "repairScope": "harness-compatibility",
       "providers": [
+        "film-a-revoir",
         "voirserie"
       ],
-      "providerCount": 1,
+      "providerCount": 2,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -220,14 +227,14 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "transport|html_scraper|runtime:html_scraper|issue:network_exception|depth:none",
+      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none",
       "repairScope": "transport",
       "providers": [
-        "videasy"
+        "youtitou"
       ],
       "providerCount": 1,
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamilySignature": "html_scraper",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "runtimeFamilySignature": "mixed_embed_resolver",
       "causalIssueSignature": "network_exception",
       "evidenceDepthSignature": "none",
       "transportSignature": "not-applicable",
@@ -327,13 +334,11 @@
       "providers": [
         "1jour1film0626",
         "animeonsen",
-        "arrowtv",
-        "cinegram",
         "cinetimes",
         "dulourd",
         "french-anime"
       ],
-      "providerCount": 7,
+      "providerCount": 5,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -361,18 +366,16 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
       "repairScope": "learning",
       "providers": [
-        "neobam",
-        "youtitou",
-        "zone-telechargement"
+        "zone-streaming"
       ],
-      "providerCount": 3,
+      "providerCount": 1,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
       "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "lookup",
+      "evidenceDepthSignature": "chain",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
@@ -393,16 +396,17 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain",
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
       "repairScope": "learning",
       "providers": [
-        "zone-streaming"
+        "neobam",
+        "zone-telechargement"
       ],
-      "providerCount": 1,
+      "providerCount": 2,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "timeout",
-      "evidenceDepthSignature": "chain",
+      "causalIssueSignature": "network_zero_result",
+      "evidenceDepthSignature": "lookup",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
@@ -433,36 +437,6 @@
       "runtimeFamilySignature": "mixed_embed_resolver",
       "causalIssueSignature": "timeout",
       "evidenceDepthSignature": "none",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain",
-      "repairScope": "learning",
-      "providers": [
-        "film-a-revoir"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "waf_challenge",
-      "evidenceDepthSignature": "chain",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
@@ -516,7 +490,7 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#fast-exhausted-learning",
+      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain#fast-exhausted-learning",
       "repairScope": "terminal-extraction",
       "providers": [
         "moiflix"
@@ -524,7 +498,7 @@
       "providerCount": 1,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "waf_challenge",
+      "causalIssueSignature": "network_http_error",
       "evidenceDepthSignature": "chain",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
@@ -677,6 +651,9 @@
       "queueMismatchProviders": []
     }
   ],
-  "blockedExecutions": [],
+  "blockedExecutions": [
+    "candidate-replay|api_stream_resolver|runtime:api_stream_resolver|issue:live_native_validation_pending|depth:none",
+    "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:live_native_validation_pending|depth:none"
+  ],
   "batchPlanSource": "canonical-stale-refined"
 }

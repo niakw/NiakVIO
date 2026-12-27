@@ -57,6 +57,8 @@ overrides={
 with tempfile.TemporaryDirectory() as td:
     td=Path(td)
     sp=td/"status.json"; cp=td/"sharded.json"; fp=td/"fallback.json"; op=td/"overrides.json"; out=td/"plan.json"
+    mp=td/"manifest.json"; vp=td/"vf-manifest.json"
+    mp.write_text('{"scrapers":[]}',encoding="utf-8"); vp.write_text('{"scrapers":[]}',encoding="utf-8")
     sp.write_text(json.dumps(status),encoding="utf-8")
     cp.write_text(json.dumps(sharded),encoding="utf-8")
     fp.write_text(json.dumps(fallback),encoding="utf-8")
@@ -67,6 +69,8 @@ with tempfile.TemporaryDirectory() as td:
         "--sharded-census",str(cp),
         "--fallback-sharded-census",str(fp),
         "--overrides",str(op),
+        "--manifest",str(mp),
+        "--vf-manifest",str(vp),
         "--output",str(out),
     ],check=True)
     plan=json.loads(out.read_text(encoding="utf-8"))
@@ -106,6 +110,8 @@ print("Provider repair batch plan grouping passed")
 with tempfile.TemporaryDirectory() as td:
     td=Path(td)
     sp=td/"status.json"; cp=td/"sharded.json"; fp=td/"fallback.json"; op=td/"overrides.json"; out=td/"plan.json"
+    mp=td/"manifest.json"; vp=td/"vf-manifest.json"
+    mp.write_text('{"scrapers":[]}',encoding="utf-8"); vp.write_text('{"scrapers":[]}',encoding="utf-8")
     off_status={"runId":124,"triggerSha":"def","lifecycleDisabledQueue":["ledger-off"],"providers":[
         {"provider":"status-off","status":"DISABLED","brainCheckRequired":True},
         {"provider":"ledger-off","status":"FULL OK","brainCheckRequired":True},
@@ -115,7 +121,7 @@ with tempfile.TemporaryDirectory() as td:
         return {"provider_id":pid,"semantic_type":"movie","streams_returned":1,"announced_variant_candidates":4,"variant_fanout_state":"returned-subset"}
     sp.write_text(json.dumps(off_status)); cp.write_text(json.dumps({"rows":[variant("status-off"),variant("still-live")]}))
     fp.write_text(json.dumps({"rows":[variant("ledger-off")]})); op.write_text("{}")
-    subprocess.run([sys.executable,str(script),"--status",str(sp),"--sharded-census",str(cp),"--fallback-sharded-census",str(fp),"--overrides",str(op),"--output",str(out)],check=True)
+    subprocess.run([sys.executable,str(script),"--status",str(sp),"--sharded-census",str(cp),"--fallback-sharded-census",str(fp),"--overrides",str(op),"--manifest",str(mp),"--vf-manifest",str(vp),"--output",str(out)],check=True)
     result=json.loads(out.read_text())
     assert result["dynamicVariantProviders"]==["still-live"],result
     assert result["lifecycleSuppressedDynamicProviders"]==["ledger-off","status-off"],result
@@ -130,6 +136,8 @@ print("Disabled lifecycle overrides retained variant debt")
 with tempfile.TemporaryDirectory() as td:
     td=Path(td)
     sp=td/"status.json"; cp=td/"sharded.json"; op=td/"overrides.json"; out=td/"plan.json"
+    mp=td/"manifest.json"; vp=td/"vf-manifest.json"
+    mp.write_text('{"scrapers":[]}',encoding="utf-8"); vp.write_text('{"scrapers":[]}',encoding="utf-8")
     causal_status={
       "runId":125,
       "triggerSha":"ghi",
@@ -158,7 +166,8 @@ with tempfile.TemporaryDirectory() as td:
     sp.write_text(json.dumps(causal_status)); cp.write_text('{"rows":[]}'); op.write_text(json.dumps(causal_overrides))
     subprocess.run([
         sys.executable,str(script),"--status",str(sp),"--sharded-census",str(cp),
-        "--overrides",str(op),"--output",str(out)
+        "--overrides",str(op),"--manifest",str(mp),"--vf-manifest",str(vp),
+        "--output",str(out)
     ],check=True)
     causal_plan=json.loads(out.read_text())
     assert causal_plan["groupCount"]==3,causal_plan
@@ -172,6 +181,48 @@ with tempfile.TemporaryDirectory() as td:
     assert all("runtime:mixed-embed-family" in row["groupId"] for row in causal_plan["groups"])
     assert len({row["groupId"] for row in causal_plan["groups"]})==3
 print("Provider causal family signature split passed")
+
+
+# Active manifest providers missing from the last census must stay in the
+# replay lane on every rebuild instead of disappearing from coverage.
+with tempfile.TemporaryDirectory() as td:
+    td=Path(td)
+    sp=td/"status.json"; cp=td/"sharded.json"; op=td/"overrides.json"; out=td/"plan.json"
+    mp=td/"manifest.json"; vp=td/"vf-manifest.json"
+    pending_status={"runId":126,"triggerSha":"jkl","providers":[
+        {"provider":"known","status":"FULL OK","brainCheckRequired":False},
+    ]}
+    pending_manifest={"scrapers":[
+        {"id":"NEWPENDING","enabled":True},
+        {"id":"DISABLEDPENDING","enabled":False},
+    ]}
+    pending_vf={"scrapers":[{"id":"VFPENDING","enabled":True}]}
+    pending_overrides={
+        "provider_patches":{
+            "newpending":{"capability":"mixed_embed_resolver"},
+            "vfpending":{"capability":"api_stream_resolver"},
+        },
+        "provider_capabilities":{
+            "newpending":{"strategy":"mixed_embed_resolver"},
+            "vfpending":{"strategy":"api_stream_resolver"},
+        },
+    }
+    sp.write_text(json.dumps(pending_status)); cp.write_text('{"rows":[]}')
+    op.write_text(json.dumps(pending_overrides))
+    mp.write_text(json.dumps(pending_manifest)); vp.write_text(json.dumps(pending_vf))
+    subprocess.run([
+        sys.executable,str(script),"--status",str(sp),"--sharded-census",str(cp),
+        "--overrides",str(op),"--manifest",str(mp),"--vf-manifest",str(vp),
+        "--output",str(out)
+    ],check=True)
+    pending_plan=json.loads(out.read_text())
+    pending_groups=pending_plan["groups"]
+    assert pending_plan["unresolvedProviderCount"]==2,pending_plan
+    assert {row["repairScope"] for row in pending_groups}=={"candidate-replay"},pending_plan
+    assert sorted(p for row in pending_groups for p in row["providers"])==["newpending","vfpending"],pending_plan
+    assert all(row["causalIssueSignature"]=="live_native_validation_pending" for row in pending_groups),pending_plan
+    assert all(row["providerLocalFallback"]=="only-after-shared-profile-failure" for row in pending_groups)
+print("Active manifest providers missing from census stay in replay coverage")
 
 
 # source_pinned_decoder_unit_attestation: recent, exact current published JS,

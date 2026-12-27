@@ -18,6 +18,8 @@ from provider_blocker_taxonomy import ACTIONABLE_BLOCKER_CLASSES, BLOCKER_CLASSE
 STATUS=ROOT/"automation/provider-census-status.json"
 SHARDED=ROOT/"automation/provider-census-sharded-latest.json"
 OVERRIDES=ROOT/"provider-overrides.json"
+MANIFEST=ROOT/"manifest.json"
+VF_MANIFEST=ROOT/"vf/manifest.json"
 OUTPUT=ROOT/"automation/provider-repair-batch-plan.json"
 DYNAMIC_VARIANT_GAP_STATES={"announced-not-explored","explored-not-resolved","returned-subset","quality-gap"}
 
@@ -101,6 +103,19 @@ def scalar(value:Any, default:str="unknown")->str:
 
 def cid(value:Any)->str:
     return str(value or "").strip().casefold().replace("_","-")
+
+def active_manifest_providers(*payloads:dict[str,Any])->set[str]:
+    active:set[str]=set()
+    for payload in payloads:
+        if not isinstance(payload,dict):
+            continue
+        for row in payload.get("scrapers") or []:
+            if not isinstance(row,dict) or row.get("enabled") is False:
+                continue
+            provider=cid(row.get("id"))
+            if provider:
+                active.add(provider)
+    return active
 
 def observed_provider_ids(payload:dict[str,Any] | None)->set[str]:
     if not isinstance(payload,dict):
@@ -380,9 +395,13 @@ def main()->int:
         help="Optional last all-provider fan-out ledger. Current observed providers always override fallback debt.",
     )
     ap.add_argument("--overrides",type=Path,default=OVERRIDES)
+    ap.add_argument("--manifest",type=Path,default=MANIFEST)
+    ap.add_argument("--vf-manifest",type=Path,default=VF_MANIFEST)
     ap.add_argument("--output",type=Path,default=OUTPUT)
     args=ap.parse_args()
     status=load(args.status); overrides=load(args.overrides)
+    manifest=load(args.manifest) if args.manifest.is_file() else {}
+    vf_manifest=load(args.vf_manifest) if args.vf_manifest.is_file() else {}
     sharded=load(args.sharded_census) if args.sharded_census.is_file() else {}
     fallback=(
         load(args.fallback_sharded_census)
@@ -516,6 +535,41 @@ def main()->int:
                 else "provider-census-status.json:brainCheckRequired"
             ),
             "dynamicVariantCoverage":dynamic_debt if dynamic_debt else None,
+        })
+    # An active manifest provider the current census has not observed yet is
+    # still unresolved work: it is an offline-activated candidate whose live
+    # native validation is pending. Keep it in the replay lane on every
+    # rebuild so a census-only refresh can never drop it from coverage.
+    active_ids=active_manifest_providers(manifest,vf_manifest)
+    for pid in sorted(active_ids-status_ids-disabled_ids):
+        patch=patches.get(pid) if isinstance(patches.get(pid),dict) else {}
+        cap=caps.get(pid) if isinstance(caps.get(pid),dict) else {}
+        family=scalar(patch.get("source_runtime_family") or patch.get("runtime_family") or patch.get("capability") or cap.get("strategy"))
+        strategy=scalar(cap.get("strategy") or patch.get("capability"))
+        key=(
+            "candidate-replay",
+            strategy,
+            "runtime:"+family,
+            "issue:live_native_validation_pending",
+            "depth:none",
+        )
+        groups[key].append({
+            "provider":pid,
+            "status":"NO PROOF",
+            "runtimeFamily":family,
+            "evidenceDepth":"none",
+            "issueClass":"live_native_validation_pending",
+            "harnessTransportClass":"not-applicable",
+            "blockerClass":"",
+            "sourcePinnedDecoderWitness":None,
+            "declaredLanes":[],
+            "currentVerifiedLanes":[],
+            "freshMediaProtectedLanes":[],
+            "freshMissingMediaLanes":[],
+            "freshIdentityPendingLanes":[],
+            "action":"prove current offline-activated provider bytes under live native validation before any provider mutation",
+            "selectionAuthority":"active manifest provider missing from census: live native validation pending",
+            "dynamicVariantCoverage":None,
         })
     out_groups=[]
     for key,members in groups.items():
