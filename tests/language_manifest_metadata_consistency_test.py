@@ -15,8 +15,8 @@ vf = json.loads((ROOT / "vf" / "manifest.json").read_text(encoding="utf-8"))
 sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
 
 assert sources.get("repository", {}).get("name") == "NiakVIO", sources.get("repository", {}).get("name")
-assert main.get("name") == f"NiakVIO v{main.get('version')}", main.get("name")
-assert vf.get("name") == f"NiakVIO v{vf.get('version')} — VF uniquement", vf.get("name")
+assert main.get("name") == f"NiakVIO VO v{main.get('version')}", main.get("name")
+assert vf.get("name") == f"NiakVIO VF v{vf.get('version')}", vf.get("name")
 assert main.get("version") == vf.get("version"), (main.get("version"), vf.get("version"))
 
 missing_global_logos = [

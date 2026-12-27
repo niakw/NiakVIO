@@ -181,13 +181,13 @@ with tempfile.TemporaryDirectory() as tmp:
     current = json.loads((root / "manifest.json").read_text())
     rows = {row["id"].casefold(): row for row in current["scrapers"]}
     assert current["version"] == "5.19.4", "client-visible generation must bump global release"
-    assert current["name"] == "NiakVIO v5.19.4"
+    assert current["name"] == "NiakVIO VO v5.19.4"
     assert rows["demo"]["version"] == "1.0.6", "changed provider must recover above retained cache floor"
     assert rows["stable"]["version"] == "2.4.7", "unchanged provider must remain stable"
 
     vf = json.loads((root / "vf/manifest.json").read_text())
     assert vf["version"] == "5.19.4"
-    assert vf["name"] == "NiakVIO v5.19.4 — VF uniquement"
+    assert vf["name"] == "NiakVIO VF v5.19.4"
     assert vf["scrapers"][0]["version"] == "1.0.6"
     assert vf["scrapers"][0]["id"] == rows["demo"]["id"]
     vf_by_id = {row["id"].casefold(): row for row in vf["scrapers"]}
@@ -241,11 +241,11 @@ with tempfile.TemporaryDirectory() as tmp:
     again = json.loads((root / "manifest.json").read_text())
     again_rows = {row["id"].casefold(): row for row in again["scrapers"]}
     assert again["version"] == "5.19.4"
-    assert again["name"] == "NiakVIO v5.19.4"
+    assert again["name"] == "NiakVIO VO v5.19.4"
     assert again_rows["demo"]["version"] == "1.0.6"
     assert again_rows["stable"]["version"] == "2.4.7"
     again_vf = json.loads((root / "vf/manifest.json").read_text())
-    assert again_vf["name"] == "NiakVIO v5.19.4 — VF uniquement"
+    assert again_vf["name"] == "NiakVIO VF v5.19.4"
 
     # A France-only provider change is still client-visible and must bump both
     # that provider's cache version and the shared manifest release, even when

@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, json
 from pathlib import Path
 from typing import Any
-from generate_language_manifests import build_no_anime_manifest, nested_entry, france_only_catalog_rows, general_only_catalog_ids
+from generate_language_manifests import build_no_anime_manifest, nested_entry, france_only_catalog_rows, general_only_catalog_ids, projection_manifest_name
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,7 +42,7 @@ def synced_vf(root_manifest: dict[str, Any], current_vf: dict[str, Any], *, root
             continue
         rows.append(nested_entry(source))
     rows.extend(nested_entry(row) for row in france_rows.values())
-    return {'name':f"{root_manifest.get('name','NiakVIO')} — VF uniquement",'version':root_manifest.get('version'),'scrapers':rows}
+    return {'name':projection_manifest_name(root_manifest,family='VF',suffix='VF uniquement'),'version':root_manifest.get('version'),'scrapers':rows}
 
 def expected_all() -> dict[Path,dict[str,Any]]:
     root=load(ROOT/'manifest.json')

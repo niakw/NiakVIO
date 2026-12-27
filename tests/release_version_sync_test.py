@@ -146,8 +146,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert lock["packages"][""]["version"] == "9.8.7"
     assert json.loads((root / "manifest.json").read_text())["version"] == "9.8.7"
     assert json.loads((root / "vf/manifest.json").read_text())["version"] == "9.8.7"
-    assert json.loads((root / "manifest.json").read_text())["name"] == "NiakVIO v9.8.7"
-    assert json.loads((root / "vf/manifest.json").read_text())["name"] == "NiakVIO v9.8.7 — VF uniquement"
+    assert json.loads((root / "manifest.json").read_text())["name"] == "NiakVIO VO v9.8.7"
+    assert json.loads((root / "vf/manifest.json").read_text())["name"] == "NiakVIO VF v9.8.7"
+    assert json.loads((root / "no-anime/manifest.json").read_text())["name"] == "NiakVIO VO v9.8.7 — Without anime providers"
+    assert json.loads((root / "vf-no-anime/manifest.json").read_text())["name"] == "NiakVIO VF v9.8.7 — Without anime providers"
     sources = json.loads((root / "sources.json").read_text())
     assert sources["manifest_version"] == "9.8.7"
     assert sources["repository"]["manifest_version"] == "9.8.7"
@@ -155,8 +157,8 @@ with tempfile.TemporaryDirectory() as tmp:
     catalog = json.loads((root / "provider_catalog.json").read_text())
     assert catalog["manifestMeta"]["general"]["version"] == "9.8.7"
     assert catalog["manifestMeta"]["vf"]["version"] == "9.8.7"
-    assert catalog["manifestMeta"]["general"]["name"] == "NiakVIO v9.8.7"
-    assert catalog["manifestMeta"]["vf"]["name"] == "NiakVIO v9.8.7 — VF uniquement"
+    assert catalog["manifestMeta"]["general"]["name"] == "NiakVIO VO v9.8.7"
+    assert catalog["manifestMeta"]["vf"]["name"] == "NiakVIO VF v9.8.7"
     assert "nuvio_client_compatibility" not in sources
 
 # Provider catalogue rows must mirror the final projection generation after
@@ -265,6 +267,6 @@ with tempfile.TemporaryDirectory() as tmp:
     assert json.loads((root / "manifest.json").read_text())["version"] == "5.21.40"
     assert json.loads((root / "package.json").read_text())["version"] == "5.21.40"
     assert json.loads((root / "vf/manifest.json").read_text())["version"] == "5.21.40"
-    assert json.loads((root / "manifest.json").read_text())["name"] == "NiakVIO v5.21.40"
+    assert json.loads((root / "manifest.json").read_text())["name"] == "NiakVIO VO v5.21.40"
 
 print("release version synchronization test passed")

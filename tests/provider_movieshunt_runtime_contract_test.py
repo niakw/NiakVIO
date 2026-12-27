@@ -23,6 +23,9 @@ for needle in (
     "post_title",
     "permalink",
     ".html",
+    "pixeldrain",
+    "api/file/",
+    "streamHeaders",
 ):
     assert needle.lower() in src.lower(), needle
 
