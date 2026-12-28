@@ -54,6 +54,7 @@ for relative in ("manifest.json", "vf/manifest.json", "no-anime/manifest.json", 
     if not path.is_file():
         continue
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    no_anime = relative in ("no-anime/manifest.json", "vf-no-anime/manifest.json")
     ids: set[str] = set()
     for row in manifest.get("scrapers") or []:
         provider_id = str(row.get("id") or "").strip().casefold()
@@ -61,6 +62,7 @@ for relative in ("manifest.json", "vf/manifest.json", "no-anime/manifest.json", 
         ids.add(provider_id)
         assert provider_id in semantics, f"{relative}:{provider_id}: missing current semantics"
         canonical = semantics[provider_id]
+        expected_canonical = [value for value in canonical if not (no_anime and value == "anime")]
         transport = values(row.get("supportedTypes"), f"{relative}:{provider_id}:supportedTypes", TRANSPORT)
         explicit = row.get("canonicalSupportedTypes")
         if explicit:
@@ -68,16 +70,18 @@ for relative in ("manifest.json", "vf/manifest.json", "no-anime/manifest.json", 
                 explicit,
                 f"{relative}:{provider_id}:canonicalSupportedTypes",
                 CANONICAL,
-            ) == canonical
-        wanted = transport_for(canonical)
+            ) == expected_canonical
+        wanted = transport_for(expected_canonical)
         assert transport == wanted, (relative, provider_id, canonical, transport, wanted)
-        assert ("movie" in transport) == ("movie" in canonical), (
+        assert ("movie" in transport) == ("movie" in expected_canonical), (
             relative,
             provider_id,
             canonical,
             transport,
         )
-        if "anime" in canonical:
+        if no_anime:
+            assert "anime" not in transport, (relative, provider_id, transport)
+        if "anime" in expected_canonical:
             assert "tv" in transport, (relative, provider_id, transport)
         projected += 1
         anime_only += int(canonical == ["anime"])
