@@ -161,6 +161,7 @@ function hasTmdbMetadata(m){
     m.production_countries||m.productionCountries||m.keywords
   ));
 }
+
 async function apiJson(url){
   var key=coreCredentialKey,token=coreCredentialToken;
   if(!g||typeof g.fetch!=="function"||(!key&&!token))return{state:"unavailable",value:null};
@@ -201,7 +202,14 @@ async function findTmdb(imdbId,candidates){
 async function tmdb(namespaceValue,tmdbId){
   var namespace=namespaceValue==="movie"?"movie":"tv",id=s(tmdbId),cacheKey=namespace+":"+id;
   if(!/^\d+$/.test(id))return{state:"unavailable",metadata:null};
-  if(Object.prototype.hasOwnProperty.call(mediaCache,cacheKey))return await mediaCache[cacheKey];
+  if(Object.prototype.hasOwnProperty.call(mediaCache,cacheKey)){
+    var cached=await mediaCache[cacheKey];
+    // Native identity bridges may seed a partial cache entry (IMDb id only).
+    // It cannot classify anime or supply a catalogue title, so refresh it
+    // from TMDB when a runtime credential exists instead of trusting it.
+    if(!cached||cached.state!=="ok"||hasTmdbMetadata(cached.metadata))return cached;
+    delete mediaCache[cacheKey];
+  }
   var pending=(async function(){
     var append=namespace==="movie"?"keywords,alternative_titles,external_ids,release_dates":"keywords,alternative_titles,external_ids,content_ratings";
     var probe=await apiJson("https://api.themoviedb.org/3/"+namespace+"/"+encodeURIComponent(id)+"?append_to_response="+encodeURIComponent(append)+"&language=fr-FR");

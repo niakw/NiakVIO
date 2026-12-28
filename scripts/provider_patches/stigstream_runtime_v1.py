@@ -40,9 +40,11 @@ function reqArgs(args){var first=args&&args[0],o=first&&typeof first==="object"&
  var episode=Number((o&&o.episode)!=null?o.episode:(args[3]!=null?args[3]:ctx.episode));
  var episodic=semantic!=="movie";
  if(episodic){if(!Number.isInteger(season)||season<0||season>10000||!Number.isInteger(episode)||episode<1||episode>100000)return null}else{season=0;episode=0}
- return{semantic:semantic,transport:episodic?"tv":"movie",tmdbId:id,season:season,episode:episode,metadata:(o&&(o.tmdbMetadata||o.tmdb_metadata||o.metadata))||ctx.tmdbMetadata||ctx.metadata||null}}
+ var title=s((o&&(o.title||o.name))||(args[4]&&(args[4].title||args[4].name))||ctx.title||"");
+ return{semantic:semantic,transport:episodic?"tv":"movie",tmdbId:id,season:season,episode:episode,title:title,metadata:(o&&(o.tmdbMetadata||o.tmdb_metadata||o.metadata))||ctx.tmdbMetadata||ctx.metadata||null}}
 function projected(row){if(row&&row.state==="ok"&&row.metadata)row=row.metadata;return row&&typeof row==="object"?row:null}
 async function meta(q){var row=projected(q.metadata);if(row&&(row.title||row.name||row.original_title||row.original_name))return row;
+ if(s(q.title))return{title:s(q.title)};
  try{var fn=g&&g.__nuvioCoreGetTmdbDataV1;if(typeof fn==="function"){var r=await fn({tmdbId:q.tmdbId,mediaType:q.transport,tmdbNamespace:q.transport});var m=projected(r);if(m)return m}}catch(_e){}
  try{var cache=g.__nuvioTmdbMetadataCacheV1;if(cache&&typeof cache==="object"){var c2=cache[q.transport+":"+q.tmdbId]||cache["movie:"+q.tmdbId]||cache["tv:"+q.tmdbId];var m2=projected(c2);if(m2)return m2}}catch(_e){}return null}
 function aliasesOf(md){var out=[];var arr=[md&&md.title,md&&md.name,md&&md.original_title,md&&md.original_name];for(var i=0;i<arr.length;i++){var n=norm(arr[i]);if(n&&out.indexOf(n)<0)out.push(n)}return out}
@@ -61,6 +63,8 @@ function parseSearch(html){var out=[],seen={};var re=/<div id="post-\d+" class="
  return out}
 function pickResult(rows,aliases){var best=null,score=0;for(var i=0;i<rows.length;i++){var n=norm(rows[i].title);if(!n)continue;var sc=0;if(aliases.indexOf(n)>=0)sc=100;else{for(var a=0;a<aliases.length;a++){if(aliases[a].length>=4&&(n.indexOf(aliases[a])>=0||aliases[a].indexOf(n)>=0)){sc=Math.max(sc,70)}}}if(sc>score){score=sc;best=rows[i]}}return score>=70?best:null}
 function streamCandidates(data){var out=[],seen={};var stream=data&&data.stream&&typeof data.stream==="object"?data.stream:{};var arr=[stream.hls,stream.original,stream.remux];for(var i=0;i<arr.length;i++){var u=s(arr[i]);if(!/^https?:\/\//i.test(u)||seen[u])continue;seen[u]=1;out.push(u)}if(!out.length){var u2=s(data&&(data.url||data.source&&data.source.url));if(/^https?:\/\//i.test(u2))out.push(u2)}return out}
+function qualityFromData(data){try{var res=s(data&&data.quality&&data.quality.resolution),m=/^(\d+)x(\d+)$/i.exec(res);if(m){var h=Number(m[2]);if(h>=4000)return"4320p";if(h>=2000)return"2160p";if(h>=1350)return"1440p";if(h>=900)return"1080p";if(h>=650)return"720p";if(h>=550)return"576p";if(h>=450)return"480p";if(h>=300)return"360p"}return s(data&&data.quality&&data.quality.label)||"HD"}catch(_e){return"HD"}}
+async function verifyDirect(url){try{var h=headers(s(c.playerOrigin)+"/");h.Accept="video/*,*/*";h.Range="bytes=0-1023";var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:h,signal:timeoutSignal(Math.min(Number(c.timeout)||9000,6000))});if(!r||!r.ok)return null;var ct=s(r.headers&&r.headers.get&&r.headers.get("content-type")).toLowerCase(),ebml=false;try{if(typeof r.arrayBuffer==="function"){var ab=await r.arrayBuffer(),raw=new Uint8Array(ab);ebml=raw.length>=4&&raw[0]===0x1a&&raw[1]===0x45&&raw[2]===0xdf&&raw[3]===0xa3}else if(typeof r.text==="function"){var tx=await r.text()||"";ebml=tx.length>=4&&tx.charCodeAt(0)===0x1a&&tx.charCodeAt(1)===0x45&&tx.charCodeAt(2)===0xdf&&tx.charCodeAt(3)===0xa3}}catch(_e){}if(!/^video\//.test(ct)&&!ebml)return null;return{url:s(r.url)||url,headers:h,kind:"direct",type:ct.indexOf("matroska")>=0||ebml?"mkv":(ct.indexOf("webm")>=0?"webm":"mp4")}}catch(_e){return null}}
 async function verifyHls(url){var h=headers(s(c.playerOrigin)+"/");var r=await get(url,h,Math.min(Number(c.timeout)||9000,9000));if(!r||!r.ok||!r.text)return null;if(!/^#EXTM3U/m.test(r.text))return null;return{url:r.url||url,headers:h}}
 async function resolve(args){var q=reqArgs(args);if(!q)return[];
  var md=await meta(q);var aliases=aliasesOf(md);if(!aliases.length)return[];var wantYear=yearOf(md);
@@ -83,10 +87,11 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
   if(!pkTitle||aliases.indexOf(norm(pkTitle))<0)return[];var pkYear=Number(data.year)||0;if(wantYear&&pkYear!==wantYear)return[];
  }
  var urls=streamCandidates(data);var out=[];var maxStreams=Number(c.maxStreams)||40;
- for(var i=0;i<urls.length&&out.length<maxStreams;i++){var got=await verifyHls(urls[i]);if(!got)continue;
-  var res=s(data.quality&&data.quality.resolution),qy=res?res.split("x").pop()+"p":s(data.quality&&data.quality.label)||"HD";
-  var label=(s(c.brand)||"Stigstream")+" ["+qy+"]";
+ for(var i=0;i<urls.length&&out.length<maxStreams;i++){var hlsUrl=/\.m3u8(?:[?#]|$)/i.test(urls[i])||/\/hls2?\//i.test(urls[i]);var got=hlsUrl?await verifyHls(urls[i]):await verifyDirect(urls[i]);if(!got)continue;
+  var qy=qualityFromData(data),isDirect=got.kind==="direct";
+  var label=(s(c.brand)||"Stigstream")+(isDirect?" | Fichier original":" ["+qy+"]");
   var row={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:qy,language:"VO",url:got.url,headers:got.headers,niakvioPresentationOnly:true};
+  if(isDirect){row.type=got.type;row.format=got.type;row.container=got.type;row.server="Fichier original";row.headers.Accept="video/*,*/*"}
   if(q.transport==="movie"){row.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";row.niakvioIdentitySourceTitle=pkTitle;row.niakvioIdentitySourceYear=String(Number(data.year)||wantYear);row.niakvioIdentitySourceCatalogueBound=true;row.niakvioIdentityMediaType="movie"}
   else{row.niakvioIdentityAuthority="provider-source-coordinate-v1";row.niakvioIdentitySourceTitle=sourceTitle;row.niakvioIdentityMediaType=q.semantic==="anime"?"anime":"tv";row.niakvioIdentitySeason=q.season;row.niakvioIdentityEpisode=q.episode}
   out.push(row);

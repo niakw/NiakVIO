@@ -386,7 +386,7 @@ jobs:
       - name: Run unresolved adaptive current-byte census
         run: |
           set -euo pipefail
-          python scripts/audit_provider_quick_yield.py             --scope unresolved             --status-file automation/provider-census-status.json             --history automation/provider-census-proof-history.json             --output provider-v3-quick-yield.json
+          python scripts/run_with_cloudflare_clearance.py --provider 1jour1film0626 -- python scripts/audit_provider_quick_yield.py             --scope unresolved             --status-file automation/provider-census-status.json             --history automation/provider-census-proof-history.json             --output provider-v3-quick-yield.json
 
           python scripts/update_provider_census_proof_history.py provider-v3-quick-yield.json             --history automation/provider-census-proof-history.json             --run-id "$GITHUB_RUN_ID"             --sha "$GITHUB_SHA"
 

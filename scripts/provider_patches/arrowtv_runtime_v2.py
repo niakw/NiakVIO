@@ -51,6 +51,9 @@ function langFromJson(j){try{var a=j&&j.audio||[];for(var i=0;i<a.length;i++){va
 function jsonMatchesIdentity(j,q){if(!j||typeof j!=="object")return false;var title=s(j.title||j.name),year=Number(j.year||0)||0;if(q.title&&title){var a=norm(title),b=norm(q.title);if(a&&b&&a!==b&&a.indexOf(b)<0&&b.indexOf(a)<0)return false}if(q.mediaType==="movie"&&q.year){if(!year||Math.abs(year-Number(q.year))>1)return false}return true}
 function baseRow(q,j){var label=c.brand||"ArrowTV",row={name:label,title:label,provider:c.provider||"arrowtv",isDirect:true,headers:{"User-Agent":c.ua,"Referer":c.readerOrigin+"/","Origin":c.readerOrigin,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.mediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true};if(j&&typeof j==="object"){var st=s(j.title||j.name);if(st)row.niakvioIdentitySourceTitle=st;var sy=Number(j.year||0)||0;if(sy)row.niakvioIdentitySourceYear=sy}return row}
 function manifestOk(text){var t=s(text).replace(/^\uFEFF/,"").trim();return t.slice(0,7)==="#EXTM3U"}
+async function probeDirect(url,ref){try{var u=new URL(url,c.readerOrigin).toString();if(!/^https?:\/\//i.test(u)||!hostIs(u,"punkflix.net"))return null;var ctrl=null,tid=null;if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},Math.min(Number(c.timeout)||12000,6000))}
+var r=await g.fetch(u,{method:"GET",redirect:"follow",headers:{"User-Agent":c.ua,"Accept":"video/*,*/*","Range":"bytes=0-1023","Referer":c.readerOrigin+"/","Origin":c.readerOrigin},signal:ctrl?ctrl.signal:undefined});if(!r||!r.ok)return null;var ct=s(r.headers&&r.headers.get&&r.headers.get("content-type")).toLowerCase();var ebml=false;try{if(typeof r.arrayBuffer==="function"){var ab=await r.arrayBuffer(),raw=new Uint8Array(ab);ebml=raw.length>=4&&raw[0]===0x1a&&raw[1]===0x45&&raw[2]===0xdf&&raw[3]===0xa3}else if(typeof r.text==="function"){var tx=await r.text()||"";ebml=tx.length>=4&&tx.charCodeAt(0)===0x1a&&tx.charCodeAt(1)===0x45&&tx.charCodeAt(2)===0xdf&&tx.charCodeAt(3)===0xa3}}catch(_e){}
+if(!/^video\//.test(ct)&&!ebml)return null;return{url:s(r.url)||u,type:ct.indexOf("matroska")>=0||ebml?"mkv":(ct.indexOf("webm")>=0?"webm":"mp4")}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
 async function resolve(args,_ctx){
  var q=request(args);if(!q)return[];
  var out=[];
@@ -67,6 +70,13 @@ async function resolve(args,_ctx){
      var master=await req(hu,{ref:c.readerOrigin+"/",origin:c.readerOrigin});
      if(master&&master.ok&&manifestOk(master.text)){
       var row=baseRow(q,j);var jsonQuality=qualityFromJson(j);if(jsonQuality)row.quality=jsonQuality;row.language=langFromJson(j);row.url=hu;out.push(row);
+      var remux=s(j.stream.remux);
+      if(/^https?:\/\//i.test(remux)&&j.remux_playable!==false&&hostIs(remux,"punkflix.net")){
+        var dp=await probeDirect(remux,c.readerOrigin+"/");
+        if(dp){
+          var drow=baseRow(q,j);drow.quality=qualityFromJson(j)||"HD";drow.language=langFromJson(j);drow.url=dp.url;drow.type=dp.type;drow.format=dp.type;drow.container=dp.type;drow.server="Fichier original";drow.headers.Accept="video/*,*/*";out.push(drow);
+        }
+      }
      }
     }
    }

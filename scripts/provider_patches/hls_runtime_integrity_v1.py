@@ -314,7 +314,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     var body=cached?cached.body:await responseText(root),kind=playlistKind(body),base=root.url||String(stream.url||""),facts=null;
     if(kind==="invalid"||kind==="header_only")return {state:"invalid",reason:"playlist_"+kind};
     if(kind==="master"){
-      if(config.inspectMasterFacts)facts=masterFacts(body);
+      if(config.inspectMasterFacts)facts=masterFacts(body,base);
       var variants=variantUris(body,base),audio=audioUris(body,base);if(!variants.length)return {state:"invalid",reason:"master_without_variants"};
       var firstUnknown=null,firstInvalid=null;
       for(var vi=0;vi<variants.length;vi++){
@@ -340,7 +340,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
           var audioProof=await proveAudioRenditions(audio,stream,base);
           if(audioProof.state==="invalid")return audioProof;
           if(audioProof.state==="unknown"&&config.failClosedUnknown)return audioProof;
-          if(facts)childProof.facts=facts;return childProof
+          if(facts){childProof.facts=facts;childProof.masterBody=body;childProof.masterBase=base}return childProof
         }
         if(childProof.state==="invalid"){if(!firstInvalid)firstInvalid=childProof}
         else if(!firstUnknown)firstUnknown=childProof;
@@ -363,7 +363,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     }
     if(kind==="master"){
       var facts=config.inspectMasterFacts?masterFacts(body):null;
-      return stripCoreHlsProofBody(facts?enrichMasterFacts(stream,facts):stream);
+      return stripCoreHlsProofBody(facts?enrichMasterFacts(stream,facts,body,root.url||String(stream.url||"")):stream);
     }
     return stripCoreHlsProofBody(stream);
   }
@@ -425,6 +425,43 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
   function bandwidthLabel(value){var n=Number(value||0);if(!Number.isFinite(n)||n<=0)return"";if(n>=1000000){var mb=Math.round(n/100000)/10;return String(mb).replace(/\.0$/,"")+" Mbps max"}var kb=Math.round(n/1000);return kb?kb+" kbps max":""}
   function frameLabel(value){var n=Number(String(value||"").replace(",","."));if(!Number.isFinite(n)||n<=0)return"";var rounded=Math.round(n*1000)/1000;return String(rounded).replace(/\.0+$/,"")+" fps"}
   function rangeLabel(value){var v=clean(value).toUpperCase();return v==="HLG"?"HLG":v==="PQ"?"HDR":v==="SDR"?"SDR":""}
+  function fixedVariantPlaylistUrl(body,baseUrl,chosenIndex){
+    var text=clean(body);if(!text||!/#EXT-X-MEDIA\s*:/i.test(text))return "";
+    var lines=text.split(/\r?\n/),out=["#EXTM3U"],index=-1,chosenLine="",chosenUri="",sawMedia=false;
+    function absoluteUriAttrs(line){
+      return line.replace(/URI=(["'])([^"']+)\1/gi,function(all,quote,uri){
+        var abs=absolute(clean(uri),baseUrl);
+        return abs?("URI="+quote+abs+quote):all;
+      });
+    }
+    for(var i=0;i<lines.length;i++){
+      var line=clean(lines[i]);if(!line||/^#EXTM3U/i.test(line))continue;
+      if(/^#EXT-X-I-FRAME-STREAM-INF\s*:/i.test(line))continue;
+      if(/^#EXT-X-STREAM-INF\s*:/i.test(line)){
+        index++;
+        var uri="";
+        for(var j=i+1;j<lines.length;j++){
+          var next=clean(lines[j]);if(!next)continue;if(next.charAt(0)==="#")continue;
+          uri=absolute(next,baseUrl);break;
+        }
+        if(index===chosenIndex){chosenLine=line;chosenUri=uri}
+        continue;
+      }
+      if(line.charAt(0)==="#")continue; // variant URI lines are handled with their STREAM-INF
+      // Collect tags separately below; bare lines never belong in the mini-master.
+      lines[i]="";
+    }
+    if(!chosenLine||!chosenUri)return "";
+    for(var k=0;k<lines.length;k++){
+      var tag=clean(lines[k]);if(!tag)continue;
+      if(/^#EXT-X-MEDIA\s*:/i.test(tag)){sawMedia=true;out.push(absoluteUriAttrs(tag));continue}
+      if(/^#EXT-X-(?:VERSION|INDEPENDENT-SEGMENTS|SESSION-KEY|SESSION-DATA|KEY|START)\b/i.test(tag)){out.push(absoluteUriAttrs(tag));continue}
+    }
+    if(!sawMedia)return "";
+    out.push(chosenLine);
+    out.push(chosenUri);
+    return "data:application/vnd.apple.mpegurl;charset=utf-8,"+encodeURIComponent(out.join("\n"));
+  }
   function masterFacts(body,baseUrl){
     var lines=clean(body).split(/\r?\n/),variants=[],audioTracks=[],subtitleTracks=[],audioGroups={},subtitleGroups={},audioSeen={},subSeen={};
     function pushGroup(map,group,track){var key=clean(group);if(!key)return;if(!Array.isArray(map[key]))map[key]=[];map[key].push(track)}
@@ -464,10 +501,19 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     return{variantCount:variants.length,adaptiveResolution:resolutions.length>1,qualities:qualities,resolutions:resolutions,maxWidth:best.width,maxHeight:best.height,maxResolution:best.width&&best.height?best.width+"x"+best.height:"",maxQuality:masterQuality(best.height),maxBandwidth:best.bandwidth,fixedWidth:fixedResolution?best.width:0,fixedHeight:fixedResolution?best.height:0,fixedResolution:fixedResolution&&best.width&&best.height?best.width+"x"+best.height:"",fixedQuality:fixedResolution?masterQuality(best.height):"",bitrate:variants.length===1?bandwidthLabel(best.bandwidth):"",codec:videoCodecs.length===1?videoCodecs[0]:"",audioCodec:audioCodecs.length===1?audioCodecs[0]:"",frameRate:frameRates.length===1?frameRates[0]:"",hdr:hdrValues.length===1?hdrValues[0]:"",audioChannels:audioChannels,audioTracks:stableAudioTracks,subtitleTracks:stableSubtitleTracks,allAudioTracks:audioTracks,allSubtitleTracks:subtitleTracks,variantMatrix:matrix,rawCodecs:best.codecs};
   }
   function weakFact(value){return !clean(value)||/^(?:unknown|inconnu(?:e)?|n\/?a|none|null|undefined|auto|-+)$/i.test(clean(value))}
-  function enrichMasterFacts(stream,facts){
+  function enrichMasterFacts(stream,facts,masterBody,masterBaseUrl){
     if(!stream||!facts)return stream;
     var row=Object.assign({},stream),tracks=Array.isArray(facts.audioTracks)?facts.audioTracks:[],allTracks=Array.isArray(facts.allAudioTracks)?facts.allAudioTracks:[],subs=Array.isArray(facts.allSubtitleTracks)?facts.allSubtitleTracks:[];
-    row.hlsMasterVariantCount=Number(facts.variantCount)||0;row.hlsMasterVariantMatrix=Array.isArray(facts.variantMatrix)?facts.variantMatrix:[];row.hlsMasterQualities=Array.isArray(facts.qualities)?facts.qualities:[];row.hlsMasterResolutions=Array.isArray(facts.resolutions)?facts.resolutions:[];
+    row.hlsMasterVariantCount=Number(facts.variantCount)||0;row.hlsMasterQualities=Array.isArray(facts.qualities)?facts.qualities:[];row.hlsMasterResolutions=Array.isArray(facts.resolutions)?facts.resolutions:[];
+    var variantMatrix=Array.isArray(facts.variantMatrix)?facts.variantMatrix:[];
+    row.hlsMasterVariantMatrix=variantMatrix.map(function(entry,index){
+      var copy=Object.assign({},entry||{});
+      if(masterBody){
+        var fixed=fixedVariantPlaylistUrl(masterBody,masterBaseUrl||row.url||"",index);
+        if(fixed)copy.__nuvioFixedVariantMasterUrlV1=fixed;
+      }
+      return copy;
+    });
     if(facts.maxQuality)row.hlsMasterMaxQuality=facts.maxQuality;if(facts.maxResolution)row.hlsMasterMaxResolution=facts.maxResolution;if(Number(facts.maxBandwidth)>0)row.hlsMasterMaxBandwidth=Number(facts.maxBandwidth);
     if(facts.adaptiveResolution){
       if(!weakFact(row.quality)&&!clean(row.sourceQuality))row.sourceQuality=clean(row.quality);
@@ -605,7 +651,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
   }
   async function validateOrRecover(stream){
     var inspection=await inspectHls(String(stream.url||""),stream,headerValue(stream,"referer"));
-    if(inspection.state==="valid")return config.inspectMasterFacts&&inspection.facts?enrichMasterFacts(stream,inspection.facts):stream;
+    if(inspection.state==="valid")return config.inspectMasterFacts&&inspection.facts?enrichMasterFacts(stream,inspection.facts,inspection.body,inspection.url||String(stream.url||"")):stream;
     if(inspection.state==="unknown"&&!config.failClosedUnknown)return stream;
     if(inspection.state==="direct")return cloneRecovered(stream,inspection.url||String(stream.url||""),inspection.format||"mp4",headerValue(stream,"referer"));
     var recovered=await recover(stream,inspection);if(recovered)return recovered;
@@ -628,7 +674,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         if(proof.state==="invalid"||(proof.state==="unknown"&&config.failClosedUnknown)){
           return null;
         }
-        var output=config.inspectMasterFacts&&proof.facts?enrichMasterFacts(stream,proof.facts):stream;output=stripCoreHlsProofBody(output);if(proof.networkEvidence&&output&&typeof output==="object"){output=Object.assign({},output);output.__nuvioStreamNetworkEvidenceV1=proof.networkEvidence}return output;
+        var output=config.inspectMasterFacts&&proof.facts?enrichMasterFacts(stream,proof.facts,proof.masterBody,proof.masterBase):stream;output=stripCoreHlsProofBody(output);if(proof.networkEvidence&&output&&typeof output==="object"){output=Object.assign({},output);output.__nuvioStreamNetworkEvidenceV1=proof.networkEvidence}return output;
       }));
       var nativeFiltered=checks.filter(Boolean);
       if(Array.isArray(value))return nativeFiltered;

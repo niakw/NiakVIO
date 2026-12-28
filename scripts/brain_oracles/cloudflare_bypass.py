@@ -135,6 +135,7 @@ class CloudflareBypassFetcher:
         browser_enabled: bool = True,
         max_browser_fetches: int = 12,
         wait_ms: int = 12000,
+        force_browser: bool = False,
         service_url: str = "",
         base_fetcher: Callable[..., dict[str, Any]] = base_fetch,
         browser_fetch_fn: Callable[[str, dict[str, str], int], dict[str, Any] | None] | None = None,
@@ -144,6 +145,7 @@ class CloudflareBypassFetcher:
         self.browser_enabled = bool(browser_enabled)
         self.max_browser_fetches = max(0, int(max_browser_fetches))
         self.wait_ms = max(2000, min(int(wait_ms), 60000))
+        self.force_browser = bool(force_browser)
         self.service_url = str(service_url or os.environ.get("NIAKVIO_CF_BYPASS_SERVICE_URL") or "").strip().rstrip("/")
         self.base_fetcher = base_fetcher
         self.browser_fetch_fn = browser_fetch_fn
@@ -285,9 +287,11 @@ class CloudflareBypassFetcher:
             response = {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "error": "fetch_error"}
         if not self.browser_enabled or _is_media_binary(url):
             return response
-        if not is_cloudflare_challenge(response):
+        challenged = is_cloudflare_challenge(response)
+        if not challenged and not self.force_browser:
             return response
-        self.stats["cloudflareDetected"] += 1
+        if challenged:
+            self.stats["cloudflareDetected"] += 1
         if self.service_url:
             self.stats["browserAttempts"] += 1
             service = self._service_fetch(url)

@@ -225,4 +225,29 @@ const provider=require(process.argv[2]);
 })().catch(e=>{console.error(e);process.exit(1)});
 ''')
 
+run_case(anime_only, '''
+let calls=0;
+global.fetch=async(url)=>{
+  calls++;
+  if(!String(url).includes('/tv/60863?'))throw new Error('partial cache must refresh from TMDB: '+url);
+  return{ok:true,status:200,json:async()=>({
+    id:60863,title:'Akame ga Kill!',name:'Akame ga Kill!',original_language:'ja',
+    genres:[{id:16,name:'Animation'}],origin_country:['JP'],keywords:{results:[]}
+  })};
+};
+const provider=require(process.argv[2]);
+(async()=>{
+  globalThis.__nuvioTmdbMetadataCacheV1['tv:60863']={state:'ok',metadata:{
+    id:'60863',external_ids:{imdb_id:'tt3742982'},imdb_id:'tt3742982'
+  }};
+  for(const mediaType of ['anime','tv']){
+    const value=await provider.getStreams('60863',mediaType,1,1);
+    if(!Array.isArray(value)||!value.length||value[0].canonicalMediaType!=='anime'||value[0].mediaType!=='anime')
+      throw new Error('partial native cache suppressed anime provider: '+JSON.stringify(value));
+    if(value[0].degraded===true)throw new Error('partial native cache was trusted as degraded metadata');
+  }
+  if(calls!==1)throw new Error('partial cache refresh was not cached: '+calls);
+})().catch(e=>{console.error(e);process.exit(1)});
+''')
+
 print('global media resolver: runtime-only TMDB credentials, canonical anime provider ABI + explicit transport aliases, launch gate and deferred verification passed')
