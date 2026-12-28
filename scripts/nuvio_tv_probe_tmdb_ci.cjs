@@ -12,6 +12,8 @@ const Module = require('node:module');
 const { extractResponseVariantHints, quarantineChallengeVariantHints } = require('./response_variant_hints.cjs');
 const { challengeKind } = require('./provider_response_challenge.cjs');
 const { safeDiagnosticUrl } = require('./diagnostic_url_sanitizer.cjs');
+let createCloudflareNoAlpnFetch = () => null;
+try { ({ createCloudflareNoAlpnFetch } = require('./cloudflare_no_alpn_fetch.cjs')); } catch {}
 
 const key = String(process.env.TMDB_API_KEY || '').trim();
 const token = String(process.env.TMDB_ACCESS_TOKEN || '').trim();
@@ -177,6 +179,82 @@ try { fixture = JSON.parse(process.argv[3] || '{}'); } catch { fixture = {}; }
 // are redacted from evidence while provider request/response URLs and methods
 // remain visible. Bodies, cookies and request headers are never persisted.
 const originalFetch = globalThis.fetch;
+function clearanceCookieHeader(rawUrl, clearance) {
+  if (!clearance || typeof clearance !== 'object') return '';
+  const cookies = Array.isArray(clearance.cookies) ? clearance.cookies : [];
+  if (!cookies.length) return '';
+  let hostname = '', pathname = '/', protocol = 'https:';
+  try {
+    const parsed = new URL(String(rawUrl || ''));
+    hostname = parsed.hostname.toLowerCase();
+    pathname = parsed.pathname || '/';
+    protocol = parsed.protocol;
+  } catch { return ''; }
+  const pairs = [];
+  let bytes = 0;
+  for (const cookie of cookies.slice(0, 40)) {
+    if (!cookie || typeof cookie !== 'object') continue;
+    const name = String(cookie.name || '').trim();
+    const value = String(cookie.value || '').trim();
+    if (!name || !value || /[\r\n;,]/u.test(name + value)) continue;
+    const domain = String(cookie.domain || '').replace(/^\./, '').toLowerCase();
+    if (!domain) continue;
+    if (hostname !== domain && !hostname.endsWith('.' + domain)) continue;
+    if (cookie.secure === true && protocol !== 'https:') continue;
+    const cookiePath = String(cookie.path || '/');
+    if (cookiePath && cookiePath !== '/' && !(pathname === cookiePath || pathname.startsWith(cookiePath.replace(/\/$/, '') + '/'))) continue;
+    const pair = `${name}=${value}`;
+    if (bytes + pair.length > 4096) break;
+    pairs.push(pair);
+    bytes += pair.length + 2;
+  }
+  return pairs.join('; ');
+}
+function sourceProviderId(providerPath) {
+  try {
+    const head = fs.readFileSync(providerPath, 'utf8').slice(0, 8192);
+    const match = head.match(/NIAKVIO_PROVIDER_ID:([a-z0-9-]+)/i);
+    return match ? match[1].toLowerCase().replace(/_/g, '-') : '';
+  } catch { return ''; }
+}
+function loadProviderClearance(providerPath) {
+  const rawPath = String(process.env.NUVIO_CLOUDFLARE_CLEARANCE_FILE || '').trim();
+  try { delete process.env.NUVIO_CLOUDFLARE_CLEARANCE_FILE; } catch {}
+  if (!rawPath) return null;
+  try {
+    const payload = JSON.parse(fs.readFileSync(rawPath, 'utf8'));
+    const rows = payload && typeof payload === 'object' && payload.providers && typeof payload.providers === 'object' ? payload.providers : {};
+    const target = sourceProviderId(providerPath);
+    if (!target) return null;
+    for (const key of Object.keys(rows)) {
+      if (String(key || '').trim().toLowerCase().replace(/_/g, '-') !== target) continue;
+      const row = rows[key];
+      return row && typeof row === 'object' && row.status === 'cleared' ? row : null;
+    }
+  } catch {}
+  return null;
+}
+const providerClearance = loadProviderClearance(providerPath);
+const providerClearanceUserAgent = providerClearance && typeof providerClearance.userAgent === 'string'
+  ? providerClearance.userAgent.trim() : '';
+const clearedNoAlpnFetch = providerClearance ? createCloudflareNoAlpnFetch() : null;
+function applyProviderClearance(input, init) {
+  if (!providerClearance) return init;
+  try {
+    const rawUrl = typeof input === 'string' || input instanceof URL ? String(input) : (input && input.url) || '';
+    const headers = new Headers((input && typeof input === 'object' && input.headers) ? input.headers : {});
+    new Headers((init && init.headers) || {}).forEach((value, key) => headers.set(key, value));
+    if (providerClearanceUserAgent) {
+      headers.set('User-Agent', providerClearanceUserAgent);
+      if (!headers.has('Connection')) headers.set('Connection', 'close');
+    }
+    if (!headers.has('Cookie')) {
+      const cookie = clearanceCookieHeader(rawUrl, providerClearance);
+      if (cookie) headers.set('Cookie', cookie);
+    }
+    return { ...(init && typeof init === 'object' ? init : {}), headers };
+  } catch { return init; }
+}
 const trace = [];
 let tmdbAttemptCount = 0;
 const tmdbFailures = [];
@@ -355,10 +433,22 @@ if (typeof originalFetch === 'function') {
         effectiveInit = { ...baseInit, signal: AbortSignal.timeout(effectiveTimeoutMs) };
       }
     }
-    const url = safeUrl(typeof input === 'string' || input instanceof URL ? input : input?.url);
+    const requestUrlRaw = typeof input === 'string' || input instanceof URL ? String(input) : (input?.url || '');
+    const url = safeUrl(requestUrlRaw);
     const method = String(init?.method || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase().slice(0, 12);
+    let preparedInit = effectiveInit;
+    let routedFetch = originalFetch;
     try {
-      const response = await originalFetch.call(this, input, effectiveInit);
+      preparedInit = applyProviderClearance(input, effectiveInit);
+      let requestHostname = '';
+      try { requestHostname = new URL(requestUrlRaw).hostname.toLowerCase(); } catch {}
+      if (providerClearance && providerClearanceUserAgent && clearedNoAlpnFetch
+        && requestHostname && requestHostname !== TMDB_METADATA_HOST) {
+        routedFetch = clearedNoAlpnFetch;
+      }
+    } catch {}
+    try {
+      const response = await routedFetch.call(this, input, preparedInit);
       let contentType = '';
       let challenge = '';
       let responseShape = null;
@@ -415,7 +505,7 @@ if (typeof originalFetch === 'function') {
         url: safeUrl(url, contentType),
         response_url: safeUrl(response?.url || url, contentType),
         method,
-        request_headers: safeReplayRequestHeaders(input, effectiveInit),
+        request_headers: safeReplayRequestHeaders(input, preparedInit),
         status,
         content_type: contentType,
         challenge,
@@ -440,7 +530,7 @@ if (typeof originalFetch === 'function') {
       const failure = fetchFailureDetails(error);
       trace.push({
         url: safeUrl(url), response_url: '', method,
-        request_headers: safeReplayRequestHeaders(input, effectiveInit),
+        request_headers: safeReplayRequestHeaders(input, preparedInit),
         status: 0, duration_ms: Date.now() - started,
         error: failure.name,
         ...(failure.code ? { error_code: failure.code } : {}),

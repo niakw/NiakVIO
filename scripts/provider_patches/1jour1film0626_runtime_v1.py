@@ -2,6 +2,7 @@
 """1jour1film0626 runtime Lego (WP REST -> admin-ajax -> reader/vidara HLS).
 
 Representative chains:
+Search: WordPress /?s={query} (HTML fallback when WP REST search is empty).
 Movie: WP /wp-json/wp/v2/movies -> admin-ajax doo_player_ajax (type=movie)
 -> source reader (cetaitmieuxavant.website) vpm_get_sources -> vidara server
 -> /api/stream -> HLS master.
@@ -46,7 +47,29 @@ function request(args){var first=args&&args[0],obj=first&&typeof first==="object
 }
 async function metadata(q){var md=q.metadata;if(md&&md.state==="ok"&&md.metadata)md=md.metadata;if(md&&typeof md==="object"&&Object.keys(md).length)return md;try{var fn=g&&g.__nuvioCoreGetTmdbDataV1;if(typeof fn==="function"){var ns=q.mediaType==="movie"?"movie":"tv";var r=await fn({tmdbId:q.tmdbId,mediaType:ns,tmdbNamespace:ns,season:q.season,episode:q.episode});if(r&&r.metadata)return r.metadata;if(r&&typeof r==="object"&&!r.state)return r}}catch(_e){}return{}}
 async function wpJson(path){var r=await req(c.base+path,{ref:c.base+"/",json:true});if(!r||!r.ok)return null;try{return JSON.parse(r.text||"")}catch(_e){return null}}
+async function wpSearchHtml(query,kind){
+ var r=await req(c.base+"/?s="+encodeURIComponent(query),{ref:c.base+"/"});if(!r||!r.ok||!r.text)return[];
+ var out=[],seen={},baseOrigin="";try{baseOrigin=new URL(c.base).origin}catch(_e){}
+ var re=/<a\b([^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*)>([\s\S]*?)<\/a>/gi,m;
+ while((m=re.exec(r.text||""))!==null&&out.length<12){
+  var rawHref=htmlDecode(m[2]),inner=m[3]||"";
+  var titleM=/class\s*=\s*["'][^"']*(?:search-card__title|card__title|entry-title|post-title)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|h[1-6]|span|a)>/i.exec(inner);
+  var rawLabel=titleM?titleM[1]:((/<(?:h[1-6]|strong)\b[^>]*>([\s\S]{1,300}?)<\/(?:h[1-6]|strong)>/i.exec(inner)||[])[1]||inner);
+  var label=htmlDecode(s(rawLabel).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim());
+  if(!label)continue;
+  var abs="";try{abs=new URL(rawHref,r.url||c.base).toString()}catch(_e){continue}
+  var p;try{p=new URL(abs)}catch(_e){continue}
+  if(baseOrigin&&p.origin!==baseOrigin)continue;
+  var path=p.pathname.toLowerCase();
+  var pathOk=kind==="movie"?/^\/(?:film|films|movie|movies)\//.test(path):/^\/(?:serie|series|tv|tvshow|tvshows)\//.test(path);
+  if(!pathOk||seen[abs])continue;seen[abs]=1;
+  var parts=p.pathname.replace(/\/+$/,"").split("/").filter(Boolean),slug=parts.length?parts[parts.length-1]:"";
+  out.push({id:"",slug:slug,title:label,link:abs});
+ }
+ return out;
+}
 function renderedTitle(x){return s(x&&x.title&&(x.title.rendered||x.title))}
+function nameMatch(value,names){var n=norm(value);if(!n)return"";for(var i=0;i<names.length;i++){if(norm(names[i])===n)return names[i]}for(var j=0;j<names.length;j++){var w=norm(names[j]);if(w.length>=3&&(" "+n+" ").indexOf(" "+w+" ")>=0)return names[j]}return""}
 async function adminAjax(fields){var body="action=doo_player_ajax&post="+encodeURIComponent(fields.post)+"&nume="+encodeURIComponent(fields.nume)+"&type="+encodeURIComponent(fields.type);var r=await req(c.base+"/wp-admin/admin-ajax.php",{method:"POST",body:body,form:true,ajax:true,ref:c.base+"/",origin:c.base,json:true});if(!r||!r.ok)return"";try{var j=JSON.parse(r.text||"");return s(j&&j.embed_url)}catch(_e){return""}}
 async function readerVidara(readerUrl,sourceTitle,year){
  var page=await req(readerUrl,{ref:c.base+"/"});if(!page||!page.ok||!page.text)return"";
@@ -130,13 +153,14 @@ async function resolve(args,_ctx){
   var mov=null,srcTitle="";
   for(var qi=0;qi<names.length&&!mov;qi++){
    var list=await wpJson("/wp-json/wp/v2/movies?search="+encodeURIComponent(names[qi])+"&per_page=10&_fields=id,slug,title,link");
+   if(!Array.isArray(list)||!list.length)list=await wpSearchHtml(names[qi],"movie");
    if(!Array.isArray(list))continue;
-   for(var i=0;i<list.length;i++){var t=renderedTitle(list[i]);for(var j=0;j<names.length;j++){if(norm(t)===norm(names[j])){mov=list[i];srcTitle=t;break}}if(mov)break}
+   for(var i=0;i<list.length;i++){var t=renderedTitle(list[i]),matched=nameMatch(t,names);if(matched){mov=list[i];srcTitle=t||matched;break}}
   }
   if(!mov)return[];
   var embed="";
   if(mov.link){var mp=await req(s(mov.link),{ref:c.base+"/"});if(mp&&mp.ok&&mp.text){var vm=/<iframe\b[^>]{0,1200}?\bsrc\s*=\s*["']([^"']*vidfast\.(?:pro|to|vc)\/[^"']+)["']/i.exec(mp.text);if(vm){try{var ve=new URL(htmlDecode(vm[1]),mp.url||mov.link),pm=/\/movie\/(\d+)(?:\/|$)/i.exec(ve.pathname);if(pm&&pm[1]===q.tmdbId&&ve.protocol==="https:")embed=ve.toString()}catch(_e){embed=""}}}}
-  if(!embed)embed=await adminAjax({post:mov.id,nume:1,type:"movie"});if(!/^https?:\/\//i.test(embed))return[];
+  if(!embed&&mov.id)embed=await adminAjax({post:mov.id,nume:1,type:"movie"});if(!/^https?:\/\//i.test(embed))return[];
   var vfRows=await vidfastFromEmbed(embed,q,srcTitle,year);if(vfRows&&vfRows.length)return vfRows;
   var found=await readerVidara(embed,srcTitle,year);if(!found)return[];
   var hls=await vidaraHls(found.embedUrl);if(!hls)return[];
@@ -145,8 +169,9 @@ async function resolve(args,_ctx){
  var seriesTitle="";
  for(var si=0;si<names.length&&!seriesTitle;si++){
   var shows=await wpJson("/wp-json/wp/v2/tvshows?search="+encodeURIComponent(names[si])+"&per_page=10&_fields=id,slug,title");
+  if(!Array.isArray(shows)||!shows.length)shows=await wpSearchHtml(names[si],"tv");
   if(!Array.isArray(shows))continue;
-  for(var k=0;k<shows.length;k++){var st=renderedTitle(shows[k]);for(var n=0;n<names.length;n++){if(norm(st)===norm(names[n])){seriesTitle=st;break}}if(seriesTitle)break}
+  for(var k=0;k<shows.length;k++){var st=renderedTitle(shows[k]),matched=nameMatch(st,names);if(matched){seriesTitle=st||matched;break}}
  }
  if(!seriesTitle)return[];
  var seasonTag="s"+String(q.season).padStart(2,"0")+"e"+String(q.episode).padStart(2,"0");
@@ -198,7 +223,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         wrapper,
         data={
             "runtime": payload,
-            "discovery": "wp-rest-source-catalogue-exact-title",
+            "searchRoute": "/?s={query}",
+            "discovery": "wp-rest-source-catalogue-exact-title + wordpress /?s= search fallback",
             "sourceIdentity": "wp movies/tvshows/episodes/seasons + reader title year",
             "reader": "WP page vidfast iframe -> enc-dec VidFast resolver; fallback admin-ajax doo_player_ajax -> reader vpm_get_sources or vidara embed -> /api/stream HLS",
             "identityAuthority": "provider-source-catalogue-movie-v1 / provider-source-coordinate-v1",

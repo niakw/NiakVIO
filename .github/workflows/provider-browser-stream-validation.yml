@@ -1,0 +1,89 @@
+name: Provider Browser Stream Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      providers:
+        description: Optional comma-separated provider ids (default all failed providers)
+        required: false
+        default: ""
+        type: string
+      limit:
+        description: Optional maximum provider count (0 means all)
+        required: false
+        default: "0"
+        type: string
+      workers:
+        description: Concurrent browser sessions (1-6)
+        required: false
+        default: "2"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/triggers/provider-browser-stream-validation'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-stream-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+
+      - name: Verify browser availability and run browser stream fixture test
+        env:
+          NIAKVIO_REQUIRE_BROWSER_STREAM_TEST: "1"
+        run: |
+          set -euo pipefail
+          browser="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$browser" ]; then
+            echo "no Chromium browser found on runner" >&2
+            exit 1
+          fi
+          "$browser" --version
+          export NIAKVIO_BROWSER_BIN="$browser"
+          python3 tests/provider_browser_stream_validation_test.py
+          python3 tests/provider_census_local_exact_probe_alignment_test.py
+
+      - name: Validate failing providers with real browser streams
+        env:
+          TARGET_PROVIDERS: ${{ inputs.providers || '' }}
+          LIMIT: ${{ inputs.limit || '0' }}
+          WORKERS: ${{ inputs.workers || '2' }}
+        run: |
+          set -euo pipefail
+          browser="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          export NIAKVIO_BROWSER_BIN="$browser"
+          python3 scripts/run_browser_stream_validation_census.py \
+            --report automation/provider-census-local-exact-probe-latest.json \
+            --proofs automation/provider-browser-stream-proofs.json \
+            --merged-report automation/provider-census-local-exact-probe-browser-validated.json \
+            --providers "${TARGET_PROVIDERS:-}" \
+            --limit "${LIMIT:-0}" \
+            --workers "${WORKERS:-2}" \
+            --wait-ms 12000
+          python3 scripts/render_provider_census_status.py \
+            automation/provider-census-local-exact-probe-browser-validated.json \
+            --local-exact-probe \
+            --output PROVIDER_CENSUS_STATUS.browser-validated.md
+
+      - name: Upload browser validation evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: provider-browser-stream-validation-${{ github.run_id }}
+          path: |
+            automation/provider-browser-stream-proofs.json
+            automation/provider-census-local-exact-probe-browser-validated.json
+            PROVIDER_CENSUS_STATUS.browser-validated.md
+          if-no-files-found: warning

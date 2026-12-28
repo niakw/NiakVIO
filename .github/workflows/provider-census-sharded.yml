@@ -336,7 +336,7 @@ jobs:
             test -n "$providers"
             args+=(--provider "$providers")
           fi
-          python scripts/audit_provider_quick_yield.py "${args[@]}"
+          python scripts/run_with_cloudflare_clearance.py --provider 1jour1film0626 -- python scripts/audit_provider_quick_yield.py "${args[@]}"
 
       - name: Upload shard
         if: always()

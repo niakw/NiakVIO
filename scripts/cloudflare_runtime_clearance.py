@@ -84,6 +84,20 @@ def provider_needs_cloudflare_bypass(
     return normalize_blocker_class(evidence_row.get("blockerClass") or evidence_row.get("class")) == "cloudflare-challenge"
 
 
+def clearance_requires_cookies(
+    provider_id: object,
+    *,
+    overrides: dict[str, Any] | None = None,
+) -> bool:
+    """Require a browser-issued cookie instead of accepting a UA-only pass."""
+    provider = canon(provider_id)
+    if not provider:
+        return False
+    overrides = overrides if isinstance(overrides, dict) else _load_json(OVERRIDES_PATH)
+    patch = (overrides.get("provider_patches") or {}).get(provider)
+    return isinstance(patch, dict) and patch.get("cloudflare_clearance_require_cookies") is True
+
+
 def clearance_target_urls(
     provider_id: object,
     *,
@@ -271,6 +285,7 @@ def acquire_cloudflare_clearance(
     targets = clearance_target_urls(provider, overrides=overrides, hubs=hubs)
     if not site or not targets:
         return {"status": "no-site", "provider": provider}
+    require_cookies = clearance_requires_cookies(provider, overrides=overrides)
     fetcher = None
     challenge_check = None
     previous_user_agent = os.environ.get("NIAKVIO_CF_USER_AGENT")
@@ -290,6 +305,7 @@ def acquire_cloudflare_clearance(
                 timeout=timeout,
                 wait_ms=wait_ms,
                 max_browser_fetches=max_browser_fetches,
+                force_browser=require_cookies,
             )
             challenge_check = is_cloudflare_challenge
         fetch = getattr(fetcher, "fetch", fetcher)
@@ -362,6 +378,13 @@ def acquire_cloudflare_clearance(
         if len(user_agent) > 512 or any(ch in user_agent for ch in "\r\n"):
             user_agent = ""
         if not cookies:
+            if require_cookies:
+                return {
+                    "status": "no-cookies",
+                    "provider": provider,
+                    "siteUrl": site,
+                    "reason": "required_cookie_missing",
+                }
             # Some protected origins allow the proven TV User-Agent through
             # without issuing cookies. The current fetch already used that UA
             # and reached real content, so hand only the UA to provider workers.

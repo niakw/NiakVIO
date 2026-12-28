@@ -5,10 +5,14 @@ TMDB id (plus S/E for episodic lanes) -> GET scrapper.rivestream.app/api/provide
 -> GET /api/provider?provider=<mirror>&id=<tmdbId>[&season=&episode=] -> declared
 HLS targets. Sources wrapped by the site's `cors.corsflix.net/m3u8?url=` proxy
 are unwrapped to their direct target URL, keeping only the bounded playback
-headers declared by the wrapper. Every stream is fetched and must answer with a
-real `#EXTM3U` manifest before it is returned. Identity is bound to the exact
-TMDB catalogue title/year (movie) or title + S/E (episodic); no fabricated
-identity.
+headers declared by the wrapper. Placeholder URLs are skipped before fetch and
+manifest verifications run concurrently. Stream labels include the catalogue
+title (+ year or S/E) so Core identity guards can correlate them instead of
+dropping brand-only labels. The mirror batch and the number of verified
+candidates are bounded so series with many mirror rows stay inside the worker
+fetch budget and Core can still validate the returned HLS streams. Identity is
+bound to the exact TMDB catalogue title/year (movie) or title + S/E (episodic);
+no fabricated identity.
 """
 from __future__ import annotations
 
@@ -65,6 +69,7 @@ function placeholderHls(text,url){var value=s(text).replace(/^[\s\uFEFF]+/,"");i
  var re=/#EXTINF\s*:\s*([0-9]+(?:\.[0-9]+)?)/gi,m,total=0,count=0;while((m=re.exec(value))!==null){var n=Number(m[1]);if(Number.isFinite(n)&&n>0){total+=n;count++}}
  if(!count)return false;var finite=/#EXT-X-ENDLIST(?:\s|$)/i.test(value)||/#EXT-X-PLAYLIST-TYPE\s*:\s*VOD\b/i.test(value);
  if(finite)return total<60;if(/#EXT-X-(?:PROGRAM-DATE-TIME|SERVER-CONTROL|PART|SKIP)\s*:/i.test(value))return false;return count<=3&&total<30}
+function placeholderUrl(url){return /\/(?:bumper|promo|placeholder|offline)(?:[._-][a-z0-9-]+)?\.(?:m3u8?|mp4)(?:[?#]|$)/i.test(s(url))}
 async function verify(url,hdrs){var r=await get(url,hdrs,Math.min(Number(c.timeout)||8000,8000));if(!r||!r.ok||!r.text)return false;
  var body=s(r.text);if(/mpegurl|m3u/i.test(body.slice(0,64))||/^[\s\uFEFF]*#EXTM3U/i.test(body))return !placeholderHls(body,r.url||url);
  return /\.(?:m3u8|mp4|mkv|webm)(?:$|\?)/i.test(url)&&body.length>0&&!/\/(?:bumper|promo|placeholder|offline)(?:[._-][a-z0-9-]+)?\.(?:m3u8?|mp4)(?:[?#]|$)/i.test(url)}
@@ -87,7 +92,7 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
  var aliases=[md&&md.title,md&&md.name,md&&md.original_title,md&&md.original_name].map(norm).filter(Boolean);
  var wantYear=year(md);if(q.transport==="movie"&&(wantYear<1900||wantYear>2099))return[];
  var base=s(c.base).replace(/\/+$/,"");var providers=await providerList();if(!providers.length)return[];
- var out=[],seenUrl={},maxProviders=Math.min(Number(c.maxProviders)||40,providers.length),maxStreams=Number(c.maxStreams)||40;
+ var out=[],seenUrl={},maxProviders=Math.min(Number(c.maxProviders)||7,providers.length),maxStreams=Number(c.maxStreams)||40,maxCandidates=Math.min(Number(c.maxCandidates)||5,maxStreams);
  function providerUrl(provider){
   var api=base+"/api/provider?provider="+encodeURIComponent(provider)+"&id="+encodeURIComponent(q.tmdbId);
   if(q.transport==="tv")api+="&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode));
@@ -99,21 +104,30 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
   return{provider:provider,rows:sourceRows(j.data)};
  }
  var providerResults=await Promise.all(providers.slice(0,maxProviders).map(fetchProviderRows));
- for(var pi=0;pi<providerResults.length&&out.length<maxStreams;pi++){
+ var candidates=[];
+ for(var pi=0;pi<providerResults.length&&candidates.length<maxCandidates;pi++){
   var provider=providerResults[pi].provider,rows=providerResults[pi].rows;if(!rows.length)continue;
-  for(var ri=0;ri<rows.length&&out.length<maxStreams;ri++){
+  for(var ri=0;ri<rows.length&&candidates.length<maxCandidates;ri++){
    var row=rows[ri];var u=unwrap(row.raw);if(!u||seenUrl[u.url])continue;seenUrl[u.url]=1;
-   var hd=headers(u.extra);if(!u.extra["Referer"]&&!u.extra["Origin"]&&/vpn84|bigbang|bright67|vidnest/i.test(u.url)){/* keep site referer */}
-   var ok=await verify(u.url,hd);if(!ok)continue;
-   var y=wantYear;var label=(s(c.brand)||"Rive")+" | "+(s(row.source)||provider);
-   var stream={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:row.quality,language:"VO",url:u.url,headers:hd,sourceProvider:s(row.source)||provider,sourceName:s(row.source)||provider,server:s(row.source)||provider,niakvioPresentationOnly:true};
-   if(q.transport==="movie"){
-    stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentitySourceYear=String(y);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie";
-   }else{
-    stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentityMediaType=q.semantic==="anime"?"anime":"tv";stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;
-   }
-   out.push(stream);
+   if(placeholderUrl(u.url))continue;
+   candidates.push({provider:provider,row:row,u:u,hd:headers(u.extra)});
   }
+ }
+ var checks=await Promise.all(candidates.map(function(x){return verify(x.u.url,x.hd).then(function(ok){return !!ok}).catch(function(){return false})}));
+ function pad2(v){var x=String(v);return x.length<2?"0"+x:x}
+ var identityTag=want+(wantYear?" ("+String(wantYear)+")":"")+(q.transport==="tv"?" - S"+pad2(q.season)+"E"+pad2(q.episode):"");
+ for(var ci=0;ci<candidates.length&&out.length<maxStreams;ci++){
+  if(!checks[ci])continue;
+  var item=candidates[ci];provider=item.provider;row=item.row;u=item.u;
+  var hd=item.hd,y=wantYear,sourceName=s(row.source)||provider;
+  var label=identityTag+" | "+(s(c.brand)||"Rive")+(sourceName?" | "+sourceName:"");
+  var stream={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:row.quality,language:"VO",url:u.url,headers:hd,sourceProvider:sourceName,sourceName:sourceName,server:sourceName,niakvioPresentationOnly:true};
+  if(q.transport==="movie"){
+   stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentitySourceYear=String(y);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie";
+  }else{
+   stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentityMediaType=q.semantic==="anime"?"anime":"tv";stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;
+  }
+  out.push(stream);
  }
  return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:s(c.providerId),resolve:resolve}}catch(_e){}
@@ -141,9 +155,10 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
         "timeout": int(cfg.get("timeout_ms") or 9000),
-        "providerTimeout": int(cfg.get("provider_timeout_ms") or 4500),
+        "providerTimeout": int(cfg.get("provider_timeout_ms") or 5000),
         "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
-        "maxProviders": max(int(cfg.get("max_providers") or 16), 1),
+        "maxCandidates": max(1, min(int(cfg.get("max_candidates") or 5), 40)),
+        "maxProviders": max(int(cfg.get("max_providers") or 7), 1),
         "fallbackProviders": list(cfg.get("fallback_providers") or DEFAULT_PROVIDERS),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
@@ -159,6 +174,9 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "terminal": "direct HLS target (cors.corsflix.net wrapper unwrapped)",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,
+            "streamLabels": "catalogue title (+year/SxE) | brand | mirror",
+            "verification": "concurrent #EXTM3U manifest checks; placeholder URLs skipped before fetch",
+            "candidateCap": "maxCandidates (default 5) bounds verified rows for series fetch budgets",
         },
     )
 

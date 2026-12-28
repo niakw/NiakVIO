@@ -3382,7 +3382,7 @@
         "1jour1film1226.cfd": "1jour1film1226c.cyou"
       },
       "learned_routes": [
-        "/index.php?do=search&subaction=search&story={query}"
+        "/?s={query}"
       ],
       "manifest_overrides": {
         "disabledPlatforms": []
@@ -3392,7 +3392,9 @@
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
         "NIAKVIO_1JOUR1FILM0626_RUNTIME_V1: WP REST /wp-json/wp/v2 movies|tvshows|seasons|episodes -> admin-ajax doo_player_ajax -> reader vpm_get_sources (movies) or vidara embed (tv) -> /api/stream HLS. Movies use source title+reader year (provider-source-catalogue-movie-v1); episodes use source series title+S/E (provider-source-coordinate-v1).",
-        "BROWSER_ORACLE_2026_12_27: current domain follows the 1jour1film1026.monster landing chain to 1jour1film1226c.cyou; WP REST and doo_player_ajax verified, movie page serves a vidfast.pro iframe, TV doo_player_ajax returns the reader embed; VidFast resolution uses enc-dec.app with a bounded VidFast clearance target."
+        "BROWSER_ORACLE_2026_12_27: current domain follows the 1jour1film1026.monster landing chain to 1jour1film1226c.cyou; WP REST and doo_player_ajax verified, movie page serves a vidfast.pro iframe, TV doo_player_ajax returns the reader embed; VidFast resolution uses enc-dec.app with a bounded VidFast clearance target.",
+        "2026-12-27: declared search route switched to WordPress /?s={query}; runtime keeps WP REST catalogue search with a /?s= HTML search fallback.",
+        "2026-12-27: clearance Cloudflare explicite pour la recherche /?s= (et WP REST) et vidfast.pro; le navigateur doit fournir un cookie (cf_clearance), sinon echec ferme. Le probe exact et le probe census transmettent la clearance au worker."
       ],
       "official_hub": null,
       "official_site": "https://1jour1film1226c.cyou",
@@ -3437,8 +3439,10 @@
         "requires_tmdb_before_run": false
       },
       "cloudflare_clearance_urls": [
+        "https://1jour1film1226c.cyou/?s=interstellar",
         "https://vidfast.pro/"
-      ]
+      ],
+      "cloudflare_clearance_require_cookies": true
     },
     "4khdhub": {
       "activation_eligible": false,
@@ -16304,7 +16308,8 @@
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
-        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: scrapper.rivestream.app /api/providers -> /api/provider TMDB id -> direct HLS (cors wrapper unwrapped), strict movie title/year and episodic S/E identity."
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: scrapper.rivestream.app /api/providers -> /api/provider TMDB id -> direct HLS (cors wrapper unwrapped), strict movie title/year and episodic S/E identity.",
+        "2026-12-27: bounded first 7 mirrors and 5 verified candidates, concurrent manifest verification, placeholder mirror URLs skipped before fetch, stream labels include catalogue title (+year/SxE) so Core identity keeps responding sources."
       ],
       "official_hub": null,
       "official_site": "https://www.rivestream.app",
@@ -16327,8 +16332,10 @@
           "api_base": "https://scrapper.rivestream.app",
           "site": "https://www.rivestream.app",
           "timeout_ms": 9000,
+          "provider_timeout_ms": 5000,
           "max_streams": 40,
-          "max_providers": 16
+          "max_candidates": 5,
+          "max_providers": 7
         }
       }
     },

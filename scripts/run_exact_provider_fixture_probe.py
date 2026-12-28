@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,27 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKER = ROOT / "scripts" / "provider_worker.cjs"
 CATALOG = ROOT / "provider_catalog.json"
 MANIFESTS = (ROOT / "manifest.json", ROOT / "vf" / "manifest.json")
+
+
+def load_provider_clearance(provider_id: str) -> dict[str, Any] | None:
+    """Load the private bounded clearance written by run_with_cloudflare_clearance.py."""
+    raw = str(os.environ.get("NUVIO_CLOUDFLARE_CLEARANCE_FILE") or "").strip()
+    if not raw:
+        return None
+    try:
+        payload = json.loads(Path(raw).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    rows = payload.get("providers") if isinstance(payload, dict) else None
+    if not isinstance(rows, dict):
+        return None
+    target = provider_id.strip().casefold().replace("_", "-")
+    for key, row in rows.items():
+        if str(key or "").strip().casefold().replace("_", "-") != target:
+            continue
+        if isinstance(row, dict) and row.get("status") == "cleared":
+            return row
+    return None
 
 
 def load_catalog_provider(provider_id: str) -> tuple[dict[str, Any], Path]:
@@ -135,6 +157,7 @@ def main() -> int:
         raise SystemExit("fixture requires tmdbId and mediaType")
 
     record, provider_path = load_catalog_provider(args.provider)
+    clearance = load_provider_clearance(args.provider)
     context = {
         "fixtureMetadata": fixture,
         "locale": "fr-FR",
@@ -152,6 +175,9 @@ def main() -> int:
             "maxRedirects": 5,
         },
     }
+    if clearance:
+        context["cloudflareClearance"] = clearance
+        context["cloudflareNoAlpnTransport"] = True
     proc = subprocess.run(
         [
             "node",
