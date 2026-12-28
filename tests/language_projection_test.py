@@ -129,11 +129,28 @@ with tempfile.TemporaryDirectory() as tmp:
         identity = " ".join(str(row.get(key) or "").casefold() for key in ("id", "name"))
         return anime_only or "anim" in identity
 
+    def without_anime_capability(row):
+        copied = dict(row)
+        copied["supportedTypes"] = [
+            value for value in row.get("supportedTypes", [])
+            if str(value).strip().casefold() != "anime"
+        ]
+        if isinstance(row.get("canonicalSupportedTypes"), list):
+            canonical = [
+                value for value in row["canonicalSupportedTypes"]
+                if str(value).strip().casefold() != "anime"
+            ]
+            if canonical:
+                copied["canonicalSupportedTypes"] = canonical
+            else:
+                copied.pop("canonicalSupportedTypes", None)
+        return copied
+
     expected_no_anime = {
         "name": "Projection fixture — Without anime providers",
         "version": "1.2.3",
         "scrapers": [
-            {**row, "filename": "../" + row["filename"]}
+            without_anime_capability({**row, "filename": "../" + row["filename"]})
             for row in manifest["scrapers"]
             if not excluded(row)
         ],
@@ -141,7 +158,7 @@ with tempfile.TemporaryDirectory() as tmp:
     expected_vf_no_anime = {
         "name": "Projection fixture — VF uniquement — Without anime providers",
         "version": "1.2.3",
-        "scrapers": [row for row in expected_vf["scrapers"] if not excluded(row)],
+        "scrapers": [without_anime_capability(row) for row in expected_vf["scrapers"] if not excluded(row)],
     }
     no_anime_path = no_anime_dir / "manifest.json"
     vf_no_anime_path = vf_no_anime_dir / "manifest.json"

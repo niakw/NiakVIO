@@ -158,10 +158,25 @@ def projection_manifest_name(
     return f"{name} — {suffix}" if suffix else name
 
 
+def no_anime_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """Keep a mixed provider but remove anime from its declared capabilities."""
+    copied = nested_entry(entry)
+    for key in ("supportedTypes", "canonicalSupportedTypes"):
+        raw = copied.get(key)
+        if not isinstance(raw, list):
+            continue
+        values = [value for value in raw if str(value).strip().casefold() != "anime"]
+        if values or key == "supportedTypes":
+            copied[key] = values
+        else:
+            copied.pop(key, None)
+    return copied
+
+
 def build_no_anime_manifest(source: dict[str, Any], name_suffix: str = "Without anime providers") -> dict[str, Any]:
-    """Copy a manifest while removing providers matching the deterministic anime filter."""
+    """Copy a manifest without anime providers and without anime capabilities."""
     entries = [
-        nested_entry(entry)
+        no_anime_entry(entry)
         for entry in source.get("scrapers", [])
         if isinstance(entry, dict) and not excluded_from_no_anime(entry)
     ]
