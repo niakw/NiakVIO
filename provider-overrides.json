@@ -12625,7 +12625,15 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/moiflix_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/moiflix_runtime_v1.py": {
+          "base": "https://moiflix.fans"
+        }
+      }
     },
     "moviebite": {
       "capability": "mixed_embed_resolver",
@@ -16207,7 +16215,8 @@
         "purstream.mx": "purstream.ad"
       },
       "provider_lego_scripts": [
-        "scripts/provider_patches/purstream_identity_v1.py"
+        "scripts/provider_patches/purstream_identity_v1.py",
+        "scripts/provider_patches/purstream_runtime_v1.py"
       ]
     },
     "rarefilmm": {
@@ -20052,7 +20061,16 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/voirserie_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/voirserie_runtime_v1.py": {
+          "base": "https://voirserie.shop",
+          "host": "voirserie.shop"
+        }
+      }
     },
     "vostfree": {
       "activation_eligible": false,
@@ -21255,17 +21273,15 @@
       ],
       "provider_lego_options": {
         "scripts/provider_patches/vidnest_runtime_v1.py": {
-          "api_base": "https://first.vidnest.fun",
-          "proxy_url": "https://vidnest.animanga.fun/proxy",
-          "decrypt_url": "https://aesdec.nuvioapp.space/decrypt",
+          "api_base": "https://promox.vidnest.fun",
+          "fetch_proxy": "https://megacloud.animanga.fun/fetch",
+          "hls_proxy": "https://megacloud.animanga.fun/proxy",
           "servers": [
-            "hollymoviehd",
-            "primesrc",
-            "ophim",
             "flixhq",
-            "vidlink",
-            "rogflix"
-          ]
+            "primesrc",
+            "yflix"
+          ],
+          "secret": "K3p8vQ2mX9rL5wZ0fN7bG1sH4tJ6dC9_y8S3wM1nQ5pL2"
         }
       },
       "official_api": "https://first.vidnest.fun",
