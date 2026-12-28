@@ -3377,7 +3377,6 @@
       "capability": "mixed_embed_resolver",
       "domain_substitutions": {
         "1jour1film1126.shop": "1jour1film1226c.cyou",
-        "1jour1film1026.monster": "1jour1film1226c.cyou",
         "1jour1film1226b.shop": "1jour1film1226c.cyou",
         "1jour1film1226.cfd": "1jour1film1226c.cyou"
       },
@@ -3397,7 +3396,7 @@
         "2026-12-27: clearance Cloudflare explicite pour la recherche /?s= (et WP REST) et vidfast.pro; le navigateur doit fournir un cookie (cf_clearance), sinon echec ferme. Le probe exact et le probe census transmettent la clearance au worker."
       ],
       "official_hub": null,
-      "official_site": "https://1jour1film1226c.cyou",
+      "official_site": "https://1jour1film1026.monster",
       "profiles": [],
       "published_types": [
         "movie",
@@ -3406,14 +3405,12 @@
       ],
       "replacements": {
         "1jour1film1126.shop": "1jour1film1226c.cyou",
-        "1jour1film1026.monster": "1jour1film1226c.cyou",
         "1jour1film1226b.shop": "1jour1film1226c.cyou",
         "1jour1film1226.cfd": "1jour1film1226c.cyou"
       },
       "route_replacements": {},
       "runtime_domain_replacements": {
         "1jour1film1126.shop": "1jour1film1226c.cyou",
-        "1jour1film1026.monster": "1jour1film1226c.cyou",
         "1jour1film1226b.shop": "1jour1film1226c.cyou",
         "1jour1film1226.cfd": "1jour1film1226c.cyou"
       },
@@ -11582,7 +11579,15 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/ihavenotv_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/ihavenotv_runtime_v1.py": {
+          "base": "https://ihavenotv.com"
+        }
+      }
     },
     "ilmiv": {
       "capability": "html_scraper",
@@ -12547,6 +12552,10 @@
           "providerId": "meowtv",
           "providerName": "MeowTV",
           "serverQueryKey": "s",
+          "budgetMs": 21000,
+          "decryptAttempts": 2,
+          "decryptTimeoutMs": 6500,
+          "requestTimeoutMs": 10000,
           "servers": [
             {
               "id": "dcloud",
@@ -12557,22 +12566,17 @@
               "label": "Acme"
             },
             {
+              "id": "english",
+              "label": "English",
+              "language": "English"
+            },
+            {
               "id": "tik",
               "label": "Tik"
             },
             {
-              "id": "ipcloud",
-              "label": "IPCloud"
-            },
-            {
-              "id": "turkce",
-              "label": "Turkish",
-              "language": "Turkish",
-              "movieOnly": true
-            },
-            {
-              "id": "hindiv3",
-              "label": "HindiV3",
+              "id": "hindi",
+              "label": "Hindi",
               "language": "Hindi"
             }
           ],
@@ -12583,7 +12587,8 @@
           "ticketHeader": "X-Stream-Ticket",
           "ticketMethod": "POST",
           "ticketPath": "/streams/ticket",
-          "tvPath": "/streams/tv/{id}/{season}/{episode}"
+          "tvPath": "/streams/tv/{id}/{season}/{episode}",
+          "stopAfterFirstStream": true
         }
       },
       "provider_lego_scripts": [
@@ -15860,7 +15865,10 @@
           "base": "https://vidnext.pro",
           "api": "https://api.vidnext.pro",
           "max_streams": 40,
-          "timeout_ms": 12000
+          "timeout_ms": 12000,
+          "sources": [
+            "q7mv"
+          ]
         }
       }
     },

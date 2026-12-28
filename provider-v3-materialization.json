@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "sourceSha": "",
   "context": "workspace",
-  "generation": "1ccaf78756e7db5a5cf23b9159ad9082515d66f33978db8831307f6a026e771b",
+  "generation": "93f0bb54fe23547b0bdbe8b27a2796dba73b0be5d80f231492932ae1ca9e0f02",
   "providerCount": 67,
   "activeProviderIdentityCount": 67,
   "expectedProviderCount": 67,
@@ -10,9 +10,9 @@
   "providers": [
     {
       "provider": "1jour1film0626",
-      "file": "providers/1jour1film0626-4db50ce6d92779e2.js",
-      "sha256": "4db50ce6d92779e2d2f67ffff4fe05db94d2e55530d82f45d547e453601ae0c3",
-      "providerDataSha256": "891675aaea87ba010accde5d69c5bb93cecb1f3dc3f9a1eca01109d62aabb7f3",
+      "file": "providers/1jour1film0626-c0c67550edabbf66.js",
+      "sha256": "c0c67550edabbf66472950c291072c55298b52b03206d298d6d62ac51f989184",
+      "providerDataSha256": "c8cd961c09f89af1e41bfa6ddefc913f39b177e5f5aa10fac7a50bfccfa81f6b",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -155,7 +155,7 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "4db50ce6d92779e2d2f67ffff4fe05db94d2e55530d82f45d547e453601ae0c3",
+        "sourceSha256": "c0c67550edabbf66472950c291072c55298b52b03206d298d6d62ac51f989184",
         "fixedPointVerified": true
       },
       "minimizer": {
@@ -4338,8 +4338,9 @@
     },
     {
       "provider": "hollymoviehd",
-      "file": "providers/hollymoviehd-c6f36e69f2bb069b.js",
-      "sha256": "c6f36e69f2bb069b53cc947d9e85b66a3e55b1f98ba831fca552223ef9e23bc4",
+      "entryAuthority": "global-manifest",
+      "file": "providers/hollymoviehd-59d9e47cb195fe94.js",
+      "sha256": "59d9e47cb195fe946e118f340179e8862aadf3933f2a3845c7923aed2275def7",
       "providerDataSha256": "ebb5efedc4357478887263bbbab28aae4e392bc0ecf1ec51500b3520f34fd8e7",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -4479,13 +4480,28 @@
       ],
       "legacyProviderJsExecuted": false,
       "upstreamJsExecuted": false,
+      "brainCandidateOriginPriority": false,
+      "brainCandidateHlsRootReceipt": false,
+      "brainCandidateExperimentFingerprint": "",
+      "securityHardening": {
+        "changed": false,
+        "alreadyHardened": false,
+        "literalDecodeChanges": 0,
+        "hostnameChanges": 0,
+        "percentDecodeChanges": 0,
+        "htmlEntityDecodeReorders": 0,
+        "consoleSinkChanges": 0,
+        "consoleShadow": false
+      },
       "byteValidation": {
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "c6f36e69f2bb069b53cc947d9e85b66a3e55b1f98ba831fca552223ef9e23bc4",
+        "sourceSha256": "59d9e47cb195fe946e118f340179e8862aadf3933f2a3845c7923aed2275def7",
         "fixedPointVerified": true
       },
+      "staticAuthorityReconciledProviders": [],
+      "domainSubstitutionReconciledProviders": [],
       "minimizer": {
         "enabled": false,
         "savedBytes": 0,
@@ -4495,8 +4511,8 @@
     },
     {
       "provider": "ihavenotv",
-      "file": "providers/ihavenotv-79d8b8c9350a2f4c.js",
-      "sha256": "79d8b8c9350a2f4c380e41b4b6ef06372d7d70217896d2c63b63e48b7fb5f6d4",
+      "file": "providers/ihavenotv-af4709b72039664e.js",
+      "sha256": "af4709b72039664e04370d2a81e5ef306ad81dd896db65179c464139257e0c2b",
       "providerDataSha256": "2692cc5a9a189ae9b1de4a163ed16e49068663f4fde7234a8b3b5b7035476d2f",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -4505,6 +4521,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -4514,15 +4531,28 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.IHAVENOTV.CONFIG.V1"
+        "PROVIDER.IHAVENOTV.CONFIG.V1",
+        "PROVIDER.IHAVENOTV.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/ihavenotv_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.IHAVENOTV.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -4615,7 +4645,7 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "79d8b8c9350a2f4c380e41b4b6ef06372d7d70217896d2c63b63e48b7fb5f6d4",
+        "sourceSha256": "af4709b72039664e04370d2a81e5ef306ad81dd896db65179c464139257e0c2b",
         "fixedPointVerified": true
       },
       "minimizer": {
@@ -5065,8 +5095,8 @@
     },
     {
       "provider": "meowtv",
-      "file": "providers/meowtv-ec881a83cb6968fd.js",
-      "sha256": "ec881a83cb6968fd4b07aa7514389456c066fd49474516957b0039b802647c2c",
+      "file": "providers/meowtv-9b43d7a8ca944cab.js",
+      "sha256": "9b43d7a8ca944cab99daedd308a5594181e208e570523df1400205ed8ec8e54a",
       "providerDataSha256": "6ec60dbfe7d378277447114ad7c31749810434f0a67c6bfd42dc594755e3ba17",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -5199,7 +5229,7 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "ec881a83cb6968fd4b07aa7514389456c066fd49474516957b0039b802647c2c",
+        "sourceSha256": "9b43d7a8ca944cab99daedd308a5594181e208e570523df1400205ed8ec8e54a",
         "fixedPointVerified": true
       },
       "minimizer": {
@@ -6650,8 +6680,9 @@
     },
     {
       "provider": "nmovies",
-      "file": "providers/nmovies-3f35402dbc2111a7.js",
-      "sha256": "3f35402dbc2111a713b7d392bde484ec05b68abae6300c9a4af6ffeed140416a",
+      "entryAuthority": "global-manifest",
+      "file": "providers/nmovies-c94fcb89b85e4b60.js",
+      "sha256": "c94fcb89b85e4b601baf1fc9edf5f56693a79bbf79016faa32b9bd04bc0ac4f6",
       "providerDataSha256": "752361b114f5f61c90baf5a74b2a37946a0a09603d13366dfbb3eb6797c11881",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -6791,13 +6822,28 @@
       ],
       "legacyProviderJsExecuted": false,
       "upstreamJsExecuted": false,
+      "brainCandidateOriginPriority": false,
+      "brainCandidateHlsRootReceipt": false,
+      "brainCandidateExperimentFingerprint": "",
+      "securityHardening": {
+        "changed": false,
+        "alreadyHardened": false,
+        "literalDecodeChanges": 0,
+        "hostnameChanges": 0,
+        "percentDecodeChanges": 0,
+        "htmlEntityDecodeReorders": 0,
+        "consoleSinkChanges": 0,
+        "consoleShadow": false
+      },
       "byteValidation": {
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "3f35402dbc2111a713b7d392bde484ec05b68abae6300c9a4af6ffeed140416a",
+        "sourceSha256": "c94fcb89b85e4b601baf1fc9edf5f56693a79bbf79016faa32b9bd04bc0ac4f6",
         "fixedPointVerified": true
       },
+      "staticAuthorityReconciledProviders": [],
+      "domainSubstitutionReconciledProviders": [],
       "minimizer": {
         "enabled": false,
         "savedBytes": 0,
@@ -7238,8 +7284,8 @@
     },
     {
       "provider": "pstream",
-      "file": "providers/pstream-53d2f19f22dd5ff7.js",
-      "sha256": "53d2f19f22dd5ff78a61bffbc46968392a87745fdc121ea35e6d929ab65defd8",
+      "file": "providers/pstream-589e6eaf540ff06e.js",
+      "sha256": "589e6eaf540ff06e1081ff70df04921440748e469181323a65256905208ea812",
       "providerDataSha256": "a3f93f1ecfcfe828b1aa68f04fd9e7ca76a0701e10afca162120c6a5466780e4",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -7372,7 +7418,7 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "53d2f19f22dd5ff78a61bffbc46968392a87745fdc121ea35e6d929ab65defd8",
+        "sourceSha256": "589e6eaf540ff06e1081ff70df04921440748e469181323a65256905208ea812",
         "fixedPointVerified": true
       },
       "minimizer": {
@@ -9539,8 +9585,9 @@
     },
     {
       "provider": "yeshd",
-      "file": "providers/yeshd-d79d200fb5868cc9.js",
-      "sha256": "d79d200fb5868cc9b4c42379c99b37871a9e6b9ab93e9ef6e0aac0d941c3db52",
+      "entryAuthority": "global-manifest",
+      "file": "providers/yeshd-0ccbcb8bcc893202.js",
+      "sha256": "0ccbcb8bcc8932029ec44e1a4a59f7f45a7e69af5c2f44ccfb42df6bb8393556",
       "providerDataSha256": "d129fcb027eb8aad7061eb86352312ce88d7d3dec62d15efea06ce0d3ed13bd0",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -9680,13 +9727,28 @@
       ],
       "legacyProviderJsExecuted": false,
       "upstreamJsExecuted": false,
+      "brainCandidateOriginPriority": false,
+      "brainCandidateHlsRootReceipt": false,
+      "brainCandidateExperimentFingerprint": "",
+      "securityHardening": {
+        "changed": false,
+        "alreadyHardened": false,
+        "literalDecodeChanges": 0,
+        "hostnameChanges": 0,
+        "percentDecodeChanges": 0,
+        "htmlEntityDecodeReorders": 0,
+        "consoleSinkChanges": 0,
+        "consoleShadow": false
+      },
       "byteValidation": {
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "d79d200fb5868cc9b4c42379c99b37871a9e6b9ab93e9ef6e0aac0d941c3db52",
+        "sourceSha256": "0ccbcb8bcc8932029ec44e1a4a59f7f45a7e69af5c2f44ccfb42df6bb8393556",
         "fixedPointVerified": true
       },
+      "staticAuthorityReconciledProviders": [],
+      "domainSubstitutionReconciledProviders": [],
       "minimizer": {
         "enabled": false,
         "savedBytes": 0,
@@ -9710,5 +9772,10 @@
   "legacyProviderJsExecuted": false,
   "upstreamJsExecuted": false,
   "staticKnowledgeFile": "automation/provider-v3-static-knowledge.json",
-  "staticKnowledgeProviderCount": 68
+  "staticKnowledgeProviderCount": 68,
+  "targetedMaterializedProviders": [
+    "hollymoviehd",
+    "nmovies",
+    "yeshd"
+  ]
 }

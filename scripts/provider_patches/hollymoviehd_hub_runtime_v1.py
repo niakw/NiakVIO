@@ -279,6 +279,35 @@ async function resolveGoodstream(embedUrl,pageUrl,quality){
     return out;
   }catch(_e){return []}
 }
+function isAbyssEmbed(u){try{var h=new URL(u).hostname.toLowerCase();return /(^|\.)abyssplayer\.com$|(^|\.)playhydrax\.com$|(^|\.)abyss\.to$/i.test(h)}catch(_e){return false}}
+function abUtf8(v){var str=String(v),out=[];for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);if(ch<128){out.push(ch)}else if(ch<2048){out.push(192|(ch>>6),128|(ch&63))}else if(ch>=55296&&ch<=56319&&i+1<str.length){var lo=str.charCodeAt(++i),cp=65536+((ch-55296)<<10)+(lo-56320);out.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63))}else{out.push(224|(ch>>12),128|((ch>>6)&63),128|(ch&63))}}return new Uint8Array(out)}
+function abMd5(bytes){var K=[],i;for(i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);var S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];var len=bytes.length,bitLen=len*8,padLen=(((len+8)>>6)+1)<<6,msg=new Uint8Array(padLen);msg.set(bytes);msg[len]=128;var lo=(bitLen>>>0),hi=Math.floor(bitLen/4294967296)>>>0;msg[padLen-8]=lo&255;msg[padLen-7]=(lo>>>8)&255;msg[padLen-6]=(lo>>>16)&255;msg[padLen-5]=(lo>>>24)&255;msg[padLen-4]=hi&255;msg[padLen-3]=(hi>>>8)&255;msg[padLen-2]=(hi>>>16)&255;msg[padLen-1]=(hi>>>24)&255;var a0=1732584193,b0=4023233417,c0=2562383102,d0=271733878;for(var off=0;off<padLen;off+=64){var M=[];for(i=0;i<16;i++){var j=off+i*4;M[i]=(msg[j]|(msg[j+1]<<8)|(msg[j+2]<<16)|(msg[j+3]<<24))>>>0}var A=a0,B=b0,C=c0,D=d0;for(i=0;i<64;i++){var F,gi;if(i<16){F=(B&C)|(~B&D);gi=i}else if(i<32){F=(D&B)|(~D&C);gi=(5*i+1)%16}else if(i<48){F=B^C^D;gi=(3*i+5)%16}else{F=C^(B|~D);gi=(7*i)%16}F=(F+A+K[i]+M[gi])>>>0;var tmp=D,sh=S[i];D=C;C=B;B=(B+((F<<sh)|(F>>>(32-sh))))>>>0;A=tmp}a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0}var out=new Uint8Array(16),vals=[a0,b0,c0,d0];for(var vi=0;vi<4;vi++){var v=vals[vi];out[vi*4]=v&255;out[vi*4+1]=(v>>>8)&255;out[vi*4+2]=(v>>>16)&255;out[vi*4+3]=(v>>>24)&255}return out}
+function abHex(bytes){var out="";for(var i=0;i<bytes.length;i++){var h=bytes[i].toString(16);out+=h.length<2?"0"+h:h}return out}
+function abDeriveKey(seed){var cleaned=s(seed),dot=cleaned.indexOf(".");if(dot>=0)cleaned=cleaned.slice(0,dot)+cleaned.slice(dot+1);cleaned=cleaned.replace(/[:]/g,"").replace(/-/g,"");var src;if(cleaned&&/^\d+$/.test(cleaned)){var arr=[];for(var i=0;i<seed.length;i++){var ch=seed.charAt(i);arr.push(/\d/.test(ch)?Number(ch):seed.charCodeAt(i)&255)}src=new Uint8Array(arr)}else{src=abUtf8(seed)}var hex=abHex(abMd5(src)),out=new Uint8Array(32);for(var k=0;k<32;k++)out[k]=hex.charCodeAt(k);return out}
+async function abCtr(mode,data,seed){var subtle=(g.crypto&&g.crypto.subtle)||(typeof crypto!=="undefined"&&crypto.subtle);if(!subtle)throw new Error("subtle");var keyBytes=abDeriveKey(seed);var key=await subtle.importKey("raw",keyBytes,{name:"AES-CTR"},false,[mode]);var res=await subtle[mode]({name:"AES-CTR",counter:keyBytes.slice(0,16),length:64},key,data);return new Uint8Array(res)}
+function abB64(bytes){var bin="";for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]&255);return g.btoa(bin)}
+function abStripEq(v){return s(v).replace(/=+$/,"")}
+async function abSoraUrl(d,src,domains){var size=s(src.size),resId=s(src.res_id),md5id=s(d.md5_id),slug=s(d.slug),sub=s(src.sub);if(!size||!resId||!md5id||!slug||!sub)return"";var path="/mp4/"+md5id+"/"+resId+"/"+size+"?v="+slug;var enc=await abCtr("encrypt",abUtf8(path),size);var token=abStripEq(abB64(abUtf8(abStripEq(abB64(enc)))));var dom="";for(var i=0;i<domains.length;i++){if(s(domains[i]).indexOf(sub)>=0){dom=s(domains[i]);break}}if(!dom&&sub.indexOf(".")>0)dom=sub;return dom?("https://"+dom+"/sora/"+size+"/"+token):""}
+async function abProbe(url,ref){try{var r=await g.fetch(url,{method:"GET",headers:{"User-Agent":c.userAgent,"Referer":ref,"Accept":"*/*","Range":"bytes=0-1023"},redirect:"follow"});var st=Number(r.status)||0;if(st!==200&&st!==206)return null;var ct="";try{ct=String(r.headers&&r.headers.get?r.headers.get("content-type")||"":"")}catch(_e){}var ab=await r.arrayBuffer(),u8=new Uint8Array(ab);var isM=u8.length>6&&u8[0]===35&&u8[1]===69&&u8[2]===88&&u8[3]===84;if(/mpegurl/i.test(ct)||isM){try{if(/^#EXTM3U/.test(new TextDecoder().decode(u8.slice(0,32))))return{mime:"application/vnd.apple.mpegurl"}}catch(_e){}return null}if(/video\//i.test(ct)||(u8.length>8&&u8[4]===102&&u8[5]===116&&u8[6]===121&&u8[7]===112))return{mime:"video/mp4"};if(st===206){try{var cr=String(r.headers&&r.headers.get?r.headers.get("content-range")||"":"")}catch(_e2){var cr=""}if(/^bytes\s+\d+-\d+\//i.test(cr))return{mime:"video/mp4"}}return null}catch(_e){return null}}
+async function resolveHubAbyss(embedUrl,pageUrl,qualityHint){try{
+  var page=await get(embedUrl,pageUrl);if(!page||!page.ok||!page.text)return[];
+  var m=/const\s+datas\s*=\s*["']([^"']+)["']/i.exec(page.text)||/datas\s*=\s*["']([^"']+)["']/i.exec(page.text);if(!m)return[];
+  var raw="";try{raw=g.atob(s(m[1]))}catch(_e){return[]}
+  var d=null;try{d=JSON.parse(raw)}catch(_e2){return[]}if(!d||typeof d!=="object")return[];
+  var mediaObj=d.media;if(typeof mediaObj==="string"){var mb=new Uint8Array(mediaObj.length);for(var i=0;i<mediaObj.length;i++)mb[i]=mediaObj.charCodeAt(i)&255;mediaObj=JSON.parse(new TextDecoder().decode(await abCtr("decrypt",mb,s(d.user_id)+":"+s(d.slug)+":"+s(d.md5_id))))}
+  if(!mediaObj||typeof mediaObj!=="object")return[];
+  var baseUrl=page.url||embedUrl,cands=[],seen={};
+  function add(u,q){var full=absolute(u,baseUrl);if(!/^https?:\/\//i.test(full))return;var key=full.toLowerCase();if(seen[key])return;seen[key]=1;cands.push({url:full,quality:qualityOf(q)||s(q)||qualityHint||""})}
+  var hls=mediaObj.hls;if(hls&&typeof hls==="object"){add(hls.file||hls.url||hls.src||"",hls.label||"");var hs=Array.isArray(hls.sources)?hls.sources:[];for(var hi=0;hi<hs.length;hi++){var hrow=hs[hi]||{};add(hrow.file||hrow.url||hrow.src||"",hrow.label||"")}}
+  var mp4=mediaObj.mp4||{},domains=Array.isArray(mp4.domains)?mp4.domains:[],srcs=(Array.isArray(mp4.sources)?mp4.sources:[]).slice(0,8);
+  for(var si=0;si<srcs.length;si++){var src=srcs[si]||{},lab=s(src.label||src.quality||""),direct=s(src.file||"");if(!direct&&src.url&&src.path&&!/sssrr\.org/i.test(s(src.url)))direct=s(src.url).replace(/\/+$/,"")+"/"+s(src.path).replace(/^\/+/,"");if(direct)add(direct,lab);try{var su=await abSoraUrl(d,src,domains);if(su)add(su,lab)}catch(_e3){}}
+  if(!cands.length)return[];
+  cands.sort(function(a,b){function rank(q){return /4k/i.test(q)?4:/1080/.test(q)?3:/720/.test(q)?2:/480|360/.test(q)?1:0}return rank(b.quality)-rank(a.quality)});
+  var ref=page.url||embedUrl,tried=0;
+  for(var ci=0;ci<cands.length&&tried<4;ci++){if(!cands[ci].url||cands[ci].url===embedUrl)continue;tried++;var ok=await abProbe(cands[ci].url,ref);if(ok){var isHls=/mpegurl/i.test(ok.mime);return[{url:cands[ci].url,quality:cands[ci].quality||qualityHint||"HD",label:"Abyss",server:"hydrax",type:isHls?"hls":"mp4",mimeType:ok.mime,isDirect:true,headers:{Referer:ref,"Accept":"*/*","User-Agent":c.userAgent}}]}}
+  for(var fi=0;fi<cands.length;fi++){if(!cands[fi].url||cands[fi].url===embedUrl)continue;var ch=/^#EXTM3U/i.test(cands[fi].url)||/\.m3u8(?:[?#]|$)/i.test(cands[fi].url);return[{url:cands[fi].url,quality:cands[fi].quality||qualityHint||"HD",label:"Abyss",server:"hydrax",type:ch?"hls":"mp4",mimeType:ch?"application/vnd.apple.mpegurl":"video/mp4",isDirect:true,headers:{Referer:ref,"Accept":"*/*","User-Agent":c.userAgent}}]}
+  return[];
+}catch(_e){return[]}}
 function seedRows(data){
   var rows=[],index={},bareIndex={};
   function add(url,quality,server){
@@ -399,6 +428,15 @@ async function streamsFromPage(pageUrl,data,q,meta,names){
           }
         }catch(_e){rows=[]}
       }
+    }else if(isAbyssEmbed(u)){
+      try{
+        if(typeof _crawlDirectMedia==="function"){
+          rows=await _crawlDirectMedia([u],pageUrl,Math.max(1,Math.min(3,Number(c.maxDepth)||2)));
+        }
+      }catch(_e){rows=[]}
+      if(!rows.length&&!out.length){
+        rows=await resolveHubAbyss(u,pageUrl,seed.quality||"");
+      }
     }else if(directMedia(u)){
       rows=[{url:playableGoodstreamUrl(u),isDirect:true,quality:seed.quality||"",headers:{"Referer":pageUrl,"User-Agent":c.userAgent}}];
     }else{
@@ -425,17 +463,26 @@ async function streamsFromPage(pageUrl,data,q,meta,names){
       x.server=s(seed.server)||rowLabel||"streamsvr";
       x.sourceName=x.server;
       x.sourceProvider=x.server;
-      x.name=c.name+(x.sourceLabel?" | "+x.sourceLabel:"");
-      x.title=c.name+(x.sourceLabel?" | "+x.sourceLabel:"")+epTag+(x.quality?" - "+x.quality:"");
+      var streamLabel=x.sourceLabel;
+      x.name=c.name+(streamLabel?" | "+streamLabel:"");
+      x.title=x.name+(q.type==="tv"?" - S"+q.season+"E"+q.episode:"")+(x.quality?" - "+x.quality:"");
       x.language=s(x.language)||"en";
       if(q.type==="tv"){x.season=q.season;x.episode=q.episode}
       var inherited=(x.headers&&typeof x.headers==="object")?x.headers:{};
       x.headers=Object.assign({"User-Agent":c.userAgent,"Referer":finalReferer(row,u,pageUrl),"Origin":origin(u)||origin(pageUrl)},inherited);
       x.isDirect=x.isDirect===true||directMedia(url)||/\.m3u8(?:[?#]|$)/i.test(url);
-      x.niakvioIdentityAuthority="provider-title-slug-v1";
-      x.niakvioIdentityMediaType=q.type;
-      x.niakvioIdentitySeason=q.type==="tv"?q.season:0;
-      x.niakvioIdentityEpisode=q.type==="tv"?q.episode:0;
+      if(q.type==="movie"){
+        x.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";
+        x.niakvioIdentityMediaType="movie";
+        x.niakvioIdentitySourceTitle=s(names&&names.length?names[0]:"");
+        x.niakvioIdentitySourceYear=yearOf(q.metadata||meta)||s(q.year||"");
+        x.niakvioIdentitySourceCatalogueBound=true;
+      }else{
+        x.niakvioIdentityAuthority="provider-title-slug-v1";
+        x.niakvioIdentityMediaType=q.type;
+        x.niakvioIdentitySeason=q.type==="tv"?q.season:0;
+        x.niakvioIdentityEpisode=q.type==="tv"?q.episode:0;
+      }
       x.niakvioPresentationOnly=true;
       if(/goodstream\.cc\/streamsvr\//i.test(url)||/goodstream\.cc\/pl\//i.test(url)){x.mimeType="application/vnd.apple.mpegurl";x.type="hls"}
       out.push(x);

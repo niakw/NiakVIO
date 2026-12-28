@@ -45,7 +45,7 @@ function Q(a){
 }
 function path(t,q){return S(t).replace(/\{(?:id|tmdbId)\}/g,encodeURIComponent(q.id)).replace(/\{season\}/g,encodeURIComponent(q.season)).replace(/\{episode\}/g,encodeURIComponent(q.episode))}
 function addQuery(url,key,value){if(!key)return url;return url+(url.indexOf("?")>=0?"&":"?")+encodeURIComponent(key)+"="+encodeURIComponent(value)}
-async function J(url,opt){try{var r=await g.fetch(url,opt||{});if(!r||!r.ok)return null;return await r.json()}catch(_e){return null}}
+async function J(url,opt,timeoutMs){var ctrl=null,tid=null;try{opt=opt||{};var budget=Number(timeoutMs)||Number(c.requestTimeoutMs)||10000;if(typeof AbortController!=="undefined"&&!opt.signal){ctrl=new AbortController();opt.signal=ctrl.signal;tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},budget)}var r=await g.fetch(url,opt);if(!r||!r.ok)return null;return await r.json()}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
 function rr(x,n){return (x>>>n)|(x<<(32-n))}
 // ALTCHA can require hundreds of thousands of hashes per single-use ticket.
 // Never allocate SHA-256's 64-word constant table on every nonce. Keep the
@@ -93,8 +93,12 @@ function unwrap(v){if(v==null)return null;if(typeof v==="string"){try{return JSO
 async function decrypt(enc){
   if(!enc)return null;if(!c.decryptUrl)return unwrap(enc);
   var body={};body[c.decryptBodyField]=enc;
-  var d=await J(c.decryptUrl,{method:"POST",headers:H({"Content-Type":"application/json"}),body:JSON.stringify(body)});
-  return unwrap(d)
+  var attempts=Math.max(1,Math.min(Number(c.decryptAttempts)||2,4)),timeout=Number(c.decryptTimeoutMs)||9000;
+  for(var attempt=0;attempt<attempts;attempt++){
+    var d=await J(c.decryptUrl,{method:"POST",headers:H({"Content-Type":"application/json"}),body:JSON.stringify(body)},timeout);
+    var out=unwrap(d);if(out)return out
+  }
+  return null
 }
 function ql(v){var x=S(v);var m=x.match(/\b(2160|1440|1080|720|480|360)p?\b/i);return m?m[1]+"p":/\b4k\b/i.test(x)?"2160p":"Auto"}
 function lang(v,fallback){var x=S(v||fallback);return x||"Auto"}
@@ -121,12 +125,15 @@ async function one(q,srv,subs){
 }
 async function resolve(args){
   var q=Q(args);if(!q)return null;
-  var subs=await subtitles(q),out=[],seen={};
+  var started=Date.now(),budget=Number(c.budgetMs)||21000,subs=await subtitles(q),out=[],seen={};
   for(var i=0;i<c.servers.length&&out.length<c.maxStreams;i++){
+    if(out.length&&Date.now()-started>Math.max(1000,budget-4000))break;
+    if(Date.now()-started>budget)break;
     var srv=c.servers[i]||{};if(!serverAllowed(srv,q))continue;
     var x=await one(q,srv,subs);if(!x)continue;
     var hk=[];for(var k in x.headers)hk.push(k.toLowerCase()+"="+S(x.headers[k]));hk.sort();
-    var key=x.url+"\n"+hk.join("&")+"\n"+x.language;if(seen[key])continue;seen[key]=1;out.push(x)
+    var key=x.url+"\n"+hk.join("&")+"\n"+x.language;if(seen[key])continue;seen[key]=1;out.push(x);
+    if(c.stopAfterFirstStream&&out.length)break
   }
   return out
 }
@@ -156,7 +163,7 @@ def apply(text: str, options: dict[str, Any] | None = None, context: dict[str, A
         servers.append({"id":str(row["id"]).strip(),"label":str(row.get("label") or row["id"]).strip(),"language":str(row.get("language") or "").strip(),"movieOnly":bool(row.get("movieOnly",False)),"tvOnly":bool(row.get("tvOnly",False)),"animeOnly":bool(row.get("animeOnly",False))})
     if not servers:
         raise ValueError("ticketed encrypted API Bloc requires at least one server")
-    cfg={"providerId":provider_id,"providerName":provider_name,"apiBase":api_base,"siteBase":site_base,"challengePath":str(raw.get("challengePath") or "").strip(),"challengeBodyField":str(raw.get("challengeBodyField") or "altcha").strip(),"ticketPath":str(raw.get("ticketPath") or "/streams/ticket").strip(),"ticketMethod":str(raw.get("ticketMethod") or "POST").strip().upper(),"ticketField":str(raw.get("ticketField") or "ticket").strip(),"ticketHeader":str(raw.get("ticketHeader") or "X-Stream-Ticket").strip(),"ticketBodyAlways":bool(raw.get("ticketBodyAlways",False)),"moviePath":str(raw.get("moviePath") or "/streams/movie/{id}").strip(),"tvPath":str(raw.get("tvPath") or "/streams/tv/{id}/{season}/{episode}").strip(),"subtitleMoviePath":str(raw.get("subtitleMoviePath") or "").strip(),"subtitleTvPath":str(raw.get("subtitleTvPath") or "").strip(),"serverQueryKey":str(raw.get("serverQueryKey") or "s").strip(),"decryptUrl":decrypt_url,"decryptBodyField":str(raw.get("decryptBodyField") or "data").strip(),"servers":servers[:12],"maxPow":max(1,min(int(raw.get("maxPow") or 500000),2000000)),"maxStreams":max(1,min(int(raw.get("maxStreams") or 8),40)),"maxSubtitles":max(0,min(int(raw.get("maxSubtitles") or 48),96)),"userAgent":str(raw.get("userAgent") or "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36")}
+    cfg={"providerId":provider_id,"providerName":provider_name,"requestTimeoutMs":max(1000,min(int(raw.get("requestTimeoutMs") or 10000),20000)),"decryptTimeoutMs":max(1000,min(int(raw.get("decryptTimeoutMs") or 9000),20000)),"decryptAttempts":max(1,min(int(raw.get("decryptAttempts") or 2),4)),"budgetMs":max(3000,min(int(raw.get("budgetMs") or 21000),24000)),"stopAfterFirstStream":bool(raw.get("stopAfterFirstStream",False)),"apiBase":api_base,"siteBase":site_base,"challengePath":str(raw.get("challengePath") or "").strip(),"challengeBodyField":str(raw.get("challengeBodyField") or "altcha").strip(),"ticketPath":str(raw.get("ticketPath") or "/streams/ticket").strip(),"ticketMethod":str(raw.get("ticketMethod") or "POST").strip().upper(),"ticketField":str(raw.get("ticketField") or "ticket").strip(),"ticketHeader":str(raw.get("ticketHeader") or "X-Stream-Ticket").strip(),"ticketBodyAlways":bool(raw.get("ticketBodyAlways",False)),"moviePath":str(raw.get("moviePath") or "/streams/movie/{id}").strip(),"tvPath":str(raw.get("tvPath") or "/streams/tv/{id}/{season}/{episode}").strip(),"subtitleMoviePath":str(raw.get("subtitleMoviePath") or "").strip(),"subtitleTvPath":str(raw.get("subtitleTvPath") or "").strip(),"serverQueryKey":str(raw.get("serverQueryKey") or "s").strip(),"decryptUrl":decrypt_url,"decryptBodyField":str(raw.get("decryptBodyField") or "data").strip(),"servers":servers[:12],"maxPow":max(1,min(int(raw.get("maxPow") or 500000),2000000)),"maxStreams":max(1,min(int(raw.get("maxStreams") or 8),40)),"maxSubtitles":max(0,min(int(raw.get("maxSubtitles") or 48),96)),"userAgent":str(raw.get("userAgent") or "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36")}
     if not cfg["ticketPath"] or not cfg["moviePath"] or not cfg["tvPath"]:
         raise ValueError("ticketed encrypted API Bloc requires ticket/movie/tv paths")
     js=WRAPPER.replace("CONFIG_PLACEHOLDER",json.dumps(cfg,ensure_ascii=False,separators=(",",":")))

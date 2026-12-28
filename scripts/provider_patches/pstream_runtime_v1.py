@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""P-Stream runtime via the public VidNext search and stream API.
+"""P-Stream runtime via the public VidNext embed and stream API.
 
-The P-Stream frontend (pee.st) loads its scraper engine from s.pee.st.  The
-engine exposes movie/show results through ``api.vidnext.pro`` and playable HLS
-links through ``vidnext.pro/api/stream`` (AES-GCM encrypted ``link`` field).
-This runtime queries those public endpoints directly, requires an exact
-normalized source title match (plus year for movies) and decrypts the fresh
-signed HLS URL.  Identity stays fail-closed: source title and year come from
-the provider stream response, never from the request.
+The P-Stream frontend (pee.st) redirects to the VidNext embed at
+``vidnext.pro``.  Each embed page carries a short-lived play pass in
+``<meta name="vp" content="...">``.  Stream requests to
+``https://vidnext.pro/api/stream/v1/{movie|tv}/...`` require the public
+``x-player-key`` plus that ``x-play-pass`` header and return AES-GCM links.
+This runtime loads the embed page for the requested TMDB id to get a fresh
+pass, tries the public source ids, decrypts the fresh signed HLS URL locally
+and keeps identity fail-closed: the source title/year/season/episode returned
+by the provider response must match the request.
 """
 from __future__ import annotations
 
@@ -43,22 +45,26 @@ async function get(url,headers,timeout){var ctrl=null,tid=null;try{if(typeof Abo
 var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:headers,signal:ctrl?ctrl.signal:undefined});var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,text:text}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
 function bytesFromHex(hex){var out=new Uint8Array(hex.length/2);for(var i=0;i<out.length;i++)out[i]=parseInt(hex.substr(i*2,2),16);return out}
 function b64urlBytes(str){var t=s(str).replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var bin=atob(t),out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i)&255;return out}
-async function decryptLink(link){try{var subtle=(g.crypto&&g.crypto.subtle)||(typeof crypto!=="undefined"&&crypto.subtle);if(!subtle)return"";var raw=b64urlBytes(link);if(raw.length<29)return"";var key=await subtle.importKey("raw",bytesFromHex(c.key),"AES-GCM",false,["decrypt"]);var pt=await subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));return new TextDecoder().decode(pt)}catch(_e){return""}}
+async function decryptLink(link){try{var subtle=(g.crypto&&g.crypto.subtle)||(typeof crypto!=="undefined"&&crypto.subtle);if(!subtle)return"";var raw=b64urlBytes(link);if(raw.length<29)return"";var key=await subtle.importKey("raw",bytesFromHex(c.key),"AES-GCM",false,["decrypt"]);var pt=await subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));var text=new TextDecoder().decode(pt);if(/^https?:\/\//i.test(text))return text;try{var parsed=JSON.parse(text);return s(parsed.url||parsed.file||parsed.link)}catch(_e){return""}}catch(_e){return""}}
 function exactAlias(value,q){var n=norm(value);if(!n)return false;for(var i=0;i<q.aliases.length;i++){if(norm(q.aliases[i])===n)return true}return false}
-async function searchHit(q){var api=s(c.api).replace(/\/+$/,""),kind=q.transport==="movie"?"movies":"shows";for(var a=0;a<q.aliases.length&&a<3;a++){var alias=s(q.aliases[a]);if(!alias)continue;var r=await get(api+"/v1/"+kind+"?q="+encodeURIComponent(alias)+"&limit=25",{"User-Agent":c.ua,"Accept":"application/json","Accept-Language":"en-US,en;q=0.9"},c.timeout);if(!r||!r.ok||!r.text)continue;var data=null;try{data=JSON.parse(r.text)}catch(_e){data=null}var items=data&&Array.isArray(data.items)?data.items:[];var want=norm(alias),ids={},hits=[];for(var i=0;i<items.length;i++){var it=items[i]||{};if(norm(it.name)!==want)continue;if(q.transport==="movie"){var y=Number(it.year)||0;if(q.year&&y!==q.year)continue;if(!q.year&&!(y>=1900&&y<=2100))continue}var id=s(it.id);if(!/^\d+$/.test(id)||ids[id])continue;ids[id]=1;hits.push({id:id,row:it})}if(hits.length===1)return hits[0];if(hits.length>1)return null}return null}
+function pagePathOf(q){return q.transport==="movie"?"/movie/"+q.tmdbId:"/tv/"+q.tmdbId+"/"+q.season+"/"+q.episode}
+async function playPass(site,pagePath){var r=await get(site+pagePath,{"User-Agent":c.ua,"Accept":"text/html,application/xhtml+xml,*/*","Accept-Language":"en-US,en;q=0.9"},c.timeout);if(!r||!r.ok||!r.text)return"";var m=/<meta[^>]*name=["']vp["'][^>]*content=["']([^"']+)["']/i.exec(r.text);if(!m)m=/<meta[^>]*content=["']([^"']+)["'][^>]*name=["']vp["']/i.exec(r.text);return m?s(m[1]):""}
+async function streamFor(site,pagePath,pass,source,q){var url=site+"/api/stream/v1"+pagePath+(source?"?source="+encodeURIComponent(source):"");var r=await get(url,{"User-Agent":c.ua,"Accept":"application/json","Accept-Language":"en-US,en;q=0.9","Origin":site,"Referer":site+pagePath,"x-player-key":c.playerKey,"x-play-pass":pass},c.timeout);if(!r)return null;if(r.ok&&r.text){var data=null;try{data=JSON.parse(r.text)}catch(_e){data=null}if(data&&data.result===true)return data}return null}
+function identityOk(data,q,srcTitle){if(!srcTitle||!exactAlias(srcTitle,q))return false;var srcYear=yearOf(data.year);
+if(q.transport==="movie"){if(q.year&&srcYear!==q.year)return false;if(!(srcYear>=1900&&srcYear<=2100))return false}
+else{if(data.season!=null&&Number(data.season)!==q.season)return false;if(data.episode!=null&&Number(data.episode)!==q.episode)return false}
+if(data.tmdb_id!=null&&s(data.tmdb_id)!==q.tmdbId)return false;return true}
 async function resolve(args){var q=request(args);if(!q)return[];await fillMeta(q);if(!q.aliases.length)return[];if(q.transport==="movie"&&!q.year)return[];
-var hit=await searchHit(q);if(!hit)return[];var site=s(c.base).replace(/\/+$/,"");var path=q.transport==="movie"?"/api/stream/v1/movie/"+hit.id:"/api/stream/v1/tv/"+hit.id+"/"+q.season+"/"+q.episode;
-var ref=site+(q.transport==="movie"?"/movie/"+hit.id:"/tv/"+hit.id+"/"+q.season+"/"+q.episode);
-var sr=await get(site+path,{"User-Agent":c.ua,"Accept":"application/json","Accept-Language":"en-US,en;q=0.9","Origin":site,"Referer":ref,"x-player-key":c.playerKey},c.timeout);
-if(!sr||!sr.ok||!sr.text)return[];var data=null;try{data=JSON.parse(sr.text)}catch(_e){data=null}if(!data||data.result!==true)return[];
-var srcTitle=s(data.title);if(!srcTitle||!exactAlias(srcTitle,q))return[];var srcYear=yearOf(data.year);
-if(q.transport==="movie"){if(q.year&&srcYear!==q.year)return[];if(!(srcYear>=1900&&srcYear<=2100))return[]}
-else{if(data.season!=null&&Number(data.season)!==q.season)return[];if(data.episode!=null&&Number(data.episode)!==q.episode)return[]}
-var rows=Array.isArray(data.sources)?data.sources:[],out=[],seen={};for(var i=0;i<rows.length&&out.length<c.maxStreams;i++){var row=rows[i]||{},url="";var urlDirect=s(row.url);if(/^https?:\/\//i.test(urlDirect))url=urlDirect;else{var link=s(row.link);if(link)url=await decryptLink(link)}if(!/^https?:\/\//i.test(url)||seen[url])continue;seen[url]=1;
-var stream={name:"P-Stream [HD]",title:"P-Stream [HD]",provider:"pstream",isDirect:true,quality:"HD",language:"en",url:url,headers:{"User-Agent":c.ua,"Referer":site+"/","Accept":"*/*"},niakvioPresentationOnly:true};
-if(q.transport==="movie"){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentitySourceYear=String(srcYear);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
-else{stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentityMediaType=q.mediaType;stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode}
-out.push(stream)}return out}
+var site=s(c.base).replace(/\/+$/,""),pagePath=pagePathOf(q);var pass=await playPass(site,pagePath);if(!pass)return[];
+var retried=false,out=[],seen={},sources=c.sources||["q7mv","vidly","r6kd","j5wq"];
+for(var si=0;si<sources.length&&out.length<c.maxStreams;si++){var source=s(sources[si])||"vidly";var data=await streamFor(site,pagePath,pass,source,q);
+if(!data&&!retried){retried=true;pass=await playPass(site,pagePath)||pass;data=await streamFor(site,pagePath,pass,source,q)}
+if(!data)continue;var srcTitle=s(data.title);if(!identityOk(data,q,srcTitle))continue;
+var rows=Array.isArray(data.sources)?data.sources:[];for(var i=0;i<rows.length&&out.length<c.maxStreams;i++){var row=rows[i]||{},url="";var urlDirect=s(row.url);if(/^https?:\/\//i.test(urlDirect))url=urlDirect;else{var link=s(row.link);if(link)url=await decryptLink(link)}if(!/^https?:\/\//i.test(url)||seen[url])continue;seen[url]=1;
+var quality=s(row.quality||row.label||"HD")||"HD";var stream={name:"P-Stream ["+quality+"]",title:"P-Stream ["+quality+"]",provider:"pstream",isDirect:true,quality:quality,language:s(row.language||row.lang||"en")||"en",url:url,headers:{"User-Agent":c.ua,"Referer":site+"/","Origin":site,"Accept":"*/*"},niakvioPresentationOnly:true};
+if(q.transport==="movie"){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentitySourceYear=String(yearOf(data.year));stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
+else{stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentityMediaType=q.mediaType;stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;stream.sourceUrl=site+pagePath}
+out.push(stream)}}return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"pstream",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''
@@ -68,13 +74,13 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     cfg = dict(options or {})
     payload = {
         "base": str(cfg.get("base") or "https://vidnext.pro").rstrip("/"),
-        "api": str(cfg.get("api") or "https://api.vidnext.pro").rstrip("/"),
         "ua": str(
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
         "playerKey": str(cfg.get("player_key") or "3a67e8866ae1d2bb9e81fe7f73315a56eb3bdf5e3e755c7554c8be6910aa6b13"),
         "key": str(cfg.get("decrypt_key") or "79f8dd4e6917a0b9de2574f99db9d06ccbc18d2b7dc1bf1f3ca91c056987b4cf"),
+        "sources": list(cfg.get("sources") or ["q7mv", "vidly", "r6kd", "j5wq"])[:8],
         "timeout": int(cfg.get("timeout_ms") or 12000),
         "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
@@ -85,10 +91,10 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         wrapper,
         data={
             "runtime": {k: v for k, v in payload.items() if k not in {"playerKey", "key"}},
-            "searchApi": "https://api.vidnext.pro/v1/{movies|shows}?q={title}",
-            "streamApi": "https://vidnext.pro/api/stream/v1/{movie|tv}/...",
+            "embedPage": "https://vidnext.pro/{movie|tv}/{tmdbId}[/{season}/{episode}]",
+            "streamApi": "https://vidnext.pro/api/stream/v1/{movie|tv}/...?source={id}",
             "identity": "provider-source-catalogue-movie-v1 / provider-source-coordinate-v1",
-            "terminal": "AES-GCM decrypted signed HLS master",
+            "terminal": "AES-GCM decrypted signed HLS URL",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,
         },
