@@ -33,11 +33,26 @@ WRAPPER = r'''
     return {
       id:id,
       type:type==="movie"?"movie":"tv",
+      semantic:type==="movie"?"movie":(type==="anime"?"anime":"tv"),
       season:seasonCoord((o&&o.season)!=null?o.season:(args[2]!=null?args[2]:ctx.season)),
       episode:episodeCoord((o&&o.episode)!=null?o.episode:(args[3]!=null?args[3]:ctx.episode)),
       title:s((o&&(o.title||o.name))||meta.title||meta.name||meta.original_title||meta.original_name||""),
       year:Number((o&&o.year)||meta.year||String(meta.release_date||"").slice(0,4)||0)||0
     };
+  }
+  function stamp(rows,q){
+    var mt=q.semantic==="anime"?"anime":(q.type==="movie"?"movie":"tv");
+    return (rows||[]).map(function(r){
+      if(!r||typeof r!=="object")return r;
+      var o=Object.assign({},r);
+      o.niakvioIdentityAuthority="tmdb-direct-route-v1";
+      o.niakvioIdentityTmdbId=q.id;
+      o.niakvioIdentityMediaType=mt;
+      o.niakvioIdentitySeason=q.type==="tv"?q.season:0;
+      o.niakvioIdentityEpisode=q.type==="tv"?q.episode:0;
+      o.niakvioPresentationOnly=true;
+      return o;
+    });
   }
   function headers(){
     return {
@@ -185,10 +200,61 @@ WRAPPER = r'''
     if(Number(data.data.season)!==q.season||Number(data.data.episode)!==q.episode)return [];
     return stream(data.data,q,"FastFlux");
   }
+  async function nexusEpisode(q){
+    var pathData=await jsonGet(
+      "/api/player-embed/nexus-path?kind=serie&tmdbId="+encodeURIComponent(q.id)+
+      "&season="+encodeURIComponent(String(q.season))+
+      "&episode="+encodeURIComponent(String(q.episode))+"&lang=vf"
+    );
+    var signedPath=s(pathData&&pathData.url);
+    if(!/^\/api\/v\/n\/[A-Za-z0-9_-]+$/.test(signedPath))return [];
+    var shell=await textGet(c.base+signedPath,c.base+"/");
+    if(!shell||!shell.text)return [];
+    var match=/window\.P2\s*=\s*(\{[\s\S]*?\})\s*;/i.exec(shell.text),player={};
+    if(!match)return [];
+    try{player=JSON.parse(match[1])}catch(_e){return []}
+    var token=s(player&&player.t);
+    if(!token)return [];
+    var shellUrl=s(shell.url)||c.base+signedPath,origin="";
+    try{origin=new URL(shellUrl).origin}catch(_e){origin=c.base}
+    var response=await g.fetch(origin+"/api/v2/stream",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Accept":"application/json,text/plain,*/*",
+        "Origin":origin,
+        "Referer":shellUrl,
+        "User-Agent":c.userAgent
+      },
+      body:JSON.stringify({t:token}),
+      redirect:"follow"
+    });
+    if(!response||!response.ok)return [];
+    var data=await response.json(),hls=s(data&&data.hls);
+    if(!/^https?:\/\//i.test(hls))return [];
+    return [{
+      name:"Webflix",
+      title:"Webflix"+(q.title?" | "+q.title:"")+(q.type==="tv"?" S"+String(q.season).padStart(2,"0")+"E"+String(q.episode).padStart(2,"0"):""),
+      url:hls,
+      quality:"1080p",
+      language:"fr",
+      provider:"webflix",
+      headers:{
+        "Referer":origin+"/",
+        "User-Agent":c.userAgent,
+        "Accept":"application/vnd.apple.mpegurl,*/*"
+      }
+    }];
+  }
   async function webflix(args){
     var q=argsOf(args);
     if(!/^\d+$/.test(q.id))return [];
-    try{return q.type==="movie"?await movie(q):await episode(q)}catch(_e){return []}
+    try{
+      if(q.type==="movie")return stamp(await movie(q),q);
+      var rows=await episode(q);
+      if(rows&&rows.length)return stamp(rows,q);
+      return stamp(await nexusEpisode(q),q);
+    }catch(_e){return []}
   }
   function install(container,key){
     if(!container||typeof container[key]!=="function"||container[key].__niakvioWebflixRuntimeV1)return false;
@@ -204,6 +270,9 @@ WRAPPER = r'''
       if(installed&&typeof module!=="undefined"&&module.exports)g.getStreams=module.exports.getStreams;
       else install(g,"getStreams");
     }
+  }catch(_e){}
+  try{
+    if(g)g.__niakvioProviderRuntimeResolverV1={provider:"webflix",resolve:async function(args){var rows=await webflix(args);return rows&&rows.length?rows:null}};
   }catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''

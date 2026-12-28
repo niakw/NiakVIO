@@ -36,8 +36,10 @@ var media=s((obj&&(obj.mediaType||obj.media_type||obj.type))||(typeof args[1]===
 var season=coord(obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season),1);
 var episode=coord(obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.episode),1);
 var isTv=/tv|serie|series|anime|show/.test(media)||(obj&&obj.season!=null)||(typeof args[2]==="number"&&args[2]>=0&&media!=="movie");
+var semantic=/anime/.test(media)?"anime":(isTv?"tv":"movie");
+var yearMatch=/(?:19|20)\d{2}/.exec(s(md.release_date||md.first_air_date||md.year));
 var aliases=uniq([md.title,md.name,md.original_title,md.original_name,md.english_title,obj&&obj.title,obj&&obj.name,ctx.title]);
-return{tmdbId:id,isTv:isTv,season:season,episode:episode,aliases:aliases,title:s(md.title||md.name||md.original_title||md.original_name||"")}}
+return{tmdbId:id,isTv:isTv,semantic:semantic,year:yearMatch?Number(yearMatch[0]):0,season:season,episode:episode,aliases:aliases,title:s(md.title||md.name||md.original_title||md.original_name||"")}}
 async function fillTitle(q){if(q.title)return;
 try{var cache=g.__nuvioTmdbMetadataCacheV1;if(cache&&typeof cache==="object"){var row=cache["tv:"+q.tmdbId]||cache["movie:"+q.tmdbId];if(row&&row.metadata){q.title=s(row.metadata.title||row.metadata.name||row.metadata.original_title||row.metadata.original_name);return}}}catch(_e){}
 try{var getter=g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){var res=await getter({tmdbId:q.tmdbId,mediaType:q.isTv?"tv":"movie",tmdbNamespace:q.isTv?"tv":"movie",season:q.season,episode:q.episode});if(res&&res.metadata)q.title=s(res.metadata.title||res.metadata.name||res.metadata.original_title||res.metadata.original_name)}}catch(_e){}}
@@ -69,8 +71,48 @@ var html=dec(page.text||"");if(!/rivestream|vidlink|autoembed|frembed/i.test(htm
 var wants=q.aliases.length?q.aliases:[q.title];
 if(wants.length&&wants[0]){var low=norm(html),ok=false;for(var i=0;i<wants.length;i++){var w=norm(wants[i]);if(w&&low.indexOf(w)>=0){ok=true;break}}if(!ok)return false}
 return true}
+function corsSignal(ms){try{if(typeof AbortController!=="undefined"){var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort()}catch(_e){}},ms);return ctrl.signal}}catch(_e){}return undefined}
+function corsHeaderMap(raw){var out={},allowed={"user-agent":1,"accept":1,"accept-language":1,"referer":1,"origin":1};if(!raw||typeof raw!=="object")return out;for(var k in raw){if(!Object.prototype.hasOwnProperty.call(raw,k))continue;var low=s(k).toLowerCase();if(!allowed[low])continue;var v=s(raw[k]);if(!v||v.length>512||/[\r\n]/.test(v))continue;if((low==="referer"||low==="origin")&&!/^https?:\/\//i.test(v))continue;out[low==="user-agent"?"User-Agent":low==="accept-language"?"Accept-Language":low==="accept"?"Accept":low==="referer"?"Referer":"Origin"]=v}return out}
+function corsUnwrap(raw){var u=s(raw);if(!/^https?:\/\//i.test(u))return null;try{var x=new URL(u,c.site+"/");if(/(^|\.)cors\.corsflix\.net$/i.test(x.hostname)&&x.pathname.replace(/\/+$/,"")==="/m3u8"){var target=s(x.searchParams.get("url"));if(!/^https:\/\//i.test(target))return null;var extra={};var hraw=x.searchParams.get("headers");if(hraw){try{extra=corsHeaderMap(JSON.parse(hraw))}catch(_e){extra={}}}return{url:target,extra:extra,proxy:u}}if(x.protocol!=="https:")return null;return{url:u,extra:{},proxy:""}}catch(_e){return null}}
+function corsPlaylistOk(txt){var body=s(txt);if(!/^\s*#EXTM3U/i.test(body))return false;var durations=[],re=/#EXTINF\s*:\s*([0-9]+(?:\.[0-9]+)?)/gi,m;while((m=re.exec(body))!==null){var n=Number(m[1]);if(Number.isFinite(n)&&n>0){if(n>300)return false;durations.push(n)}}if(!durations.length)return/#EXT-X-STREAM-INF\s*:/i.test(body);var total=durations.reduce(function(a,b){return a+b},0);if(/#EXT-X-ENDLIST(?:\s|$)/i.test(body)||/#EXT-X-PLAYLIST-TYPE\s*:\s*VOD\b/i.test(body))return total>=60;return durations.length>3||total>=30}
+async function corsJson(url,ms){try{var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:{"User-Agent":c.ua,"Accept":"application/json,text/plain,*/*","Referer":c.site+"/"},signal:corsSignal(ms||5500)});if(!r||!r.ok)return null;return await r.json()}catch(_e){return null}}
+async function riveGateway(q){try{
+var apiBase="https://scrapper.rivestream.app";
+var pj=await corsJson(apiBase+"/api/providers",5000);var providers=Array.isArray(pj&&pj.data)?pj.data.filter(function(x){return typeof x==="string"&&/^[a-z0-9-]{2,32}$/i.test(x)}):[];if(!providers.length)return[];
+var pref=["cynis","ionis","nomis","cinevo","kismet","faye"];providers.sort(function(a,b){var ai=pref.indexOf(a),bi=pref.indexOf(b);return(ai<0?99:ai)-(bi<0?99:bi)});providers=providers.slice(0,6);
+function pad2(v){var x=String(v);return x.length<2?"0"+x:x}
+for(var pi=0;pi<providers.length;pi++){
+ var p=providers[pi];
+ var api=apiBase+"/api/provider?provider="+encodeURIComponent(p)+"&id="+encodeURIComponent(q.tmdbId)+(q.isTv?"&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode)):"");
+ var rows=[];for(var att=0;att<6&&!rows.length;att++){var j=await corsJson(api,5500);if(j){var d=j&&j.data;if(d&&Array.isArray(d.sources))rows=d.sources;else if(Array.isArray(d))rows=d;}if(!rows.length&&att<5)await new Promise(function(res){setTimeout(res,250)})}if(!rows.length)continue;
+ var candidates=[],seen={};
+ for(var jx=0;jx<rows.length&&candidates.length<4;jx++){
+  var row=rows[jx]||{},raw=s(row.url||row.file||row.src||row.playlist);if(!raw)continue;
+  var un=corsUnwrap(raw);if(!un||seen[un.url])continue;seen[un.url]=1;
+  if(/\/(?:bumper|promo|placeholder|offline)(?:[._-][a-z0-9-]+)?\.(?:m3u8?|mp4)(?:[?#]|$)/i.test(un.url))continue;
+  var hd=corsHeaderMap(un.extra);if(!hd["User-Agent"])hd["User-Agent"]=c.ua;if(!hd["Referer"]&&!hd["Origin"]){hd["Referer"]=c.site+"/";hd["Origin"]=c.site}
+  candidates.push({provider:p,row:row,url:un.url,proxy:un.proxy||"",hd:hd})
+ }
+ if(!candidates.length)continue;
+ var verified=await Promise.all(candidates.map(async function(x){var tries=x.proxy?[ {url:x.url,hd:x.hd,proxied:false},{url:x.proxy,hd:{"User-Agent":c.ua},proxied:true} ]:[{url:x.url,hd:x.hd,proxied:false}];for(var ti=0;ti<tries.length;ti++){var tr=tries[ti];try{var r=await g.fetch(tr.url,{method:"GET",redirect:"follow",headers:Object.assign({},tr.hd,{Accept:"application/vnd.apple.mpegurl,*/*"}),signal:corsSignal(Math.min(Number(c.timeout)||9000,6500))});if(!r||!r.ok)continue;var txt=await r.text();if(!corsPlaylistOk(txt))continue;return{x:x,url:s(r.url)||tr.url,text:txt,proxied:tr.proxied}}catch(_e){}}return null}));
+ var out=[],maxOut=Math.min(Number(c.maxStreams)||40,3);
+ for(var k=0;k<verified.length&&out.length<maxOut;k++){
+  var v=verified[k];if(!v)continue;var x=v.x,qrow=x.row,quality=s(qrow.quality)||"HD";
+  var title=s(c.brand||"Corsflix")+" ["+quality+"]"+(q.title?" "+q.title:"")+(q.isTv?" S"+pad2(q.season)+"E"+pad2(q.episode):"");
+  var playback=v.proxied?{"User-Agent":c.ua,Accept:"video/*,*/*"}:Object.assign({},x.hd,{Accept:"video/*,*/*"});
+  var stream={name:title,title:title,url:v.url,quality:quality,language:s(qrow.language)||"VO",headers:playback,provider:"corsflix",isDirect:true,sourceName:s(qrow.source)||x.provider,server:s(qrow.source)||x.provider,niakvioPresentationOnly:true};
+  if(q.isTv){stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=s(q.title||"Corsflix");stream.niakvioIdentityMediaType=q.semantic==="anime"?"anime":"tv";stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode}
+  else if(q.title&&q.year){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=q.title;stream.niakvioIdentitySourceYear=String(q.year);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
+  out.push(stream)
+ }
+ if(out.length)return out;
+}
+return[];
+}catch(_e){return[]}}
+
 async function resolve(args){var q=request(args),out=[],seen={};if(!/^\d+$/.test(q.tmdbId||""))return out;await fillTitle(q);
 if(!(await siteIdentity(q)))return out;
+var gw=await riveGateway(q);if(gw.length)return gw;
 var pageRef=q.isTv?(c.base+"/series?id="+q.tmdbId+"&sa="+q.season+"&epi="+q.episode):(c.base+"/films?id="+q.tmdbId);
 var api=q.isTv?(c.base+"/api/series?id="+encodeURIComponent(q.tmdbId)+"&idType=tmdb&sa="+q.season+"&epi="+q.episode):(c.base+"/api/films?id="+encodeURIComponent(q.tmdbId)+"&idType=tmdb");
 var res=await get(api,pageRef,{json:true,timeout:c.timeout,attempts:3});if(!res||!res.ok)return out;var data=null;try{data=JSON.parse(res.text||"")}catch(_e){data=null}if(!data||data.error)return out;

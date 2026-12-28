@@ -120,6 +120,41 @@ NEKO_BLOCK = r'''  /* NIAKVIO_NEKO_SEARCH_SEASON_EPLISTER_V3_TERMINAL_CRAWL */
   }'''
 
 
+ACTIVE_SITE_WRAPPER = r'''
+/* NIAKVIO_NEKO_SAMA_ACTIVE_SITE_RUNTIME_V3 */
+;(function(g,c){"use strict";
+function s(v){return String(v==null?"":v).trim()}
+function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/&[^;]+;/g," ").replace(/[^a-z0-9]+/g," ").trim()}
+function slug(v){return s(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+function uniq(v){var out=[],seen={};for(var i=0;i<v.length;i++){var x=s(v[i]);if(!x||seen[x])continue;seen[x]=1;out.push(x)}return out}
+function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
+var md=(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||ctx.tmdbMetadata||{};
+var raw=s((obj&&(obj.nuvioInputMediaType||obj.mediaType||obj.type))||(typeof args[1]==="string"?args[1]:"")||ctx.nuvioInputMediaType||ctx.mediaType||"tv").toLowerCase();
+if(raw==="movie")return null;
+var rawSeason=obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season);var season=rawSeason==null||s(rawSeason)===""?1:Number(rawSeason);if(!Number.isInteger(season)||season<1)return null;
+var episode=Number((obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.episode))||1);if(!Number.isInteger(episode)||episode<1)episode=1;
+var aliases=uniq([md.title,md.name,md.original_title,md.original_name,md.english_title,obj&&obj.title,obj&&obj.name,ctx.title]).filter(function(x){return slug(x).length>=2});
+if(!aliases.length)return null;return{alias:aliases,season:season,episode:episode}}
+function H(ref){return{"User-Agent":c.ua,"Accept":"text/html,application/xhtml+xml,application/json,*/*","Accept-Language":"fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7","Referer":ref||c.site+"/"}}
+async function get(url,ref,timeout){var ctrl=null,tid=null;try{if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},timeout||c.timeout)}var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:H(ref),signal:ctrl?ctrl.signal:undefined});var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,text:text||""}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
+function stripHtml(v){var src=s(v),out="",tag=false;for(var i=0;i<src.length;i++){var ch=src.charAt(i);if(tag){if(ch===">")tag=false;continue}if(ch==="<"){tag=true;continue}out+=ch}return out.replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#0?39;|&apos;/gi,"'").replace(/\s+/g," ").trim()}
+function pageHeading(html){var m=/<h1[^>]*>([\s\S]{1,400}?)<\/h1>/i.exec(html||"")||/<title[^>]*>([\s\S]{1,400}?)<\/title>/i.exec(html||"");return m?stripHtml(m[1]):""}
+function titleMatches(heading,aliases){var h=norm(heading);if(!h)return false;for(var i=0;i<aliases.length;i++){var a=norm(aliases[i]);if(a&&(h.indexOf(a)>=0||a.indexOf(h)>=0))return true}return false}
+function parseSeasons(html){var m=/<script[^>]*id=["']js-seasons-data["'][^>]*>([\s\S]*?)<\/script>/i.exec(html||"");if(!m)return null;try{var data=JSON.parse(s(m[1]));return Array.isArray(data)?data:null}catch(_e){return null}}
+function pickSeason(seasons,season){if(!Array.isArray(seasons))return null;for(var i=0;i<seasons.length;i++){var name=s(seasons[i]&&seasons[i].name),m=/saison\s*(\d+)/i.exec(name);if(m&&Number(m[1])===season)return seasons[i]}return seasons[season-1]||null}
+function pickEpisode(season,episode){var lists=season&&season.episods||{};var langs=["vf","vostfr","en","vo"];for(var li=0;li<langs.length;li++){var lang=langs[li],rows=lists[lang];if(!Array.isArray(rows)||!rows.length)continue;for(var i=0;i<rows.length;i++){if(Number(rows[i]&&rows[i].num)===episode)return{lang:lang,row:rows[i]}}}return null}
+function hlsFrom(html){var text=s(html).replace(/\\\//g,"/"),m=/file\s*:\s*['"](https?:\/\/[^'"]+\.m3u8[^'"]*)['"]/i.exec(text)||/https?:\/\/[^"'<>\s\\]+\.m3u8[^"'<>\s\\]*/i.exec(text);return m?m[1].replace(/&amp;/gi,"&"):""}
+function quality(text){var best=0,re=/RESOLUTION=\d+x(\d+)/gi,m;while((m=re.exec(text||""))!==null){var n=parseInt(m[1],10)||0;if(n>best)best=n}return best?best+"p":"HD"}
+async function resolve(args){var q=request(args);if(!q)return[];var base=c.site.replace(/\/+$/,"");
+for(var ai=0;ai<q.alias.length&&ai<6;ai++){var sl=slug(q.alias[ai]);if(!sl)continue;var page=await get(base+"/anime/"+encodeURIComponent(sl),base+"/",c.timeout);if(!page||!page.ok||!page.text)continue;var heading=pageHeading(page.text);if(!titleMatches(heading,q.alias))continue;var seasons=parseSeasons(page.text);if(!seasons)continue;var season=pickSeason(seasons,q.season);if(!season)continue;var ep=pickEpisode(season,q.episode);if(!ep)continue;var players=Array.isArray(ep.row.players)?ep.row.players:[];
+for(var pi=0;pi<players.length&&pi<8;pi++){var src=s(players[pi]&&players[pi].src);if(!/^https?:\/\//i.test(src))continue;var embed=await get(src,page.url||base+"/",c.timeout);if(!embed||!embed.ok||!embed.text)continue;var hls=hlsFrom(embed.text);if(!/^https?:\/\//i.test(hls))continue;var pl=await get(hls,base+"/",c.timeout);if(!pl||!pl.ok||pl.text.indexOf("#EXTM3U")<0)continue;var lang=s(ep.lang).toLowerCase()==="vf"?"VF":(s(ep.lang).toLowerCase()==="vostfr"?"VOSTFR":"VO");return[{name:"Neko-Sama",title:"Neko-Sama | "+(heading||"")+" S"+String(q.season).padStart(2,"0")+"E"+String(q.episode).padStart(2,"0"),url:hls,quality:quality(pl.text),language:lang,provider:"neko-sama",isDirect:true,headers:{"User-Agent":c.ua,"Referer":base+"/","Accept":"*/*"},niakvioIdentityAuthority:"provider-source-coordinate-v1",niakvioIdentitySourceTitle:heading,niakvioIdentityMediaType:"anime",niakvioIdentitySeason:q.season,niakvioIdentityEpisode:q.episode,niakvioPresentationOnly:true}]}
+}
+return[]}
+try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"neko-sama",resolve:resolve}}catch(_e){}
+})(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER_V3);
+'''
+
+
 def _neko_wrapper() -> str:
     start = common.WRAPPER.find("  function nekoEpisodes(html){")
     end = common.WRAPPER.find("\n\n  function fullEpisodes(html){", start)
@@ -148,6 +183,17 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     wrapper = _neko_wrapper().replace("MARKER_PLACEHOLDER", MARKER).replace(
         "CONFIG_PLACEHOLDER",
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+    )
+    active = {
+        "site": str(cfg.get("active_site") or cfg.get("site") or "https://neko-sama.fr").rstrip("/"),
+        "ua": payload["userAgent"],
+        "timeout": 9000,
+    }
+    if not active["site"] or "animes-sama.su" in active["site"]:
+        active["site"] = "https://neko-sama.fr"
+    wrapper = wrapper + "\n" + ACTIVE_SITE_WRAPPER.replace(
+        "CONFIG_PLACEHOLDER_V3",
+        json.dumps(active, ensure_ascii=False, separators=(",", ":")),
     )
     return replace_managed_fix(
         text,

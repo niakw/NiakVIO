@@ -72,7 +72,8 @@ async function fetchSources(q,srcTitle,srcYear){var api=s(c.api).replace(/\/+$/,
 var sr=await get(api+"/seed?mediaId="+encodeURIComponent(q.tmdbId),{"User-Agent":c.ua,"Accept":"application/json","Accept-Language":"en-US,en;q=0.9","Origin":site,"Referer":s(c.site)},c.timeout);
 if(!sr||!sr.ok||!sr.text)return[];var seed="";try{var sj=JSON.parse(sr.text);seed=s(sj&&sj.seed)}catch(_e){seed=""}
 if(!seed||seed.length>200)return[];
-var cities=Array.isArray(c.cities)&&c.cities.length?c.cities:["miami","boise","seattle","phoenix"];
+var configured=Array.isArray(c.cities)&&c.cities.length?c.cities:["miami","boise","seattle","phoenix"];
+var cities=["phoenix"];for(var cfgIdx=0;cfgIdx<configured.length;cfgIdx++){var cfgCity=s(configured[cfgIdx]);if(cfgCity&&cfgCity!=="phoenix")cities.push(cfgCity)}
 for(var ci=0;ci<cities.length&&ci<4;ci++){var city=s(cities[ci]);if(!city)continue;
 var qs="title="+encodeURIComponent(srcTitle)+"&mediaType="+encodeURIComponent(q.transport)+"&tmdbId="+encodeURIComponent(q.tmdbId)+"&enc=2&seed="+encodeURIComponent(seed);
 if(q.transport==="movie"&&srcYear)qs+="&year="+encodeURIComponent(String(srcYear));

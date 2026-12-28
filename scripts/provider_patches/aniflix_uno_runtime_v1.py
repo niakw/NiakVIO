@@ -29,7 +29,7 @@ function s(v){return String(v==null?"":v).trim()}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g," ").trim()}
 function timeoutSignal(ms){try{if(typeof AbortController!=="undefined"){var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort()}catch(_e){}},ms);return ctrl.signal}}catch(_e){}return undefined}
 function hostIs(url,suffix){try{var h=new URL(url).hostname.toLowerCase();return h===suffix||h.slice(-(suffix.length+1))==="."+suffix}catch(_e){return false}}
-async function req(url,opt){opt=opt||{};if(!/^https?:\/\//i.test(s(url)))return null;try{var h={"User-Agent":c.ua,"Accept":opt.json?"application/json,text/plain,*/*":"text/html,application/xhtml+xml,application/json,*/*","Accept-Language":"en-US,en;q=0.9"};if(opt.ref)h.Referer=opt.ref;if(opt.origin)h.Origin=opt.origin;var init={method:"GET",redirect:"follow",headers:h,signal:timeoutSignal(opt.timeout||c.timeout)};var r=await g.fetch(url,init);var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,type:s(r.headers&&r.headers.get&&r.headers.get("content-type")),text:text}}catch(_e){return null}}
+async function req(url,opt){opt=opt||{};if(!/^https?:\/\//i.test(s(url)))return null;try{var h={"User-Agent":c.ua,"Accept":opt.json?"application/json,text/plain,*/*":"text/html,application/xhtml+xml,application/json,*/*","Accept-Language":"en-US,en;q=0.9"};if(opt.ref)h.Referer=opt.ref;if(opt.origin)h.Origin=opt.origin;if(opt.accept)h.Accept=opt.accept;var init={method:"GET",redirect:"follow",headers:h,signal:timeoutSignal(opt.timeout||c.timeout)};var r=await g.fetch(url,init);var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,type:s(r.headers&&r.headers.get&&r.headers.get("content-type")),text:text}}catch(_e){return null}}
 function aliases(md,q){
  var out=[],seen={};function add(v){var x=s(v).replace(/\s+s\d{1,3}\s*e\d{1,4}\s*$/i,"").replace(/\s*\([^)]*\)\s*$/,"").trim();if(!x)return;var k=norm(x);if(!k||seen[k])return;seen[k]=1;out.push(x)}
  var md=md||{};add(md.title);add(md.name);add(md.original_title);add(md.original_name);add(md.label);if(Array.isArray(md.aliases)){for(var i=0;i<md.aliases.length;i++)add(md.aliases[i])}return out;
@@ -65,9 +65,112 @@ function matchLookup(items,names,season){
  return{item:best,sourceTitle:chosen};
 }
 async function anilistIdFor(item){var id=s(item.anilist_id);if(/^\d+$/.test(id))return id;var aid=s(item.aid);if(!/^\d+$/.test(aid))return "";var info=await req(c.api+"/api/aniflix/info?aid="+encodeURIComponent(aid),{ref:c.site+"/",origin:c.site,json:true});if(!info||!info.ok)return"";try{var j=JSON.parse(info.text||""),a=j&&(j.anime||j.data||j);var v=s(a&&(a.anilist_id||a.anilistId));return /^\d+$/.test(v)?v:""}catch(_e){return""}}
+function collectAnimeIds(md){
+ var out={anilist:"",mal:""};
+ if(!md||typeof md!=="object")return out;
+ function scan(obj,parent,depth){
+  if(!obj||typeof obj!=="object"||depth>3)return;
+  for(var k in obj){
+   if(!Object.prototype.hasOwnProperty.call(obj,k))continue;
+   var lk=String(k).toLowerCase(),v=obj[k];
+   if(/^[0-9]+$/.test(s(v))){
+    if(lk==="anilist_id"||lk==="anilistid"||lk==="id_anilist"||lk==="idanilist"||lk==="anilist")out.anilist=out.anilist||s(v);
+    if(lk==="mal_id"||lk==="malid"||lk==="idmal"||lk==="myanimelist_id"||lk==="myanimelistid"||lk==="mal")out.mal=out.mal||s(v);
+   }
+   if(v&&typeof v==="object"){
+    if(/anilist/.test(parent)&&/^[0-9]+$/.test(s(v.id)))out.anilist=out.anilist||s(v.id);
+    if(/mal|myanimelist/.test(parent)&&/^[0-9]+$/.test(s(v.id)))out.mal=out.mal||s(v.id);
+    scan(v,lk,depth+1);
+   }
+  }
+ }
+ scan(md,"",0);return out;
+}
+function titleMatch(media,names){
+ if(!media||!media.title)return 0;
+ var ts=[media.title.romaji,media.title.english,media.title.native,media.title.userPreferred],best=0;
+ for(var i=0;i<ts.length;i++){var a=norm(ts[i]);if(!a)continue;for(var j=0;j<names.length;j++){var b=norm(names[j]);if(!b)continue;if(a===b)return 100;if(a.length>=4&&b.length>=4&&(a.indexOf(b)>=0||b.indexOf(a)>=0))best=Math.max(best,80)}}
+ return best;
+}
+async function gql(query,variables){
+ try{
+  var ctrl=null,tid=null;
+  if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},Math.min(5000,c.timeout||5000))}
+  var r=await g.fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","User-Agent":c.ua},body:JSON.stringify({query:query,variables:variables}),signal:ctrl?ctrl.signal:undefined});
+  if(tid)clearTimeout(tid);
+  if(!r||!r.ok)return null;
+  var j=await r.json();
+  return j&&j.data&&j.data.Media?j.data.Media:null;
+ }catch(_e){return null}
+}
+async function anilistMapping(q,md,names){
+ var ids=collectAnimeIds(md);
+ if(/^[0-9]+$/.test(ids.anilist)&&/^[0-9]+$/.test(ids.mal))return{anilistId:ids.anilist,malId:ids.mal,title:s(names[0])};
+ if(/^[0-9]+$/.test(ids.anilist)){
+  var byId=await gql("query($id:Int){Media(id:$id,type:ANIME){id idMal title{romaji english native userPreferred}}}",{id:Number(ids.anilist)});
+  if(byId&&/^[0-9]+$/.test(s(byId.id)))return{anilistId:s(byId.id),malId:s(byId.idMal||ids.mal),title:s((byId.title&&(byId.title.romaji||byId.title.english))||names[0])};
+  return{anilistId:ids.anilist,malId:ids.mal,title:s(names[0])};
+ }
+ if(/^[0-9]+$/.test(ids.mal)){
+  var byMal=await gql("query($idMal:Int){Media(idMal:$idMal,type:ANIME){id idMal title{romaji english native userPreferred}}}",{idMal:Number(ids.mal)});
+  if(byMal&&/^[0-9]+$/.test(s(byMal.id)))return{anilistId:s(byMal.id),malId:s(byMal.idMal||ids.mal),title:s((byMal.title&&(byMal.title.romaji||byMal.title.english))||names[0])};
+ }
+ for(var i=0;i<names.length&&i<4;i++){
+  var media=await gql("query($search:String){Media(search:$search,type:ANIME){id idMal title{romaji english native userPreferred}}}",{search:names[i]});
+  if(media&&/^[0-9]+$/.test(s(media.id))&&titleMatch(media,names)>=80)return{anilistId:s(media.id),malId:s(media.idMal),title:s((media.title&&(media.title.romaji||media.title.english))||names[i])};
+ }
+ return null;
+}
+async function episodesMeta(q,alId,malId,names){
+ if(!/^[0-9]+$/.test(alId)||!names.length)return{title:"",malId:malId};
+ var url=c.api+"/api/anime/episodes?anilistId="+encodeURIComponent(alId)+"&animeTitle="+encodeURIComponent(names[0])+(malId?"&malId="+encodeURIComponent(malId):"")+"&episodeNumber="+encodeURIComponent(String(q.episode));
+ var r=await req(url,{ref:c.site+"/",origin:c.site,json:true,timeout:5000});
+ if(!r||!r.ok||!r.text)return{title:"",malId:malId};
+ try{
+  var j=JSON.parse(r.text||""),a=j&&j.anime,e=a&&Array.isArray(a.episodes)?a.episodes[0]:null;
+  if(a&&s(a.anilist_id)===alId&&Number(a.mal_id)>0&&e&&Number(e.ep_no)===q.episode){var title=s(a.anime_name);if(title)return{title:title,malId:s(a.mal_id)}}
+ }catch(_e){}
+ return{title:"",malId:malId};
+}
+async function megavidChain(malId,episode,lang){
+ var pageUrl="https://megavid.buzz/mal/"+encodeURIComponent(String(malId))+"/"+encodeURIComponent(String(episode))+"/"+encodeURIComponent(lang);
+ var page=await req(pageUrl,{ref:c.site+"/",timeout:9000});
+ if(!page||!page.ok||!page.text)return null;
+ var pm=/<script\b[^>]*\bid=["']player-payload["'][^>]*>([\s\S]*?)<\/script>/i.exec(page.text);
+ if(!pm)return null;
+ var payload=null;try{payload=JSON.parse(pm[1])}catch(_e){return null}
+ var srcPath=s(payload&&payload.sourceUrl);
+ var prefix="/mal/"+malId+"/"+episode+"/"+lang+"/source";
+ if(!srcPath||srcPath.indexOf(prefix)!==0)return null;
+ var origin="https://megavid.buzz";
+ var src=await req(origin+srcPath,{ref:pageUrl,origin:origin,json:true,timeout:9000});
+ if(!src||!src.ok||!src.text)return null;
+ var sj=null;try{sj=JSON.parse(src.text||"")}catch(_e){return null}
+ var mediaUrl=s(sj&&sj.source);
+ if(!/^https:\/\//i.test(mediaUrl))return null;
+ var master=await req(mediaUrl,{ref:pageUrl,origin:origin,accept:"*/*",timeout:12000});
+ if(!master||!master.ok||!/^#EXTM3U/.test(s(master.text))||s(master.text).indexOf("#EXT-X-STREAM-INF")<0)return null;
+ var best=0,re=/RESOLUTION=[0-9]+x([0-9]+)/gi,m;
+ while((m=re.exec(s(master.text)))!==null){var n=Number(m[1]);if(n>best)best=n}
+ return{url:s(master.url)||mediaUrl,quality:best?best+"p":"HD",pageUrl:pageUrl,origin:origin,lang:lang};
+}
+async function resolveViaIds(q,md,names){
+ var map=await anilistMapping(q,md,names);
+ if(!map||!/^[0-9]+$/.test(s(map.anilistId)))return[];
+ var initialMal=s(map.malId),metaPromise=episodesMeta(q,map.anilistId,initialMal,names),stream=null;
+ if(/^[0-9]+$/.test(initialMal)){stream=await megavidChain(initialMal,q.episode,"sub");if(!stream)stream=await megavidChain(initialMal,q.episode,"dub")}
+ var meta=await metaPromise,malId=s(meta&&meta.malId)||initialMal;
+ if(!stream&&/^[0-9]+$/.test(malId)){stream=await megavidChain(malId,q.episode,"sub");if(!stream)stream=await megavidChain(malId,q.episode,"dub")}
+ if(!stream)return[];
+ var sourceTitle=s(meta&&meta.title)||s(map.title)||s(names[0]);
+ var langLabel=stream.lang==="dub"?"EN":"VO";
+ var label=(c.brand||"AniFlix")+" - "+stream.quality;
+ return[{name:label,title:label,provider:c.provider||"aniflix-uno",isDirect:true,quality:stream.quality,language:langLabel,url:stream.url,headers:{"User-Agent":c.ua,"Referer":stream.pageUrl,"Origin":stream.origin,"Accept":"*/*"},niakvioIdentityAuthority:"provider-source-coordinate-v1",niakvioIdentitySourceTitle:sourceTitle,niakvioIdentityMediaType:"anime",niakvioIdentitySeason:q.season,niakvioIdentityEpisode:q.episode,niakvioPresentationOnly:true}];
+}
 async function resolve(args,_ctx){
  var q=request(args);if(!q)return null;
  var md=await metadata(q),names=aliases(md,q);if(!names.length)return[];
+ return await resolveViaIds(q,md,names);
  var lookup=await req(c.api+"/api/aniflix/lookup",{ref:c.site+"/",origin:c.site,json:true,timeout:16000});if(!lookup||!lookup.ok)return[];
  var items=lookupItems(lookup.text),hit=matchLookup(items,names,q.season);if(!hit)return[];
  var item=hit.item,aid=s(item.aid),mal=s(item.mal_id),anilist=await anilistIdFor(item);

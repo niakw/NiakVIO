@@ -1371,6 +1371,39 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
         fix: 'STARTFIX:PROVIDER.VUFLIX.RUNTIME.V1',
         marker: 'NIAKVIO_VUFLIX_RUNTIME_V1',
       }),
+      // Fixed direct-route runtimes bound to the requested TMDB ID/semantic.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.CINEGRAM.RUNTIME.V2',
+        marker: 'NIAKVIO_CINEGRAM_RUNTIME_V2',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.WATCHOTT.TMDB_IFRAME.RUNTIME.V1',
+        marker: 'NIAKVIO_WATCHOTT_TMDB_IFRAME_RUNTIME_V1',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.STIGSTREAM.RUNTIME.V1',
+        marker: 'NIAKVIO_STIGSTREAM_RUNTIME_V1',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.PAPADUSTREAM.API.RUNTIME.V2',
+        marker: 'NIAKVIO_PAPADUSTREAM_API_RUNTIME_V2',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.WEBFLIX.RUNTIME.V1',
+        marker: 'NIAKVIO_WEBFLIX_RUNTIME_V1',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.NAKIOS.SEARCH.RUNTIME.V2',
+        marker: 'NIAKVIO_NAKIOS_SEARCH_RUNTIME_V2',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.FLIXHQ.RUNTIME.V1',
+        marker: 'NIAKVIO_FLIXHQ_RUNTIME_V1',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.MOVIX-FR.RUNTIME.V1',
+        marker: 'NIAKVIO_MOVIX_FR_RUNTIME_V1',
+      }),
     ]),
   }),
   'provider-source-catalogue-movie-v1': Object.freeze({

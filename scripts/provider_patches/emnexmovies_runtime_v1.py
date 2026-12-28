@@ -25,7 +25,7 @@ WRAPPER = r'''/* NIAKVIO_EMNEXMOVIES_RUNTIME_V1 */
 function s(v){return String(v==null?"":v).trim()}
 function uniq(v){var out=[],seen={};for(var i=0;i<v.length;i++){var x=s(v[i]);if(!x||seen[x])continue;seen[x]=1;out.push(x)}return out}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/&amp;/g," and ").replace(/[^a-z0-9]+/g," ").trim()}
-function titleBase(v){var x=norm(v);x=x.replace(/\s+s\d+(?:\s*s\d+)?$/,"").replace(/\s*\[[^\]]*\]$/,"").trim();return x}
+function titleBase(v){var raw=s(v).replace(/\s+s\d+(?:\s*s\d+)?\s*$/i,"").replace(/\s*\[[^\]]*\]\s*$/,"").replace(/\s*\([^)]*\)\s*$/,"");var x=norm(raw);return x.trim()}
 function yearOf(v){var m=/^(\d{4})/.exec(s(v));return m?Number(m[1]):0}
 function coord(v,d){var n=Number(v);return Number.isInteger(n)&&n>=0?n:d}
 function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
@@ -52,8 +52,9 @@ if(n>best)best=n}
 if(!best)return-1;var ry=yearOf(row.releaseDate||row.year);if(q.year&&ry){var d=Math.abs(ry-q.year);if(q.transport==="movie"){if(d>1)return-1;if(d===0)best+=25}else{if(d===0)best+=12;else if(d<=2)best+=4}}
 return best}
 function pickRow(rows,q){var best=null,bestScore=0;for(var i=0;i<rows.length;i++){var n=scoreRow(rows[i],q);if(n>bestScore){best=rows[i];bestScore=n}}return bestScore>=85?best:null}
-function sourceRows(data){var out=[],seen={};var lists=[data&&data.processedSources,data&&data.sources];for(var l=0;l<lists.length;l++){var arr=lists[l];if(!Array.isArray(arr))continue;for(var i=0;i<arr.length;i++){var row=arr[i]||{},u=s(row.url||row.src||row.streamUrl);if(!/^https?:\/\//i.test(u)||seen[u])continue;seen[u]=1;out.push({url:u,quality:s(row.quality)||(row.resolution?Number(row.resolution)+"p":"HD"),language:s(row.language)||s(row.name)||"MULTI",resolution:Number(row.resolution)||parseInt(s(row.quality),10)||0})}}
-out.sort(function(a,b){return b.resolution-a.resolution});return out}
+function decodeTarget(u){if(/\/p\?u=/i.test(u)){var m=/[?&]u=([^&]+)/i.exec(u);if(m){try{var val=m[1];try{val=decodeURIComponent(val)}catch(_e2){}var t=val.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var raw=atob(t),out="";for(var i=0;i<raw.length;i++)out+=String.fromCharCode(raw.charCodeAt(i));if(/^https?:\/\//i.test(out))return out}catch(_e){}}}return u}
+function sourceRows(data){var out=[],seen={};var lists=[data&&data.processedSources,data&&data.sources];for(var l=0;l<lists.length;l++){var arr=lists[l];if(!Array.isArray(arr))continue;for(var i=0;i<arr.length;i++){var row=arr[i]||{},u=decodeTarget(s(row.url||row.src||row.streamUrl));if(!/^https?:\/\//i.test(u)||seen[u])continue;seen[u]=1;var isHls=s(row.format).toLowerCase()==="hls"||/\/mhls\?|\.m3u8(?:$|[?#])/i.test(u);out.push({url:u,quality:s(row.quality)||(row.resolution?Number(row.resolution)+"p":"HD"),language:s(row.language)||s(row.name)||"MULTI",resolution:Number(row.resolution)||parseInt(s(row.quality),10)||0,rank:isHls?2:1})}}
+out.sort(function(a,b){if(b.rank!==a.rank)return b.rank-a.rank;return b.resolution-a.resolution});return out}
 async function resolve(args){var q=request(args);if(!q)return[];await fillMeta(q);if(!q.aliases.length)return[];var base=s(c.base).replace(/\/+$/,""),row=null;
 for(var a=0;a<q.aliases.length&&!row&&a<3;a++){var sr=await get(base+"/api/search/"+encodeURIComponent(q.aliases[a])+"?page=1",true,c.timeout);if(!sr||!sr.ok||!sr.text)continue;var data=null;try{data=JSON.parse(sr.text)}catch(_e){data=null}if(!data||!Array.isArray(data.items))continue;row=pickRow(data.items,q)}
 if(!row)return[];var sid=s(row.subjectId);if(!/^\d+$/.test(sid))return[];

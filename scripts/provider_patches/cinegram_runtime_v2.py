@@ -50,11 +50,41 @@ async function resolve(args,_ctx){var q=request(args);if(!q)return[];
  var ar=await get(api,ah);if(!ar.ok)return[];var data=null;try{data=JSON.parse(ar.text||"")}catch(_e){return[]}
  var sources=data&&data.stream&&Array.isArray(data.stream.sources)?data.stream.sources:[];var out=[],seen={},limit=Math.max(1,Math.min(Number(c.maxStreams)||40,40));
  for(var i=0;i<sources.length&&out.length<limit;i++){var src=sources[i]||{},url=s(src.url);if(!/^https?:\/\//i.test(url)||seen[url])continue;
-  var mr=await get(url,headers({"Accept":"*/*","Referer":embed,"Origin":base}));if(!mr.ok)continue;var mt=s(mr.text).replace(/^\uFEFF/,"").trim();if(mt.slice(0,7)!=="#EXTM3U")continue;seen[url]=1;
-  out.push({name:c.name||"Cinegram",title:c.name||"Cinegram",provider:c.provider||"cinegram",isDirect:true,quality:qualityOf(src),language:s(src.language)||"VO",url:url,headers:{"User-Agent":c.userAgent,"Referer":embed,"Origin":base,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.mediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true});
+  var kind=s(src.kind||src.type||"").toLowerCase(),isHls=/\.m3u8(?:[?#]|$)/i.test(url)||(/hls|m3u8/.test(kind));
+  if(/mp4|direct|file|video/.test(kind))isHls=false;
+  var finalUrl=url;
+  if(isHls){var mr=await get(url,headers({"Accept":"*/*","Referer":embed,"Origin":base}));if(!mr.ok)continue;var mt=s(mr.text).replace(/^\uFEFF/,"").trim();if(mt.slice(0,7)!=="#EXTM3U")continue;finalUrl=mr.url||url}
+  else{var mh={"User-Agent":c.userAgent,"Accept":"video/mp4,video/*,*/*;q=0.8","Range":"bytes=0-1023"};var pr=await g.fetch(url,{method:"GET",redirect:"follow",headers:mh,signal:timeoutSignal(c.timeout)}).catch(function(){return null});if(!pr||!pr.ok)continue;var ct=s(pr.headers&&pr.headers.get&&pr.headers.get("content-type")).toLowerCase();if(ct&&!/^video\//.test(ct)&&ct.indexOf("octet-stream")<0&&ct.indexOf("mp4")<0)continue;finalUrl=s(pr.url)||url;try{if(pr.body&&pr.body.cancel)await pr.body.cancel()}catch(_e){}}
+  seen[url]=1;
+  var isDirect=!isHls,row={name:c.name||"Cinegram",title:c.name||"Cinegram",provider:c.provider||"cinegram",isDirect:true,quality:qualityOf(src),language:s(src.language)||"VO",url:finalUrl,headers:isDirect?{"User-Agent":c.userAgent,"Accept":"video/mp4,video/*,*/*;q=0.8"}:{"User-Agent":c.userAgent,"Referer":embed,"Origin":base,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.mediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true};
+  if(isDirect){row.type="mp4";row.format="mp4";row.container="mp4"}
+  out.push(row);
  }
  return out;
 }
+try{if(typeof module!=="undefined"&&module.exports){var base=module.exports.__niakvioProviderBase;if(base&&Array.isArray(base.supportedTypes)){if(base.supportedTypes.indexOf("tv")<0)base.supportedTypes.push("tv");if(base.supportedTypes.indexOf("anime")<0)base.supportedTypes.push("anime")}}}catch(_e){}
+try{
+ if(typeof module!=="undefined"&&module.exports){
+  var cgInstall=function(v){
+   if(typeof v!=="function"||v.__niakvioCinegramOuterV2)return v;
+   var inner=v;
+   var outer=async function(){
+    var args=arguments,first=args[0],o=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};
+    try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
+    var raw=s((o&&(o.nuvioInputMediaType||o.semanticType||o.canonicalMediaType||o.mediaType||o.media_type||o.type))||(typeof args[1]==="string"?args[1]:"")||ctx.nuvioInputMediaType||ctx.semanticType||ctx.canonicalMediaType||ctx.mediaType||ctx.type||"movie").toLowerCase();
+    if(raw==="series"||raw==="show")raw="tv";
+    if(raw==="tv"||raw==="anime"){
+     try{var out=await resolve(args);if(Array.isArray(out)&&out.length)return out}catch(_e){}
+    }
+    return await inner.apply(this,args);
+   };
+   outer.__niakvioCinegramOuterV2=true;
+   return outer;
+  };
+  var cgValue=cgInstall(module.exports.getStreams);
+  Object.defineProperty(module.exports,"getStreams",{configurable:true,enumerable:true,get:function(){return cgValue},set:function(v){cgValue=cgInstall(v)}});
+ }
+}catch(_e){}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider||"cinegram",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''
