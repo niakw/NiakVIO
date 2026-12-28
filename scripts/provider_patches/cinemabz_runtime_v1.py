@@ -58,7 +58,7 @@ var ref=base+"/watch?id="+q.tmdbId+"&type="+(q.transport==="movie"?"movie":"tv")
 var out=[],seen={};for(var i=0;i<targets.length&&out.length<c.maxStreams;i++){var t=targets[i];var sr=await req(api+t.path,t.method,true,ref,token,c.timeout);if(!sr||!sr.ok||!sr.text)continue;var data=null;try{data=JSON.parse(sr.text)}catch(_e){data=null}var url=decodeUrl(data&&data.stream&&data.stream.url);if(!url||seen[url])continue;seen[url]=1;
 var stream={name:"CinemaBZ [HD]",title:"CinemaBZ [HD]",provider:"cinemabz",isDirect:true,quality:"HD",language:"en",url:url,headers:{"User-Agent":c.ua,"Referer":base+"/","Origin":base,"Accept":"*/*"},niakvioPresentationOnly:true};
 if(q.transport==="movie"){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentitySourceYear=String(srcYear);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
-else{stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentityMediaType=q.mediaType;stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode}
+else{stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentityMediaType=q.mediaType;stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;stream.sourceUrl=ref}
 out.push(stream)}return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"cinemabz",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);

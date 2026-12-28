@@ -44,7 +44,7 @@ function request(args){var first=args&&args[0],obj=first&&typeof first==="object
  var episodic=/anime|tv|show|serie|series/.test(media)||(seasonRaw!=null&&seasonRaw!=="");
  var lane=episodic?(/anime/.test(media)?"anime":"tv"):"movie";
  var season=coord(seasonRaw),episode=coord(episodeRaw);
- if(episodic&&(!season||!episode))return null;
+ if(episodic&&(!Number.isInteger(season)||season<0||!Number.isInteger(episode)||episode<1))return null;
  return{tmdbId:raw,mediaType:lane,episodic:episodic,season:episodic?season:0,episode:episodic?episode:0};
 }
 /* Work identity belongs to the provider-owned ArrowTV catalogue page that

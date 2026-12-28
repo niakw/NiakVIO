@@ -123,7 +123,8 @@ function _mhMp4Height(b){
         var size=_mhU32(b,p),type=String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]),hdr=8;
         if(size===1){size=_mhU32(b,p+8)*4294967296+_mhU32(b,p+12);hdr=16}
         else if(size===0)size=end-p;
-        if(size<8||p+size>end)break;
+        if(size<8)break;
+        if(p+size>end){out.push({type:type,payload:p+hdr,end:end});break}
         out.push({type:type,payload:p+hdr,end:p+size});
         p+=size;
         if(depth>4)break;
@@ -140,7 +141,7 @@ function _mhMp4Height(b){
       for(var ki=0;ki<kids.length;ki++){
         if(kids[ki].type!=="tkhd")continue;
         var ver=b[kids[ki].payload];
-        var off=kids[ki].payload+4+(ver===1?16:8)+4+4+4+4+8+2+2+2+2+36;
+        var off=kids[ki].payload+4+(ver===1?16:8)+4+4+(ver===1?8:4)+8+2+2+2+2+36;
         if(off+8<=kids[ki].end){
           var w=_mhU32(b,off)>>>16,h=_mhU32(b,off+4)>>>16;
           if(w>0&&h>0)return {width:w,height:h,source:"mp4"};

@@ -78,11 +78,9 @@ function packerUnpack(html){var re=/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('
 async function genericStreams(embedUrl,lang){var got=await mhResolveEmbedAll(embedUrl,c.base+"/",{timeout:Math.min(c.timeout,7000),parentRef:c.base+"/",maxResults:c.maxStreams}),out=[];if(!got||!got.length)return out;for(var i=0;i<got.length;i++){var g=got[i];if(g&&g.url)out.push({url:g.url,text:g.text,lang:lang,referer:g.referer||c.base+"/"})}return out}
 async function resolve(args){var q=request(args);if(!q)return[];
 var base=c.base.replace(/\/$/,""),out=[],seen={};
-async function addLabels(labels){labels=sortLabels(labels);for(var i=0;i<labels.length&&out.length<c.maxStreams&&i<c.maxPlayers;i++){var row=labels[i];if(seen[row.url])continue;seen[row.url]=1;
-  var medias=[];if(/moviez\./i.test(row.url)||/api\.moviez\./i.test(row.url)){var one=await moviezStream(row.url,row.lang);if(one)medias=[one]}else medias=await genericStreams(row.url,row.lang);
-  for(var mi=0;mi<medias.length&&out.length<c.maxStreams;mi++){var media=medias[mi];if(!media||!media.url||seen[media.url])continue;seen[media.url]=1;
-    out.push({name:"PapaDuStream ["+(media.lang||"VF")+"]",title:"PapaDuStream ["+(media.lang||"VF")+"]",url:media.url,quality:quality(media.text),language:media.lang||"VF",headers:H(media.referer||c.playerOrigin+"/"),provider:"papadustream",isDirect:true});
-    if(out.length>=c.maxStreams)break}}}
+async function addLabels(labels){labels=sortLabels(labels);var batch=[],maxLabels=Math.min(c.maxPlayers,8),limit=Math.min(c.maxStreams,8);for(var i=0;i<labels.length&&batch.length<maxLabels;i++){var row=labels[i];if(!row||seen[row.url])continue;seen[row.url]=1;batch.push(row)}
+var settled=await Promise.all(batch.map(async function(row){var medias=[];try{if(/moviez\./i.test(row.url)||/api\.moviez\./i.test(row.url)){var one=await moviezStream(row.url,row.lang);if(one)medias=[one]}else medias=await genericStreams(row.url,row.lang)}catch(_e){medias=[]}return{row:row,medias:medias||[]}}));
+for(var bi=0;bi<settled.length&&out.length<c.maxStreams&&out.length<limit;bi++){var item=settled[bi],lang=item.row.lang;for(var mi=0;mi<item.medias.length&&out.length<c.maxStreams&&out.length<limit;mi++){var media=item.medias[mi];if(!media||!media.url||seen[media.url])continue;seen[media.url]=1;out.push({name:"PapaDuStream ["+(media.lang||lang||"VF")+"]",title:"PapaDuStream ["+(media.lang||lang||"VF")+"]",url:media.url,quality:quality(media.text),language:media.lang||lang||"VF",headers:H(media.referer||c.playerOrigin+"/"),provider:"papadustream",isDirect:true})}}}
 var fstreamUrl;
 if(q.type==="movie"){fstreamUrl=base+"/api/fstream/movie/"+encodeURIComponent(q.tmdbId);}
 else{fstreamUrl=base+"/api/fstream/tv/"+encodeURIComponent(q.tmdbId)+"/season/"+encodeURIComponent(String(q.season))+"?episode="+encodeURIComponent(String(q.episode));}

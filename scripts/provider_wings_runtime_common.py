@@ -72,11 +72,16 @@ WINGS_WRAPPER = r'''
     md=md&&typeof md==="object"?md:{};
     var type=s((obj&&(obj.canonicalMediaType||obj.mediaType||obj.type))||ctx.canonicalMediaType||args[1]||"movie").toLowerCase();
     var date=s(md.release_date||md.first_air_date||md.year),external=md.external_ids&&typeof md.external_ids==="object"?md.external_ids:{};
+    var rawSeason=obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:(ctx.season!=null?ctx.season:1));
+    var rawEpisode=obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:(ctx.episode!=null?ctx.episode:1));
+    var season=Number(rawSeason),episode=Number(rawEpisode);
+    if(!Number.isInteger(season)||season<0)season=1;
+    if(!Number.isInteger(episode)||episode<1)episode=1;
     return {
       id:s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))||ctx.tmdbId||first).replace(/^tmdb:/i,"").split(":")[0],
       type:type==="movie"?"movie":"tv",
-      season:Number((obj&&obj.season)!=null?obj.season:args[2])||1,
-      episode:Number((obj&&obj.episode)!=null?obj.episode:args[3])||1,
+      season:season,
+      episode:episode,
       title:s(md.title||md.name||md.original_title||md.original_name),
       year:date.slice(0,4),
       imdbId:s(md.imdb_id||external.imdb_id||"")
@@ -99,16 +104,16 @@ WINGS_WRAPPER = r'''
     for(var i=0;i<rows.length;i++){var r=rows[i]||{},url=s(r.url||r.file);if(!url)continue;out.push({url:url,lang:s(r.lang||r.language||r.label||"Unknown")})}
     return out;
   }
-  function format(data,label,q){
+  function format(data,label,q,sourceUrl){
     var rows=sources(data),subs=subtitles(data),out=[],seen=Object.create(null);
     for(var i=0;i<rows.length;i++){
       var row=rows[i]||{},url=s(row.url||row.file||row.src||row.link);if(!/^https?:\/\//i.test(url)||seen[url])continue;seen[url]=1;
-      out.push({name:c.providerName+" ["+label+"]",title:q.title+(q.type==="tv"?" S"+q.season+"E"+q.episode:(q.year?" ("+q.year+")":"")),url:url,quality:s(row.quality||row.label||"Auto"),language:s(row.language||row.lang||""),headers:headers(),subtitles:subs,provider:c.providerId});
+      out.push({name:c.providerName+" ["+label+"]",title:q.title+(q.type==="tv"?" S"+q.season+"E"+q.episode:(q.year?" ("+q.year+")":"")),url:url,quality:s(row.quality||row.label||"Auto"),language:s(row.language||row.lang||""),headers:headers(),subtitles:subs,provider:c.providerId,sourceUrl:sourceUrl||""});
     }
     return out;
   }
   async function resolve(args){
-    var q=requestArgs(args);if(!/^\d+$/.test(q.id)||!q.title)return [];if(q.type==="tv"&&(!q.season||!q.episode))return [];
+    var q=requestArgs(args);if(!/^\d+$/.test(q.id)||!q.title)return [];if(q.type==="tv"&&(!Number.isInteger(q.season)||q.season<0||!Number.isInteger(q.episode)||q.episode<1))return [];
     try{
       var seedResponse=await g.fetch(c.apiBase+"/seed?mediaId="+encodeURIComponent(q.id),{headers:headers(),redirect:"follow"});
       if(!seedResponse||!seedResponse.ok)return [];
@@ -119,7 +124,7 @@ WINGS_WRAPPER = r'''
           var r=await g.fetch(url,{headers:headers(),redirect:"follow"});if(!r||!r.ok)return [];
           var encrypted=await r.text();if(!s(encrypted))return [];
           var data=decrypt(encrypted,seed,Number(q.id));if(!data)return [];
-          return format(data,s(ep.label||ep.path),q);
+          return format(data,s(ep.label||ep.path),q,url);
         }catch(_e){return []}
       });
       var all=await Promise.all(jobs),out=[],seen=Object.create(null);

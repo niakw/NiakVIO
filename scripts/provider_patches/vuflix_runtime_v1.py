@@ -60,6 +60,7 @@ var ref2=s(row._referer)||base+"/";out.push({url:abs,quality:pickQuality(row,abs
 out.sort(function(a,b){return qualityRank(b.quality)-qualityRank(a.quality)});return out}
 async function resolve(args){var q=request(args);if(!q)return[];await fillMeta(q);if(!q.aliases.length)return[];if(q.transport==="movie"&&!(q.year>=1900&&q.year<=2099))return[];
 var base=s(c.embed).replace(/\/+$/,"");var kind=q.transport==="movie"?"movie":"tv";var embedRef=base+"/embed/"+(kind==="movie"?"movie/"+q.tmdbId:"tv/"+q.tmdbId+"/"+q.season+"/"+q.episode);
+var params="type="+kind+"&tmdbId="+encodeURIComponent(q.tmdbId);if(kind==="tv")params+="&season="+q.season+"&episode="+q.episode;
 var mr=await get(base+"/api/"+kind+"/"+encodeURIComponent(q.tmdbId),apiHeaders(embedRef),c.metaTimeout);var meta=parseJson(mr);if(!meta||String(meta.id||"")!==s(q.tmdbId))return[];
 var srcTitle=s(kind==="movie"?(meta.title||meta.original_title):(meta.name||meta.original_name));if(!srcTitle||!exactAlias(srcTitle,q))return[];
 var srcYear=yearOf(kind==="movie"?(meta.release_date||meta.year):(meta.first_air_date||meta.year));
@@ -68,9 +69,10 @@ else{if(!Array.isArray(meta.seasons)||!meta.seasons.some(function(row){return Nu
   var sr=await get(base+"/api/tv/"+encodeURIComponent(q.tmdbId)+"/season/"+q.season,apiHeaders(embedRef),c.metaTimeout);var season=parseJson(sr);if(!season||!Array.isArray(season.episodes)||!season.episodes.some(function(row){return Number(row&&row.episode_number)===q.episode}))return[]}
 var rows=await sourceRows(q);if(!rows.length)return[];var out=[],max=Math.max(1,Number(c.maxStreams)||40);
 for(var i=0;i<rows.length&&out.length<max;i++){var row=rows[i];var label="Vuflix ["+row.quality+"]";
-var stream={name:label,title:label,provider:"vuflix",isDirect:true,quality:row.quality,language:"VO",url:row.url,headers:{"User-Agent":c.ua,"Referer":row.referer||base+"/","Accept":"*/*"},niakvioPresentationOnly:true};
+var sourcesUrl=base+"/api/cinepro/sources?"+params;
+var stream={name:label,title:label,provider:"vuflix",isDirect:true,quality:row.quality,language:"VO",url:row.url,sourceUrl:sourcesUrl,headers:{"User-Agent":c.ua,"Referer":row.referer||base+"/","Accept":"*/*"},niakvioPresentationOnly:true};
 if(kind==="movie"){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentitySourceYear=String(srcYear);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
-else{stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentityMediaType=q.mediaType==="anime"?"anime":"tv";stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode}
+else{stream.niakvioIdentityAuthority="tmdb-direct-route-v1";stream.niakvioIdentityTmdbId=q.tmdbId;stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentityMediaType=q.mediaType==="anime"?"anime":"tv";stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode}
 out.push(stream)}return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"vuflix",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);

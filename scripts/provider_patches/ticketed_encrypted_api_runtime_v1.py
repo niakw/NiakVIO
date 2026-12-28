@@ -36,10 +36,11 @@ function Q(a){
   if(semantic!=="movie"&&semantic!=="tv"&&semantic!=="anime")return null;
   var id=S((o&&(o.tmdbId||o.tmdb_id||o.id))||(typeof f==="string"?f:"")||ctx.tmdbId).replace(/^tmdb:/i,"").split(":")[0];
   if(!/^\d+$/.test(id))return null;
-  var season=Number((o&&(o.season||o.seasonNumber))||ctx.season||a[2]||0);
-  var episode=Number((o&&(o.episode||o.episodeNumber))||ctx.episode||a[3]||0);
+  var seasonRaw=(o&&(o.season!=null?o.season:o.seasonNumber))!=null?(o.season!=null?o.season:o.seasonNumber):(ctx.season!=null?ctx.season:(a[2]!=null?a[2]:0));
+  var episodeRaw=(o&&(o.episode!=null?o.episode:o.episodeNumber))!=null?(o.episode!=null?o.episode:o.episodeNumber):(ctx.episode!=null?ctx.episode:(a[3]!=null?a[3]:0));
+  var season=Number(seasonRaw),episode=Number(episodeRaw);if(!Number.isFinite(season))season=0;if(!Number.isFinite(episode))episode=0;
   var transport=semantic==="tv"||(semantic==="anime"&&season>0&&episode>0)?"tv":"movie";
-  if(transport==="tv"&&(!season||!episode))return null;
+  if(transport==="tv"&&(!Number.isInteger(season)||season<0||!Number.isInteger(episode)||episode<1))return null;
   return{semanticType:semantic,transport:transport,id:id,season:season,episode:episode}
 }
 function path(t,q){return S(t).replace(/\{(?:id|tmdbId)\}/g,encodeURIComponent(q.id)).replace(/\{season\}/g,encodeURIComponent(q.season)).replace(/\{episode\}/g,encodeURIComponent(q.episode))}

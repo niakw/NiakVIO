@@ -313,7 +313,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     var n=Number(m[1]);if(n>=4000)return"4320p";if(n>=2000)return"2160p";if(n>=1350)return"1440p";if(n>=900)return"1080p";if(n>=650)return"720p";if(n>=550)return"576p";if(n>=450)return"480p";if(n>=330)return"360p";return "";
   }
   function identityFields(meta,identity){
-    var out={provider:"castle",niakvioIdentityAuthority:"provider-catalogue-title-year-v2",niakvioIdentityTmdbId:s(meta.tmdbId),niakvioIdentityMediaType:meta.type,niakvioIdentitySeason:meta.type==="tv"?meta.season:0,niakvioIdentityEpisode:meta.type==="tv"?meta.episode:0,niakvioPresentationOnly:true};
+    var out={provider:"castle",niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:s(meta.tmdbId),niakvioIdentityMediaType:meta.type,niakvioIdentitySeason:meta.type==="tv"?meta.season:0,niakvioIdentityEpisode:meta.type==="tv"?meta.episode:0,niakvioPresentationOnly:true};
     if(identity&&identity.sourceTitle)out.niakvioIdentitySourceTitle=identity.sourceTitle;
     if(identity&&Number(identity.sourceYear)>0)out.niakvioIdentitySourceYear=Number(identity.sourceYear);
     return out;

@@ -50,7 +50,7 @@ function mhUnpack(text){
   return out===full?"":out.slice(full.length);
 }
 function mhRejected(u){return !u||!/^https?:\/\//i.test(u)||/test-videos\.co\.uk|big_buck_bunny|\/troll\/|troll\.m3u8|_fsvHls|doubleclick|googlesyndication|googleadservices|googletagmanager|facebook\.com\/plugins|cloudflareinsights|\.js(?:[?#]|$)|\.mjs(?:[?#]|$)|\.css(?:[?#]|$)|\.map(?:[?#]|$)|\.(?:png|jpe?g|gif|svg|ico|webp|woff2?|ttf|otf|eot|vtt|srt|ass|ssa|json|xml|txt|html?)(?:[?#]|$)/i.test(u)}
-function mhAbs(u,base){var x=mhDec(u).replace(/^\/\//,"https://").replace(/[),;\]'"<>]+$/g,"");if(!x)return"";try{return new URL(x,base||"https://localhost/").toString()}catch(_e){return""}}
+function mhAbs(u,base){var x=mhDec(u).replace(/^\/\//,"https://").replace(/[),;\]'"<>]+$/g,"");if(!x)return"";try{var b=base||"https://localhost/",r=new URL(x,b).toString();if(!/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(x)){var bu=new URL(b),ru=new URL(r);if(bu.search&&!ru.search&&ru.origin===bu.origin)ru.search=bu.search;r=ru.toString()}return r}catch(_e){return""}}
 function mhAdd(out,seen,u,base){var x=mhAbs(u,base);if(mhRejected(x)||seen[x])return;seen[x]=1;out.push(x)}
 function mhPatternUrls(text,base){
   var full=mhDec(text||""),out=[],seen={},i=0,m,regs=[

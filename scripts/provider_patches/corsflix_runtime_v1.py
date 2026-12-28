@@ -30,7 +30,7 @@ function norm(v){return s(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toL
 function dec(v){return s(v).replace(/&#(\d+);/g,function(_,n){var x=parseInt(n,10);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&#x([0-9a-f]+);/gi,function(_,n){var x=parseInt(n,16);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}
 function coord(v,d){var n=Number(v);return Number.isInteger(n)&&n>=0?n:d}
 function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
-var md=(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||(args[4]&&typeof args[4]==="object"?args[4]:null)||ctx.tmdbMetadata||{};
+var md=ctx.tmdbMetadata||(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||(args[4]&&typeof args[4]==="object"&&(args[4].title||args[4].name||args[4].original_title||args[4].original_name)?args[4]:null)||{};
 var id=s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))||(typeof first==="string"||typeof first==="number"?first:"")||ctx.tmdbId).replace(/^tmdb:/i,"").split(":")[0];
 var media=s((obj&&(obj.mediaType||obj.media_type||obj.type))||(typeof args[1]==="string"?args[1]:"")||ctx.mediaType||ctx.type||"").toLowerCase();
 var season=coord(obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season),1);
@@ -75,13 +75,13 @@ var pageRef=q.isTv?(c.base+"/series?id="+q.tmdbId+"&sa="+q.season+"&epi="+q.epis
 var api=q.isTv?(c.base+"/api/series?id="+encodeURIComponent(q.tmdbId)+"&idType=tmdb&sa="+q.season+"&epi="+q.episode):(c.base+"/api/films?id="+encodeURIComponent(q.tmdbId)+"&idType=tmdb");
 var res=await get(api,pageRef,{json:true,timeout:c.timeout,attempts:3});if(!res||!res.ok)return out;var data=null;try{data=JSON.parse(res.text||"")}catch(_e){data=null}if(!data||data.error)return out;
 var title=s(q.title||data.title||data.title_fr||data.original_title||"");if(!title)return out;
-var rows=serverRows(data);
-for(var i=0;i<rows.length&&out.length<c.maxStreams&&i<c.maxPlayers;i++){var row=rows[i],streamUrl=new URL(row.url,c.base).toString();
-  var origin="";try{origin=new URL(streamUrl).origin}catch(_e){origin=c.base}
-  var found=await mhResolveEmbedAll(streamUrl,pageRef,{host:row.host,timeout:Math.min(c.timeout,7000),parentRef:pageRef,maxResults:c.maxStreams});if(!found||!found.length)continue;
-  for(var gi=0;gi<found.length&&out.length<c.maxStreams;gi++){var got=found[gi];if(!got||!got.url)continue;
+var rows=serverRows(data),batch=[],rowSeen={},limit=Math.min(c.maxStreams,10),batchSize=Math.min(c.maxPlayers,8);
+for(var bi=0;bi<rows.length&&batch.length<batchSize;bi++){var row=rows[bi],rowKey="";try{var ru=new URL(row.url,c.base);rowKey=ru.host+ru.pathname+ru.search}catch(_e){rowKey=s(row.url)}if(!rowKey||rowSeen[rowKey])continue;rowSeen[rowKey]=1;batch.push(row)}
+var resolved=await Promise.all(batch.map(async function(row){var streamUrl=new URL(row.url,c.base).toString(),origin="";try{origin=new URL(streamUrl).origin}catch(_e){origin=c.base}var found=[];try{found=await mhResolveEmbedAll(streamUrl,pageRef,{host:row.host,timeout:Math.min(c.timeout,7000),parentRef:pageRef,maxResults:Math.min(c.maxStreams,4)})||[]}catch(_e){found=[]}return{row:row,origin:origin,found:found}}));
+for(var ri=0;ri<resolved.length&&out.length<c.maxStreams&&out.length<limit;ri++){var item=resolved[ri],row=item.row,origin=item.origin,found=item.found;
+  for(var gi=0;gi<found.length&&out.length<c.maxStreams&&out.length<limit;gi++){var got=found[gi];if(!got||!got.url)continue;
     var term={url:got.url,text:got.text};
-    var fileKey=s(got.url);if(seen[fileKey])continue;
+    var fileKey="";try{var fu=new URL(got.url);fileKey=fu.host+fu.pathname}catch(_e){fileKey=s(got.url)}if(!fileKey||seen[fileKey])continue;
     seen[fileKey]=1;
     var lang=row.lang||"VF",label=c.brand+" ["+lang+"]";
     var headers={"User-Agent":c.ua,"Referer":got.referer||origin+"/"};
@@ -96,7 +96,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     cfg = dict(options or {})
     payload = {
         "site": str(cfg.get("site") or "https://watch.corsflix.net").rstrip("/"),
-        "base": str(cfg.get("base") or "https://frembed.cv").rstrip("/"),
+        "base": "https://frembed.blog",
         "ua": str(
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"

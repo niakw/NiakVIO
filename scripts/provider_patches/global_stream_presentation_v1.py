@@ -330,6 +330,7 @@ function expandHlsVariantRows(r){
     var row=Object.assign({},r);
     delete row.adaptive;delete row.hlsMasterQualities;delete row.hlsMasterResolutions;delete row.hlsMasterVariantMatrix;delete row.hlsMasterVariantCount;
     delete row.hlsMasterMaxQuality;delete row.hlsMasterMaxResolution;delete row.hlsMasterMaxBandwidth;
+    delete row.measuredHeight;delete row.actualHeight;delete row.probeHeight;delete row.videoHeight;delete row.measuredResolution;delete row.actualResolution;delete row.qualityMeasured;
     row.url=url;row.quality=q;row.sourceQuality=q;
     if(entry.resolution)row.resolution=s(entry.resolution);else delete row.resolution;
     if(Number(entry.width)>0)row.width=Number(entry.width);else delete row.width;

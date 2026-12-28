@@ -163,7 +163,18 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     }catch(_e){}
     return stream;
   }
-  function absolute(raw,base){try{return new URL(clean(raw),base).toString()}catch(_e){return ""}}
+  function absolute(raw,base){
+    var value=clean(raw);if(!value)return"";
+    try{
+      var resolved=new URL(value,base).toString();
+      if(!/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(value)){
+        var b=new URL(String(base||"")),u=new URL(resolved);
+        if(b.search&&!u.search&&u.origin===b.origin)u.search=b.search;
+        resolved=u.toString();
+      }
+      return resolved;
+    }catch(_e){return ""}
+  }
   function headerValue(stream,name){
     var src=stream&&stream.headers&&typeof stream.headers==="object"?stream.headers:{};
     var wanted=String(name||"").toLowerCase(),keys=Object.keys(src);
@@ -560,13 +571,13 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
 
     var facts=config.inspectMasterFacts?masterFacts(body,result.url||url):null,variants=variantUris(body,result.url||url),audio=audioUris(body,result.url||url);
     if(!variants.length)return {state:"invalid",kind:"master_without_variants",body:body,result:result};
-    var variantState="invalid";
+    var childReferer=headerValue(stream,"referer")||result.url||referer,variantState="invalid";
     for(var i=0;i<variants.length;i++){
-      var s=await validateChild(variants[i],stream,result.url||referer);if(s==="valid"){variantState="valid";break}if(s==="unknown")variantState="unknown";
+      var s=await validateChild(variants[i],stream,childReferer);if(s==="valid"){variantState="valid";break}if(s==="unknown")variantState="unknown";
     }
     if(variantState!=="valid")return {state:variantState,kind:"master_child_"+variantState,body:body,result:result};
     if(audio.length){
-      var audioProof=await proveAudioRenditions(audio,stream,result.url||referer);
+      var audioProof=await proveAudioRenditions(audio,stream,childReferer);
       if(audioProof.state==="invalid"||(audioProof.state==="unknown"&&config.failClosedUnknown))return {state:audioProof.state,kind:"audio_child_"+audioProof.state,reason:audioProof.reason,body:body,result:result};
     }
     return {state:"valid",kind:"master",url:result.url,body:body,result:result,facts:facts};

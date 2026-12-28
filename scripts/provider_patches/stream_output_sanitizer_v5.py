@@ -216,7 +216,15 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
     var value=String(raw||"").trim();
     if(!value||value.charAt(0)==="#")return value;
     if(/^(?:data:|blob:|skd:|urn:)/i.test(value))return value;
-    try{return new URL(value,String(baseUrl||"")).toString()}catch(_e){return value}
+    try{
+      var base=String(baseUrl||""),resolved=new URL(value,base).toString();
+      if(!/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(value)){
+        var b=new URL(base),u=new URL(resolved);
+        if(b.search&&!u.search&&u.origin===b.origin)u.search=b.search;
+        resolved=u.toString();
+      }
+      return resolved;
+    }catch(_e){return value}
   }
   function normalizeHlsText(text,baseUrl){
     var value=String(text||"").replace(/^(?:\uFEFF|\u00EF\u00BB\u00BF)/,"").trimStart();

@@ -365,13 +365,15 @@ async function peekText(response, maxBytes) {
       if (!value) continue;
       total += value.byteLength;
       if (total > maxBytes) {
-        await reader.cancel().catch(() => {});
+        // Do not await cancel() on a cloned response body: undici can keep the
+        // cancel promise pending while the original branch stays unread.
+        reader.cancel().catch(() => {});
         return null;
       }
       chunks.push(Buffer.from(value));
     }
   } catch {
-    await reader.cancel().catch(() => {});
+    reader.cancel().catch(() => {});
     return null;
   }
   return { text: Buffer.concat(chunks).toString('utf8') };

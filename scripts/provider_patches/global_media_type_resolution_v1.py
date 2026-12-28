@@ -530,15 +530,23 @@ function hardHttpStatus(status){var n=Number(status||0);return n===400||n===401|
 function budgetedFetch(original,deadline,requestToken,requestController){
   if(typeof original!=="function")return original;
   var base=original.__nuvioProviderExecutionBudgetBase||original;
-  var hardFailures=0,lastHardStatus=0,failFast=false;
-  function publishState(){try{if(g&&tokenOwns(requestToken))g.__nuvioProviderFailureState={hardFailures:hardFailures,lastStatus:lastHardStatus,failFast:failFast===true}}catch(_){}}
-  function noteFailure(status){hardFailures+=1;lastHardStatus=Number(status||0)||0;if(hardFailures>=Number(c.maxHardFailures||3))failFast=true;publishState()}
-  function noteAlive(){hardFailures=0;lastHardStatus=0;failFast=false;publishState()}
+  var hardFailures=0,lastHardStatus=0,failFast=false,failFastHost="";
+  function requestHost(value){
+    try{
+      var raw=value;
+      if(raw&&typeof raw==="object")raw=raw.url||raw.href||String(raw);
+      return String(new URL(String(raw||"")).hostname||"").toLowerCase();
+    }catch(_){return""}
+  }
+  function publishState(){try{if(g&&tokenOwns(requestToken))g.__nuvioProviderFailureState={hardFailures:hardFailures,lastStatus:lastHardStatus,failFast:failFast===true,failFastHost:failFastHost}}catch(_){}}
+  function noteFailure(status,host){if(host&&host===failFastHost)hardFailures+=1;else{hardFailures=1;failFastHost=host||""}lastHardStatus=Number(status||0)||0;if(hardFailures>=Number(c.maxHardFailures||3))failFast=true;publishState()}
+  function noteAlive(){hardFailures=0;lastHardStatus=0;failFast=false;failFastHost="";publishState()}
   var wrapped=async function(){
     if(!tokenOwns(requestToken))throw providerStaleError();
     if(deadlineExpired(deadline))throw providerTimeoutError();
-    if(failFast)throw providerFailFastError(lastHardStatus);
-    var args=Array.prototype.slice.call(arguments),remaining=deadline>0?Math.max(1,deadline-Date.now()):0;
+    var args=Array.prototype.slice.call(arguments),targetHost=requestHost(args[0]);
+    if(failFast&&(!failFastHost||!targetHost||targetHost===failFastHost))throw providerFailFastError(lastHardStatus);
+    var remaining=deadline>0?Math.max(1,deadline-Date.now()):0;
     var slice=remaining>0?Math.min(remaining,providerFetchSliceMs()):providerFetchSliceMs();
     var init=args[1]&&typeof args[1]==="object"?Object.assign({},args[1]):{};
     var fetchController=null,parentSignal=null,parentAbort=null;
@@ -569,7 +577,7 @@ function budgetedFetch(original,deadline,requestToken,requestController){
       // a hard upstream failure. Counting these made concurrent hoster probes
       // trip fail-fast and blocked Core's post-output verification fetches.
       if(error&&error.name==="AbortError"&&!error.__nuvioProviderFetchTimeout)throw error;
-      noteFailure(0);
+      noteFailure(0,targetHost);
       if(failFast)throw providerFailFastError(lastHardStatus);
       throw error;
     }finally{
@@ -579,7 +587,7 @@ function budgetedFetch(original,deadline,requestToken,requestController){
     if(!tokenOwns(requestToken))throw providerStaleError();
     if(deadlineExpired(deadline))throw providerTimeoutError();
     var status=Number(value&&value.status||0);
-    if(status&&hardHttpStatus(status))noteFailure(status);else if(status>=200&&status<500)noteAlive();
+    if(status&&hardHttpStatus(status))noteFailure(status,targetHost);else if(status>=200&&status<500)noteAlive();
     return value;
   };
   try{
