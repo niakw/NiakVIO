@@ -1384,6 +1384,15 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
         fix: 'STARTFIX:PROVIDER.STIGSTREAM.RUNTIME.V1',
         marker: 'NIAKVIO_STIGSTREAM_RUNTIME_V1',
       }),
+      // Cinezo player proxy runtimes bound to the requested TMDB id.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.ARROWTV.RUNTIME.V2',
+        marker: 'NIAKVIO_ARROWTV_RUNTIME_V2',
+      }),
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.NEONFLIX.RUNTIME.V1',
+        marker: 'NIAKVIO_NEONFLIX_RUNTIME_V1',
+      }),
       Object.freeze({
         fix: 'STARTFIX:PROVIDER.PAPADUSTREAM.API.RUNTIME.V2',
         marker: 'NIAKVIO_PAPADUSTREAM_API_RUNTIME_V2',

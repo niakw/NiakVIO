@@ -54,6 +54,10 @@ function manifestOk(text){var t=s(text).replace(/^\uFEFF/,"").trim();return t.sl
 async function probeDirect(url,ref){try{var u=new URL(url,c.readerOrigin).toString();if(!/^https?:\/\//i.test(u)||!hostIs(u,"punkflix.net"))return null;var ctrl=null,tid=null;if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},Math.min(Number(c.timeout)||12000,6000))}
 var r=await g.fetch(u,{method:"GET",redirect:"follow",headers:{"User-Agent":c.ua,"Accept":"video/*,*/*","Range":"bytes=0-1023","Referer":c.readerOrigin+"/","Origin":c.readerOrigin},signal:ctrl?ctrl.signal:undefined});if(!r||!r.ok)return null;var ct=s(r.headers&&r.headers.get&&r.headers.get("content-type")).toLowerCase();var ebml=false;try{if(typeof r.arrayBuffer==="function"){var ab=await r.arrayBuffer(),raw=new Uint8Array(ab);ebml=raw.length>=4&&raw[0]===0x1a&&raw[1]===0x45&&raw[2]===0xdf&&raw[3]===0xa3}else if(typeof r.text==="function"){var tx=await r.text()||"";ebml=tx.length>=4&&tx.charCodeAt(0)===0x1a&&tx.charCodeAt(1)===0x45&&tx.charCodeAt(2)===0xdf&&tx.charCodeAt(3)===0xa3}}catch(_e){}
 if(!/^video\//.test(ct)&&!ebml)return null;return{url:s(r.url)||u,type:ct.indexOf("matroska")>=0||ebml?"mkv":(ct.indexOf("webm")>=0?"webm":"mp4")}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
+function proxyRoutes(q){var id=encodeURIComponent(q.tmdbId),suf=q.episodic?("tv?id="+id+"&season="+q.season+"&episode="+q.episode+"&mode=json"):("movie?id="+id+"&mode=json");var out=[],names=["sadie","berlin"];for(var i=0;i<names.length;i++)out.push(s(c.proxyBase).replace(/\/+$/,"")+"/"+suf+"&sources="+names[i]+"&hevc=1");out.push(s(c.yenimeBase).replace(/\/+$/,"")+"/"+suf+"&sources=zendaya&hevc=1");out.push(s(c.proxyBase).replace(/\/+$/,"")+"/"+suf+"&sources=anne&hevc=1");return out}
+function proxyQuality(row){var q=s(row&&(row.quality||row.label||row.resolution)),m=/(\d{3,4})/.exec(q);if(m)return m[1]+"p";return q&&!/^auto$/i.test(q)?q:"HD"}
+function proxyRows(data){var out=[],seen={},src=data&&data.source&&typeof data.source==="object"?data.source:{};function add(u,qy){u=s(u);if(!/^https?:\/\//i.test(u)||seen[u])return;seen[u]=1;out.push({url:u,quality:qy||"HD"})}if(Array.isArray(src.qualities)){for(var i=0;i<src.qualities.length;i++){var r=src.qualities[i]||{};if(typeof r==="string")add(r,"HD");else add(r.url||r.file||r.src,proxyQuality(r))}}if(src.url)add(src.url,proxyQuality(src));if(Array.isArray(src.sources)){for(var j=0;j<src.sources.length;j++){var r2=src.sources[j]||{};add(r2.url||r2.file||r2.src,proxyQuality(r2))}}return out}
+async function verifyManifest(url){var r=await req(url,{ref:c.readerOrigin+"/",origin:c.readerOrigin});return !!(r&&r.ok&&manifestOk(r.text))}
 async function resolve(args,_ctx){
  var q=request(args);if(!q)return[];
  var out=[];
@@ -82,6 +86,23 @@ async function resolve(args,_ctx){
    }
   }
  }
+ if(out.length<1){
+  var routes=proxyRoutes(q),seenQ={},max=Number(c.maxStreams)||40;
+  for(var ri=0;ri<routes.length&&out.length<max;ri++){
+   var pr=await req(routes[ri],{ref:c.readerOrigin+"/",origin:c.readerOrigin,json:true,timeout:c.timeout});
+   if(!pr||!pr.ok)continue;
+   var pd=null;try{pd=JSON.parse(pr.text||"")}catch(_e){pd=null}
+   if(!pd)continue;
+   var rows=proxyRows(pd);
+   for(var pi=0;pi<rows.length&&out.length<max;pi++){
+    if(!(await verifyManifest(rows[pi].url)))continue;
+    var qy=rows[pi].quality||"HD";
+    if(seenQ[qy])continue;seenQ[qy]=1;
+    var row=baseRow(q,{});row.quality=qy;row.language=q.episodic?"VOSTFR":"VO";row.url=rows[pi].url;row.server="Cinezo proxy";out.push(row);
+   }
+   if(out.length)break;
+  }
+ }
  if(out.length<1)return[];
  return out.slice(0,Number(c.maxStreams)||40);
 }
@@ -97,6 +118,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "brand": str(cfg.get("brand") or "ArrowTV"),
         "readerOrigin": str(cfg.get("reader_origin") or "https://player.cinezo.live").rstrip("/"),
         "readerJsonOrigin": str(cfg.get("reader_json_origin") or "https://punkflix.net").rstrip("/"),
+        "proxyBase": str(cfg.get("proxy_base") or "https://proxy1.flikhub.net").rstrip("/"),
+        "yenimeBase": str(cfg.get("yenime_base") or "https://proxy.yenime.net").rstrip("/"),
         "ua": str(
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
@@ -117,7 +140,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "runtime": payload,
             "discovery": "tmdb-direct-public-reader-json",
             "reader": "player.cinezo.live headers -> punkflix.net movie/tv/<tmdbId>[/s/e].json -> media.punkflix.net EXTM3U HLS",
-            "fallback": "disabled-fail-closed",
+            "proxyFallback": "/movie|tv?id={tmdb}[&season=&episode=]&mode=json&sources=sadie|berlin|zendaya|anne&hevc=1",
             "identityAuthority": "tmdb-direct-route-v1 + source-title-year",
             "qualityAuthority": "resolution-height-v2",
             "terminal": "2xx + EXTM3U HLS",

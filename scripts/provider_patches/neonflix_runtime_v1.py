@@ -37,7 +37,7 @@ var episode=coord(obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.
 var isTv=/tv|serie|series|anime|show/.test(media)||(obj&&obj.season!=null)||(typeof args[2]==="number"&&args[2]>=0&&media!=="movie");
 var aliases=uniq([md.title,md.name,md.original_title,md.original_name,md.english_title,obj&&obj.title,obj&&obj.name,ctx.title]);
 var title=s(md.title||md.name||md.original_title||md.original_name||(obj&&(obj.title||obj.name))||ctx.title||"");
-return{tmdbId:id,isTv:isTv,season:season,episode:episode,aliases:aliases,title:title}}
+var identityMediaType=media==="anime"?"anime":(isTv?"tv":"movie");return{tmdbId:id,isTv:isTv,identityMediaType:identityMediaType,season:season,episode:episode,aliases:aliases,title:title}}
 async function fillTitle(q){if(q.title)return;
 try{var cache=g.__nuvioTmdbMetadataCacheV1;if(cache&&typeof cache==="object"){var key=(q.isTv?"tv:":"movie:")+q.tmdbId,row=cache[key];if(row&&typeof row.then==="function")row=await row;var md=row&&(row.metadata||row);if(md&&typeof md==="object"){q.title=s(md.title||md.name||md.original_title||md.original_name);if(q.title)return}}}catch(_e){}
 try{var getter=g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){var res=await getter({tmdbId:q.tmdbId,mediaType:q.isTv?"tv":"movie",tmdbNamespace:q.isTv?"tv":"movie",season:q.season,episode:q.episode});var md2=res&&(res.metadata||res);if(md2&&typeof md2==="object")q.title=s(md2.title||md2.name||md2.original_title||md2.original_name)}}catch(_e){}}
@@ -61,18 +61,19 @@ var punk=q.isTv?(c.punkBase+"/tv/"+encodeURIComponent(q.tmdbId)+"/"+q.season+"/"
 var pres=await fetchText(punk,c.playerOrigin+"/",c.timeout);
 if(pres&&pres.ok){var pdata=null;try{pdata=JSON.parse(pres.text||"")}catch(_e){pdata=null}
 if(pdata&&pdata.stream){await addCandidate(s(pdata.stream.hls),candidates,seen);await addCandidate(s(pdata.stream.original),candidates,seen);var remux=s(pdata.stream.remux);if(/^https?:\/\//i.test(remux)&&pdata.remux_playable!==false){try{var ru=new URL(remux,c.playerOrigin).toString();if(!directSeen[ru]){directSeen[ru]=1;directCandidates.push({url:ru,data:pdata})}}catch(_e){}}}}
-/* Fallback: Flikhub Zendaya JSON (HLS or DASH entries). */
-var fbase=q.isTv?(c.flikBase+"/tv?id="+encodeURIComponent(q.tmdbId)+"&season="+q.season+"&episode="+q.episode+"&mode=json&sources=zendaya&hevc=1"):(c.flikBase+"/movie?id="+encodeURIComponent(q.tmdbId)+"&mode=json&sources=zendaya&hevc=1");
-var fres=await fetchText(fbase,c.playerOrigin+"/",c.timeout);
-if(fres&&fres.ok){var fdata=null;try{fdata=JSON.parse(fres.text||"")}catch(_e){fdata=null}if(fdata){var urls=[];collectM3u8(fdata,urls,0);for(var i=0;i<urls.length&&i<c.maxStreams;i++)await addCandidate(urls[i],candidates,seen)}}
+/* Fallback: Cinezo Flikhub source proxies (sadie/berlin/zendaya/anne). */
+var pxId=encodeURIComponent(q.tmdbId),pxSuf=q.isTv?("tv?id="+pxId+"&season="+q.season+"&episode="+q.episode+"&mode=json"):("movie?id="+pxId+"&mode=json");
+var fRoutes=[],fNames=["sadie","berlin","zendaya","anne"];for(var fi=0;fi<fNames.length;fi++)fRoutes.push(c.flikBase+"/"+pxSuf+"&sources="+fNames[fi]+"&hevc=1");fRoutes.push(c.yenimeBase+"/"+pxSuf+"&sources=zendaya&hevc=1");
+for(var ri=0;ri<fRoutes.length&&!candidates.length;ri++){var fres=await fetchText(fRoutes[ri],c.playerOrigin+"/",c.timeout);if(!fres||!fres.ok)continue;var fdata=null;try{fdata=JSON.parse(fres.text||"")}catch(_e){fdata=null}if(!fdata)continue;var src=fdata.source&&typeof fdata.source==="object"?fdata.source:{};if(Array.isArray(src.qualities)){for(var qi=0;qi<src.qualities.length;qi++){var qrow=src.qualities[qi]||{};var qu=typeof qrow==="string"?qrow:(qrow.url||qrow.file||qrow.src);await addCandidate(qu,candidates,seen)}}if(src.url)await addCandidate(src.url,candidates,seen);var urls=[];collectM3u8(fdata,urls,0);for(var i=0;i<urls.length&&i<c.maxStreams;i++)await addCandidate(urls[i],candidates,seen)}
 var seenEq={};
 for(var j=0;j<candidates.length&&out.length<c.maxStreams;j++){var manifestUrl=candidates[j],probe=await fetchText(manifestUrl,c.playerOrigin+"/",c.timeout);if(!probe||!probe.ok||!/^\s*#EXTM3U/i.test(probe.text||""))continue;
   var finalUrl=probe.url||manifestUrl,baseKey=finalUrl;if(seenEq[baseKey])continue;seenEq[baseKey]=1;
   var title=s(q.title),label=s(c.brand||"Neonflix")+(title?" | "+title:"")+" [HLS]";
-  out.push({name:label,title:label,url:finalUrl,quality:quality(probe.text),language:"Original",headers:streamHeaders,provider:"neonflix",sourceName:"Neonflix",server:"Neonflix",isDirect:true})}
+  var hq=quality(probe.text);if(!/^\d{3,4}p$/.test(hq)){var mq=/(?:%2F|\/)(2160|1440|1080|720|576|540|480|360)p?(?:%2F|\/)/i.exec(manifestUrl);hq=mq?mq[1]+"p":(hq==="HD"?"720p":hq)}
+  out.push({name:label,title:label,url:finalUrl,quality:hq,language:"Original",headers:streamHeaders,provider:"neonflix",sourceName:"Neonflix",server:"Neonflix",isDirect:true,niakvioPresentationOnly:true,niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.identityMediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0})}
 for(var di=0;di<directCandidates.length&&out.length<c.maxStreams;di++){var dc=directCandidates[di],dp=await probeDirect(dc.url,streamHeaders.Referer);if(!dp)continue;if(seenEq[dp.url])continue;seenEq[dp.url]=1;
   var dtitle=s(q.title),dquality=qualityFromResolution(dc.data)||"HD",dlabel=s(c.brand||"Neonflix")+(dtitle?" | "+dtitle:"")+" [Fichier original]";
-  out.push({name:dlabel,title:dlabel,url:dp.url,quality:dquality,language:"Original",headers:{"User-Agent":c.userAgent,"Accept":"video/*,*/*","Referer":c.playerOrigin+"/","Origin":c.playerOrigin},provider:"neonflix",sourceName:"Neonflix",server:"Fichier original",isDirect:true,type:dp.type,format:dp.type,container:dp.type})}
+  out.push({name:dlabel,title:dlabel,url:dp.url,quality:dquality,language:"Original",headers:{"User-Agent":c.userAgent,"Accept":"video/*,*/*","Referer":c.playerOrigin+"/","Origin":c.playerOrigin},provider:"neonflix",sourceName:"Neonflix",server:"Fichier original",isDirect:true,type:dp.type,format:dp.type,container:dp.type,niakvioPresentationOnly:true,niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.identityMediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0})}
 return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"neonflix",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
@@ -85,6 +86,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "brand": str(cfg.get("brand") or "Neonflix"),
         "punkBase": str(cfg.get("punk_base") or "https://punkflix.net").rstrip("/"),
         "flikBase": str(cfg.get("flik_base") or "https://proxy1.flikhub.net").rstrip("/"),
+        "yenimeBase": str(cfg.get("yenime_base") or "https://proxy.yenime.net").rstrip("/"),
         "playerOrigin": str(cfg.get("player_origin") or "https://player.cinezo.live").rstrip("/"),
         "origin": str(cfg.get("origin") or "https://player.cinezo.live"),
         "referer": str(cfg.get("referer") or "https://player.cinezo.live/"),
@@ -107,7 +109,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "runtime": payload,
             "punkflixMovies": "/movie/{tmdb}.json",
             "punkflixEpisodes": "/tv/{tmdb}/{season}/{episode}.json",
-            "flikhubFallback": "/movie?id={tmdb}&mode=json&sources=zendaya&hevc=1",
+            "cinezoProxyFallback": "/movie|tv?id={tmdb}[&season=&episode=]&mode=json&sources=sadie|berlin|zendaya|anne&hevc=1",
             "terminal": "2xx + EXTM3U",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,
