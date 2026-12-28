@@ -476,11 +476,7 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "movie: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "targetedTransportEvidence": []
     },
     {
       "mediaPositiveLanes": [],
@@ -606,11 +602,7 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "targetedTransportEvidence": []
     },
     {
       "mediaPositiveLanes": [],
@@ -1104,9 +1096,9 @@
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayClass": "playable-unverified",
       "residentialProviderReplayEvidence": [
-        "movie: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=playable_unverified, stage=provider_returned_streams, raw=1, playable=1, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
       ]
     },
@@ -1324,11 +1316,7 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "targetedTransportEvidence": []
     },
     {
       "mediaPositiveLanes": [],
@@ -1389,16 +1377,7 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
-      "networkDifferentialClass": "github-native-route-reachable",
-      "networkDifferentialEvidence": [
-        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
-      ],
-      "residentialProviderReplayReclassified": true
+      "targetedTransportEvidence": []
     },
     {
       "mediaPositiveLanes": [
@@ -6090,8 +6069,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "52095799422-waf-transport",
-  "harnessEvidenceSha": "c36345bdc7e8847126b9338f654320b702e6e1c7",
+  "harnessEvidenceRunId": "52204990999-waf-transport",
+  "harnessEvidenceSha": "3f4f07c114ec17c92371dd598a3d3a0214a36d5a",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
@@ -6102,7 +6081,6 @@
     "moiflix",
     "reanime-to",
     "watchott",
-    "youtitou",
     "zone-streaming"
   ],
   "networkDifferentialUpdatedProviders": [
@@ -6111,7 +6089,6 @@
     "moiflix",
     "watch-cartoon-online",
     "watchott",
-    "youtitou",
     "zone-streaming"
   ],
   "residentialProviderReplayPromotedProviders": [],
@@ -6120,7 +6097,6 @@
     "aniflix-uno",
     "moiflix",
     "watchott",
-    "youtitou",
     "zone-streaming"
   ],
   "residentialProviderReplayRepairableProviders": [
@@ -6242,6 +6218,7 @@
       "french-anime",
       "meowtv",
       "purstream",
+      "voirserie",
       "vostfree"
     ],
     "playableProviders": [
@@ -6249,6 +6226,7 @@
       "french-anime",
       "meowtv",
       "purstream",
+      "voirserie",
       "vostfree"
     ],
     "verifiedProviders": [
@@ -8088,14 +8066,13 @@
       },
       {
         "provider": "ihavenotv",
-        "providerArtifactSha256": "5505a7ba3d304c1253087fd79c004f4f02e07c712492a35fbd2632f4d4a08d6e",
+        "providerArtifactSha256": "1f356fa6759132a18dff9cbc9a9b9c64fcc77d5201f6a619131c30bfcc5388f2",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_network_zero_result",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_zero_result",
-          "provider_waf_challenge"
+          "provider_network_zero_result"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -8116,16 +8093,16 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c36345bdc7e8847126b9338f654320b702e6e1c7",
-          "providerBundleSha256": "5505a7ba3d304c1253087fd79c004f4f02e07c712492a35fbd2632f4d4a08d6e",
-          "runId": "52095799422",
+          "sourceNiakvioSha": "39717786b9e17a8216b1e4f749f0e30ee88a9053",
+          "providerBundleSha256": "1f356fa6759132a18dff9cbc9a9b9c64fcc77d5201f6a619131c30bfcc5388f2",
+          "runId": "52204990999",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "ihavenotv",
-        "providerArtifactSha256": "5505a7ba3d304c1253087fd79c004f4f02e07c712492a35fbd2632f4d4a08d6e",
+        "providerArtifactSha256": "1f356fa6759132a18dff9cbc9a9b9c64fcc77d5201f6a619131c30bfcc5388f2",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_network_zero_result",
@@ -8152,9 +8129,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c36345bdc7e8847126b9338f654320b702e6e1c7",
-          "providerBundleSha256": "5505a7ba3d304c1253087fd79c004f4f02e07c712492a35fbd2632f4d4a08d6e",
-          "runId": "52095799422",
+          "sourceNiakvioSha": "39717786b9e17a8216b1e4f749f0e30ee88a9053",
+          "providerBundleSha256": "1f356fa6759132a18dff9cbc9a9b9c64fcc77d5201f6a619131c30bfcc5388f2",
+          "runId": "52204990999",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9965,32 +9942,34 @@
       },
       {
         "provider": "voirserie",
-        "providerArtifactSha256": "82c6b128715b7c52dfeced0cdee39363da5cf126d49c1b268eea007c4abcffff",
+        "providerArtifactSha256": "5dab7e3a1cc66caa1a486e5742ad86c3d9180184c0ddc30812fd10339778628d",
         "lane": "movie",
-        "status": "no_streams",
-        "debugStage": "provider_waf_challenge",
+        "status": "playable_unverified",
+        "debugStage": "provider_returned_streams",
         "sampleCount": 4,
         "sampleDebugStages": [
+          "provider_returned_streams",
           "provider_waf_challenge"
         ],
         "sampleStatuses": [
-          "no_streams"
+          "no_streams",
+          "playable_unverified"
         ],
         "sampleProgressStages": [
+          "chain_reached",
           "lookup_only"
         ],
-        "raw": 0,
-        "playable": 0,
+        "raw": 1,
+        "playable": 1,
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true,
         "lastFailedFetch": {
-          "url": "https://www.voirserie.org/recherche?q=redacted",
+          "url": "https://www.voirserie.ong/series/dune-the-sisterhood.html",
           "httpStatus": 200,
           "error": "",
           "errorCode": "",
-          "challenge": "cloudflare",
-          "finalUrl": "https://www.voirserie.ong/recherche?q=redacted"
+          "challenge": "cloudflare"
         },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
@@ -10000,16 +9979,16 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c36345bdc7e8847126b9338f654320b702e6e1c7",
-          "providerBundleSha256": "82c6b128715b7c52dfeced0cdee39363da5cf126d49c1b268eea007c4abcffff",
-          "runId": "52095799422",
+          "sourceNiakvioSha": "39717786b9e17a8216b1e4f749f0e30ee88a9053",
+          "providerBundleSha256": "5dab7e3a1cc66caa1a486e5742ad86c3d9180184c0ddc30812fd10339778628d",
+          "runId": "52204990999",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "voirserie",
-        "providerArtifactSha256": "82c6b128715b7c52dfeced0cdee39363da5cf126d49c1b268eea007c4abcffff",
+        "providerArtifactSha256": "5dab7e3a1cc66caa1a486e5742ad86c3d9180184c0ddc30812fd10339778628d",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_waf_challenge",
@@ -10021,7 +10000,6 @@
           "no_streams"
         ],
         "sampleProgressStages": [
-          "chain_reached",
           "lookup_only"
         ],
         "raw": 0,
@@ -10030,12 +10008,12 @@
         "contradictions": 0,
         "identitySafe": true,
         "lastFailedFetch": {
-          "url": "https://www.voirserie.org/recherche?q=Flash",
+          "url": "https://www.voirserie.org/recherche?q=Les+100",
           "httpStatus": 200,
           "error": "",
           "errorCode": "",
           "challenge": "cloudflare",
-          "finalUrl": "https://www.voirserie.ong/recherche?q=Flash"
+          "finalUrl": "https://www.voirserie.ong/recherche?q=Les+100"
         },
         "tmdbMetadata": {
           "host": "api.themoviedb.org",
@@ -10045,9 +10023,9 @@
           "failures": []
         },
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c36345bdc7e8847126b9338f654320b702e6e1c7",
-          "providerBundleSha256": "82c6b128715b7c52dfeced0cdee39363da5cf126d49c1b268eea007c4abcffff",
-          "runId": "52095799422",
+          "sourceNiakvioSha": "39717786b9e17a8216b1e4f749f0e30ee88a9053",
+          "providerBundleSha256": "5dab7e3a1cc66caa1a486e5742ad86c3d9180184c0ddc30812fd10339778628d",
+          "runId": "52204990999",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -10668,7 +10646,7 @@
     },
     "lastAttempt": {
       "available": true,
-      "providerCount": 6,
+      "providerCount": 2,
       "refreshedProviders": [
         "1jour1film0626",
         "67movies",
@@ -10748,18 +10726,18 @@
         "zone-telechargement"
       ],
       "replayedProviders": [
-        "film-a-revoir",
-        "franime",
         "ihavenotv",
-        "voirserie",
-        "waveanime",
-        "youtitou"
+        "voirserie"
       ],
-      "rawProviders": [],
-      "playableProviders": [],
+      "rawProviders": [
+        "voirserie"
+      ],
+      "playableProviders": [
+        "voirserie"
+      ],
       "verifiedProviders": [],
-      "sourceNiakvioSha": "c36345bdc7e8847126b9338f654320b702e6e1c7",
-      "runId": "52095799422",
+      "sourceNiakvioSha": "39717786b9e17a8216b1e4f749f0e30ee88a9053",
+      "runId": "52204990999",
       "proofAuthority": false,
       "publicationAuthority": false
     },
