@@ -102,6 +102,25 @@ const direct=run(directMarkers,{url:'https://media.example/movie.m3u8',niakvioId
 assert.equal(direct.streams[0].niakvioIdentityAuthority,'tmdb-direct-route-v1');
 assert.equal(direct.streams[0].niakvioIdentityTmdbId,'95479');
 
+// Vuflix owns a separate TMDB direct-route runtime. Only the paired Vuflix
+// fix and runtime markers may expose its TMDB and S/E provenance.
+const vuflixMarkers='/* STARTFIX:PROVIDER.VUFLIX.RUNTIME.V1 */\n/* NIAKVIO_VUFLIX_RUNTIME_V1 */';
+const vuflixProvenance={url:'https://media.example/akame.m3u8',niakvioIdentityAuthority:'tmdb-direct-route-v1',niakvioIdentityTmdbId:'95479',niakvioIdentityMediaType:'anime',niakvioIdentitySeason:1,niakvioIdentityEpisode:1,niakvioPresentationOnly:true};
+const vuflixGood=run(vuflixMarkers,vuflixProvenance);
+assert.equal(vuflixGood.streams.length,1);
+assert.equal(vuflixGood.streams[0].niakvioIdentityAuthority,'tmdb-direct-route-v1');
+assert.equal(vuflixGood.streams[0].niakvioIdentityTmdbId,'95479');
+assert.equal(vuflixGood.streams[0].niakvioIdentitySeason,1);
+assert.equal(vuflixGood.streams[0].niakvioIdentityEpisode,1);
+for(const only of [
+  '/* STARTFIX:PROVIDER.VUFLIX.RUNTIME.V1 */',
+  '/* NIAKVIO_VUFLIX_RUNTIME_V1 */',
+  '/* STARTFIX:PROVIDER.VUFLIX.RUNTIME.V1 */\n/* NIAKVIO_VUFLIX_RUNTIME_V0 */',
+]){
+  const rejected=run(only,vuflixProvenance);
+  assert.equal(Object.hasOwn(rejected.streams[0],'niakvioIdentityAuthority'),false,'unmanaged-vuflix-source');
+}
+
 // A provider-owned movie identity must survive the *real worker* sanitizer
 // only if the generated managed ProviderBase V45 proof is present.
 const movieFixture = JSON.stringify({tmdbId:'872585',mediaType:'movie',title:'Oppenheimer',year:2023});

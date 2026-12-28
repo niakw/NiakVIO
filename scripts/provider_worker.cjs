@@ -1360,8 +1360,18 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
     ]),
   }),
   'tmdb-direct-route-v1': Object.freeze({
-    fix: 'STARTFIX:PROVIDER.GENERIC.TICKETED_ENCRYPTED.API.V1',
-    marker: 'NIAKVIO_TICKETED_ENCRYPTED_API_RUNTIME_V1',
+    proofs: Object.freeze([
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.GENERIC.TICKETED_ENCRYPTED.API.V1',
+        marker: 'NIAKVIO_TICKETED_ENCRYPTED_API_RUNTIME_V1',
+      }),
+      // Vuflix verifies the requested TMDB ID through the provider metadata,
+      // season and episode APIs before emitting its direct-route stream.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.VUFLIX.RUNTIME.V1',
+        marker: 'NIAKVIO_VUFLIX_RUNTIME_V1',
+      }),
+    ]),
   }),
   'provider-source-catalogue-movie-v1': Object.freeze({
     fix: 'NIAKVIO_PROVIDER_BASE_OWNED_V3',

@@ -46,7 +46,7 @@ var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:headers,signal:c
 function exactAlias(value,q){var n=norm(value);if(!n)return false;for(var i=0;i<q.aliases.length;i++){if(norm(q.aliases[i])===n)return true}return false}
 function apiHeaders(referer){var h={"User-Agent":c.ua,"Accept":"application/json,text/plain,*/*","Accept-Language":"en-US,en;q=0.9"};if(referer)h.Referer=referer;return h}
 function parseJson(r){if(!r||!r.text)return null;try{return JSON.parse(r.text)}catch(_e){return null}}
-function pickQuality(row,url){var q=s(row&&row.quality);if(q)return q;var m=/(\d{3,4})p/.exec(url);if(m)return m[1]+"p";if(/\.m3u8/i.test(url))return"HD";if(/\.mp4/i.test(url))return"MP4";return"Auto"}
+function pickQuality(row,url){var q=s(row&&row.quality);if(/^\d{3,4}p$/i.test(q))return q;var qm=/(\d{3,4})p/i.exec(q);if(qm)return qm[1]+"p";var m=/(\d{3,4})p/i.exec(url);if(m)return m[1]+"p";if(/\.m3u8|\/api\/cinepro\/proxy/i.test(url))return"HD";if(/\.mp4/i.test(url))return"MP4";return"Auto"}
 function qualityRank(q){var m=/(\d{3,4})/.exec(s(q));return m?Number(m[1]):0}
 async function sourceRows(q){var base=s(c.embed).replace(/\/+$/,"");var kind=q.transport==="movie"?"movie":"tv";
 var embedRef=base+"/embed/"+(kind==="movie"?"movie/"+q.tmdbId:"tv/"+q.tmdbId+"/"+q.season+"/"+q.episode);
