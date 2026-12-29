@@ -1,32 +1,25 @@
 {
   "acceptanceBasis": "aggregate-operational-state-including-carried-evidence",
-  "acceptanceReached": false,
-  "acceptanceTarget": 56,
-  "acceptedPlayableProviderCount": 0,
-  "acceptedPlayableProviders": [],
-  "brainQueue": [
+  "acceptanceReached": true,
+  "acceptanceTarget": 50,
+  "acceptedPlayableProviderCount": 5,
+  "acceptedPlayableProviders": [
     "1jour1film0626",
     "aniflix-uno",
-    "animejlprovider",
-    "animeonsen",
-    "cinetimes",
-    "dulourd",
-    "film-a-revoir",
-    "flixer",
-    "franime",
     "french-anime",
+    "vidnest",
+    "watchott"
+  ],
+  "brainQueue": [
+    "animejlprovider",
     "hexa",
+    "hollymoviehd",
     "ihavenotv",
     "moiflix",
-    "neobam",
-    "reanime-to",
+    "nmovies",
     "voirserie",
     "watch-cartoon-online",
-    "watchott",
-    "waveanime",
-    "youtitou",
-    "zone-streaming",
-    "zone-telechargement"
+    "yeshd"
   ],
   "carriedOperationalProviderCount": 51,
   "carriedOperationalProviders": [
@@ -83,59 +76,56 @@
     "webflix"
   ],
   "debugStageCounts": {
-    "provider_network_exception": 3,
-    "provider_network_http_error": 4,
-    "provider_network_zero_result": 14,
-    "provider_waf_challenge": 14,
+    "provider_network_exception": 5,
+    "provider_network_http_error": 3,
+    "provider_returned_streams": 9,
+    "provider_waf_challenge": 7,
     "provider_zero_before_provider_network": 1,
-    "timeout": 8
+    "timeout": 6
   },
   "debugStageProviders": {
     "provider_network_exception": [
-      "videasy",
-      "youtitou"
+      "hexa",
+      "videasy"
     ],
     "provider_network_http_error": [
-      "moiflix",
+      "hollymoviehd",
+      "moiflix"
+    ],
+    "provider_returned_streams": [
+      "1jour1film0626",
+      "aniflix-uno",
+      "french-anime",
+      "vidnest",
       "watchott"
     ],
-    "provider_network_zero_result": [
-      "flixer",
-      "hexa",
-      "neobam",
-      "watchott",
-      "zone-streaming",
-      "zone-telechargement"
-    ],
     "provider_waf_challenge": [
-      "animeonsen",
-      "cinetimes",
-      "dulourd",
-      "film-a-revoir",
-      "franime",
-      "french-anime",
-      "ihavenotv",
-      "reanime-to",
+      "hollymoviehd",
+      "nmovies",
       "voirserie",
-      "waveanime"
+      "yeshd"
     ],
     "provider_zero_before_provider_network": [
-      "animejlprovider"
+      "ihavenotv"
     ],
     "timeout": [
       "1jour1film0626",
-      "aniflix-uno",
-      "watch-cartoon-online",
-      "zone-streaming"
+      "animejlprovider",
+      "ihavenotv",
+      "watch-cartoon-online"
     ]
   },
   "freshOperationalAcceptanceReached": false,
-  "freshOperationalProviderCount": 0,
-  "freshOperationalProviders": [],
-  "fullOkCount": 51,
+  "freshOperationalProviderCount": 1,
+  "freshOperationalProviders": [
+    "watchott"
+  ],
+  "fullOkCount": 56,
   "fullOkProviders": [
+    "1jour1film0626",
     "67movies",
     "anidb",
+    "aniflix-uno",
     "anikototv",
     "anime-sama",
     "animesama-co",
@@ -152,6 +142,7 @@
     "fexini",
     "flixhq",
     "frembed",
+    "french-anime",
     "french-manga",
     "frenchstream",
     "fsharetv",
@@ -183,13 +174,17 @@
     "stigstream",
     "streamzo",
     "vidlink",
+    "vidnest",
     "vuflix",
+    "watchott",
     "webflix"
   ],
-  "operationalOkCount": 51,
+  "operationalOkCount": 56,
   "operationalOkProviders": [
+    "1jour1film0626",
     "67movies",
     "anidb",
+    "aniflix-uno",
     "anikototv",
     "anime-sama",
     "animesama-co",
@@ -206,6 +201,7 @@
     "fexini",
     "flixhq",
     "frembed",
+    "french-anime",
     "french-manga",
     "frenchstream",
     "fsharetv",
@@ -237,13 +233,17 @@
     "stigstream",
     "streamzo",
     "vidlink",
+    "vidnest",
     "vuflix",
+    "watchott",
     "webflix"
   ],
-  "operationalWithoutCurrentVerifiedCount": 51,
+  "operationalWithoutCurrentVerifiedCount": 55,
   "operationalWithoutCurrentVerifiedProviders": [
+    "1jour1film0626",
     "67movies",
     "anidb",
+    "aniflix-uno",
     "anikototv",
     "anime-sama",
     "animesama-co",
@@ -260,6 +260,7 @@
     "fexini",
     "flixhq",
     "frembed",
+    "french-anime",
     "french-manga",
     "frenchstream",
     "fsharetv",
@@ -291,32 +292,33 @@
     "stigstream",
     "streamzo",
     "vidlink",
+    "vidnest",
     "vuflix",
     "webflix"
   ],
   "partialOkCount": 0,
   "partialOkProviders": [],
-  "providerCount": 74,
-  "rawMinusStateTestedCount": 5,
-  "runId": 51941065213,
+  "providerCount": 66,
+  "rawMinusStateTestedCount": 0,
+  "runId": 52566924541,
   "schemaVersion": 3,
-  "scope": "merged-shards",
-  "stateTestedProviderCount": 18,
+  "scope": "unresolved",
+  "stateTestedProviderCount": 15,
   "statusCounts": {
-    "CHAIN REACHED": 2,
+    "CHAIN REACHED": 5,
     "DISABLED": 1,
-    "FULL OK": 51,
-    "HARNESS MISMATCH": 4,
+    "FULL OK": 56,
     "HARNESS/ENV BLOCKED": 1,
-    "NO PROOF": 13,
     "PROVIDER JS BROKEN": 1,
-    "PROVIDER NETWORK BLOCKED": 1
+    "PROVIDER NETWORK BLOCKED": 2
   },
-  "testedProviderCount": 23,
-  "triggerSha": "5daa707519d2572a21da6498a38e3b875d91cd6a",
+  "testedProviderCount": 15,
+  "triggerSha": "69aa3b7266ffb8f52ecc0eb0e7401654e81fb258",
   "verifiedOutsideStateProviders": [],
-  "verifiedProviderCount": 0,
-  "verifiedProviders": [],
+  "verifiedProviderCount": 1,
+  "verifiedProviders": [
+    "watchott"
+  ],
   "verifiedWithoutStateTestMarkerProviders": [],
   "wrongContentProviderCount": 0,
   "wrongContentProviders": []
