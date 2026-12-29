@@ -167,9 +167,15 @@ def enable_tv_tests(repo: Path) -> None:
     # Hosted CI does not possess the official release signing key. Switching the
     # debug variant back to the standard debug keystore is packaging-only test plumbing.
     release_signing = '        debug {\n            signingConfig = signingConfigs.getByName("release")'
+    conditional_release_signing = (
+        '        debug {\n'
+        '            signingConfig = signingConfigs.getByName(if (prCi) "debug" else "release")'
+    )
     debug_signing = '        debug {\n            signingConfig = signingConfigs.getByName("debug")'
     if release_signing in text:
         text = text.replace(release_signing, debug_signing, 1)
+    elif conditional_release_signing in text:
+        text = text.replace(conditional_release_signing, debug_signing, 1)
     elif debug_signing not in text:
         raise SystemExit("NuvioTV debug signing contract missing")
 

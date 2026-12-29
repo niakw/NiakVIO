@@ -154,6 +154,24 @@ with tempfile.TemporaryDirectory(prefix="niakvio-tv-bootstrap-") as tmp:
     assert 'signingConfigs.getByName("debug")' in first
     assert 'versionName = "9.99.0-future"' in first
 
+# NuvioTV now selects the release keystore through a prCi conditional on debug.
+# Hosted CI must still bootstrap the standard debug config without changing runtime
+# or build-type behavior beyond signing configuration.
+with tempfile.TemporaryDirectory(prefix="niakvio-tv-bootstrap-prci-") as tmp:
+    repo = Path(tmp)
+    build = repo / "app/build.gradle.kts"
+    build.parent.mkdir(parents=True)
+    build.write_text(
+        '''android {\n    defaultConfig {\n        applicationId = "com.nuvio.tv"\n    }\n    buildTypes {\n        debug {\n            signingConfig = signingConfigs.getByName(if (prCi) "debug" else "release")\n        }\n    }\n}\n''',
+        encoding="utf-8",
+    )
+    enable_tv_tests(repo)
+    prepared = build.read_text(encoding="utf-8")
+    assert 'signingConfig = signingConfigs.getByName("debug")' in prepared
+    assert 'if (prCi)' not in prepared
+    enable_tv_tests(repo)
+    assert build.read_text(encoding="utf-8") == prepared
+
 # Hilt must strip the test APK's nested declarations without losing the
 # debug-only runtime accessor, even after synthetic async probes are generated.
 from finalize_native_tv_test_entrypoint import finalize as finalize_tv_entrypoints  # noqa: E402
