@@ -13,6 +13,16 @@ import path from "node:path";
 const DEFAULT_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const JS_UNSAFE_STRING_CHARS = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "&": "\\u0026",
+  "/": "\\u002F",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+const jsStringLiteral = (value) =>
+  JSON.stringify(value).replace(/[<>&\/\u2028\u2029]/g, (char) => JS_UNSAFE_STRING_CHARS[char]);
 
 function findChromium() {
   for (const value of [process.env.NIAKVIO_BROWSER_BIN, process.env.CHROMIUM_PATH, process.env.CHROME_PATH]) {
@@ -509,7 +519,7 @@ async function main() {
     };
     const browserEval = async (url, range) => {
       try {
-        const expression = `(async()=>{const r=await fetch(${JSON.stringify(url)},{headers:${JSON.stringify(range ? { Range: range } : {})}});const b=new Uint8Array(await r.arrayBuffer());let s="";const limit=Math.min(b.length,4096);for(let i=0;i<limit;i++)s+=String.fromCharCode(b[i]);return {status:r.status,contentType:r.headers.get("content-type")||"",base64:btoa(s),text:new TextDecoder().decode(b.slice(0,262144))};})()`;
+        const expression = `(async()=>{const r=await fetch(${jsStringLiteral(url)},{headers:${jsStringLiteral(range ? { Range: range } : {})}});const b=new Uint8Array(await r.arrayBuffer());let s="";const limit=Math.min(b.length,4096);for(let i=0;i<limit;i++)s+=String.fromCharCode(b[i]);return {status:r.status,contentType:r.headers.get("content-type")||"",base64:btoa(s),text:new TextDecoder().decode(b.slice(0,262144))};})()`;
         const value = await evaluate(expression, true);
         return value && typeof value === "object" ? value : null;
       } catch {
@@ -637,7 +647,7 @@ async function main() {
     };
     const submitSearch = async (title) => {
       if (!title) return false;
-      return Boolean(await evaluate(`(()=>{try{const inputs=[...document.querySelectorAll('input[type="search"],input[name="s"],input[name="q"],input[name="query"],input[placeholder*="earch" i],input[placeholder*="echerch" i],input[aria-label*="earch" i])];for(const input of inputs){const r=input.getBoundingClientRect();if(r.width<4||r.height<4)continue;const form=input.form||input.closest('form');if(!form)continue;const value=${JSON.stringify(title)};input.focus();input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));if(typeof form.requestSubmit==='function'){form.requestSubmit();}else{form.submit();}return true;}return false;}catch{return false;}})()`));
+      return Boolean(await evaluate(`(()=>{try{const inputs=[...document.querySelectorAll('input[type="search"],input[name="s"],input[name="q"],input[name="query"],input[placeholder*="earch" i],input[placeholder*="echerch" i],input[aria-label*="earch" i])];for(const input of inputs){const r=input.getBoundingClientRect();if(r.width<4||r.height<4)continue;const form=input.form||input.closest('form');if(!form)continue;const value=${jsStringLiteral(title)};input.focus();input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));if(typeof form.requestSubmit==='function'){form.requestSubmit();}else{form.submit();}return true;}return false;}catch{return false;}})()`));
     };
 
     try {

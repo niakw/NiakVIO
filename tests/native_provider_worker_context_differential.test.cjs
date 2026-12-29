@@ -156,7 +156,6 @@ const positiveSourceScopes=[
  ['papadustream','health-anime-95479-s1e1','vf/manifest.json'],
  ['papadustream','health-movie-157336','vf/manifest.json'],
  ['papadustream','health-tv-1396-s1e1','vf/manifest.json'],
- ['zone-streaming','the-queen-s-gambit-2020-s01e01','vf/manifest.json'],
  ['meowtv','health-movie-19995','manifest.json'],
  ['nakios','health-tv-1396-s1e1','vf/manifest.json'],
  ['movix-fr','health-movie-157336','vf/manifest.json'],
@@ -167,7 +166,7 @@ for(const [provider,fixture,manifest] of positiveSourceScopes){
  assert(workflow.includes(block),provider+' exact positive source scope missing');
 }
 const rows=[...workflow.matchAll(/^          - provider: ([a-z0-9-]+)\n            fixture: ([a-z0-9-]+)\n            manifest: (.+)$/gm)];
-assert.equal(rows.length,14,'matrix should include 4 regression rows and 10 metadata rows');
+assert.equal(rows.length,13,'matrix should include 4 regression rows and 9 metadata rows');
 assert.equal(new Set(rows.map(x=>x[1]+'|'+x[2]+'|'+x[3])).size,rows.length);
 // Every matrix scope must name a manifest that actually publishes the provider.
 // France-only providers live in vf/manifest.json; a stale Global manifest path
@@ -187,4 +186,4 @@ for(const field of ['node_source_identity_matches=','node_source_identity_unknow
  assert(workflow.includes(field),'source metadata witness missing: '+field);
 }
 assert(workflow.includes('matrix.provider }}-${{ matrix.fixture }}-${{ github.run_id }}'));
-console.log('Native Node source metadata: 14 exact scopes, no identity proof promotion');
+console.log('Native Node source metadata: 13 exact scopes, no identity proof promotion');

@@ -206,3 +206,10 @@ assert wf.count("- name: Prepare canonical durable static authority") == 1
 assert wf.count("- name: Reconcile durable static authority at projection fixed point") == 1
 assert wf.count("- name: Report projection byte no-op") == 1
 assert "nuvio-client-id-state\\.json)$'; then" in wf
+assert "statuses: write" in wf.split("permissions:", 1)[1].split("concurrency:", 1)[0]
+for guarded in (publisher, static_fixed, final_handoff):
+    assert 'git push origin "HEAD:refs/heads/$branch"' in guarded
+    assert "repos/$GITHUB_REPOSITORY/statuses/$sha" in guarded
+    assert "-f context=guard" in guarded
+    assert 'any(.statuses[]; .context == "guard" and .state == "success")' in guarded
+    assert "git push origin HEAD:main" in guarded

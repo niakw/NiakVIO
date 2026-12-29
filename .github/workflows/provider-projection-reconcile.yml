@@ -37,6 +37,7 @@ on:
 permissions:
   contents: write
   actions: write
+  statuses: write
 
 concurrency:
   # Keep latest-wins queueing inside Projection only. GitHub keeps a single
@@ -361,11 +362,40 @@ jobs:
               fi
               git diff --check
             fi
-            if git push origin HEAD:main; then
-              published=true
-              break
+            branch="automation/projection-reconcile-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT:-1}-${attempt}"
+            sha="$(git rev-parse HEAD)"
+            # Main is protected by the required `guard` commit status. Prove the
+            # projection publication carries the manifest-version guard on a
+            # temporary branch, report the status for this exact SHA, then
+            # fast-forward main.
+            if python3 tests/direct_manifest_version_bump_guard_test.py \
+              && python3 scripts/check_direct_manifest_version_bumps.py --base "$(git rev-parse HEAD^)" \
+              && git push origin "HEAD:refs/heads/$branch"; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+                -f state=success \
+                -f context=guard \
+                -f description="Manifest version guard passed for projection reconcile" \
+                -f target_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+              status_state="missing"
+              for _ in 1 2 3; do
+                if status_state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status?per_page=100" \
+                  --jq 'if any(.statuses[]; .context == "guard" and .state == "success") then "success" else "missing" end' 2>/dev/null)"; then
+                  if [ "$status_state" = "success" ]; then
+                    break
+                  fi
+                fi
+                status_state="missing"
+                sleep 2
+              done
+              if [ "$status_state" = "success" ] && git push origin HEAD:main; then
+                published=true
+                git push origin --delete "$branch" >/dev/null 2>&1 || true
+                break
+              fi
+              git push origin --delete "$branch" >/dev/null 2>&1 || true
             fi
             echo "FIELD_PROVIDER_PROJECTION_PUBLISH_RETRY attempt=$attempt" >&2
+            sleep $((attempt * 2))
           done
           if [ "$published" != "true" ]; then
             echo "FIELD_PROVIDER_PROJECTION_PUBLISH_BLOCKED reason=retry_exhausted" >&2
@@ -375,6 +405,8 @@ jobs:
 
       - name: Reconcile durable static authority at projection fixed point
         if: steps.drift.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -414,7 +446,48 @@ jobs:
             echo "FIELD_PROVIDER_STATIC_AUTHORITY_PUBLISH_BLOCKED reason=main_advanced baseline=$GITHUB_SHA current=$CURRENT_SHA" >&2
             exit 1
           fi
-          git push origin HEAD:main
+          sha="$(git rev-parse HEAD)"
+          branch="automation/projection-static-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT:-1}"
+          cleanup_branch() {
+            if [ -n "${branch:-}" ]; then
+              git push origin --delete "$branch" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup_branch EXIT
+          # Main is protected by the required `guard` commit status. Prove the
+          # static-authority commit carries the manifest-version guard on a
+          # temporary branch, report the status for this exact SHA, then
+          # fast-forward main.
+          python3 tests/direct_manifest_version_bump_guard_test.py
+          python3 scripts/check_direct_manifest_version_bumps.py --base "$(git rev-parse HEAD^)"
+          if ! git push origin "HEAD:refs/heads/$branch"; then
+            echo "FIELD_PROVIDER_STATIC_AUTHORITY_PUBLISH_BLOCKED reason=branch_push_failed sha=$sha" >&2
+            exit 1
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+            -f state=success \
+            -f context=guard \
+            -f description="Manifest version guard passed for provider projection static authority" \
+            -f target_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          status_state="missing"
+          for _ in 1 2 3; do
+            if status_state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status?per_page=100" \
+              --jq 'if any(.statuses[]; .context == "guard" and .state == "success") then "success" else "missing" end' 2>/dev/null)"; then
+              if [ "$status_state" = "success" ]; then
+                break
+              fi
+            fi
+            status_state="missing"
+            sleep 2
+          done
+          if [ "$status_state" != "success" ]; then
+            echo "FIELD_PROVIDER_STATIC_AUTHORITY_PUBLISH_BLOCKED reason=guard_status_unverified sha=$sha" >&2
+            exit 1
+          fi
+          if ! git push origin HEAD:main; then
+            echo "FIELD_PROVIDER_STATIC_AUTHORITY_PUBLISH_BLOCKED reason=main_push_rejected sha=$sha" >&2
+            exit 1
+          fi
           echo "FIELD_PROVIDER_STATIC_AUTHORITY_PUBLISHED baseline=$GITHUB_SHA final=$(git rev-parse HEAD)"
       - name: Report projection byte no-op
         if: steps.drift.outputs.count == '0'
@@ -446,7 +519,44 @@ jobs:
               break
             fi
             if git merge-base --is-ancestor "$REMOTE_SHA" "$FINAL_SHA"; then
-              git push origin HEAD:main || true
+              branch="automation/projection-finalize-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT:-1}-${attempt}"
+              sha="$FINAL_SHA"
+              cleanup_branch() {
+                if [ -n "${branch:-}" ]; then
+                  git push origin --delete "$branch" >/dev/null 2>&1 || true
+                fi
+              }
+              trap cleanup_branch EXIT
+              # Main is protected by the required `guard` commit status. Prove the
+              # final publication commit carries the manifest-version guard on a
+              # temporary branch, report the status for this exact SHA, then
+              # fast-forward main.
+              if python3 tests/direct_manifest_version_bump_guard_test.py \
+                && python3 scripts/check_direct_manifest_version_bumps.py --base "$(git rev-parse HEAD^)" \
+                && git push origin "HEAD:refs/heads/$branch"; then
+                gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+                  -f state=success \
+                  -f context=guard \
+                  -f description="Manifest version guard passed for projection finalization" \
+                  -f target_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+                status_state="missing"
+                for _ in 1 2 3; do
+                  if status_state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status?per_page=100" \
+                    --jq 'if any(.statuses[]; .context == "guard" and .state == "success") then "success" else "missing" end' 2>/dev/null)"; then
+                    if [ "$status_state" = "success" ]; then
+                      break
+                    fi
+                  fi
+                  status_state="missing"
+                  sleep 2
+                done
+                if [ "$status_state" = "success" ] && git push origin HEAD:main; then
+                  git push origin --delete "$branch" >/dev/null 2>&1 || true
+                  break
+                fi
+                git push origin --delete "$branch" >/dev/null 2>&1 || true
+              fi
+              sleep $((attempt * 2))
               continue
             fi
             if git merge-base --is-ancestor "$FINAL_SHA" "$REMOTE_SHA"; then

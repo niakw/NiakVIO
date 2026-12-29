@@ -107,6 +107,7 @@ on:
 permissions:
   contents: write
   actions: write
+  statuses: write
 
 concurrency:
   group: provider-census-waf-main
@@ -557,7 +558,49 @@ jobs:
           git add "automation/provider-waf-browser-session-${run_id}.json" automation/provider-waf-browser-session-latest.json
           git add "automation/provider-repair-batch-plan-${run_id}.json" automation/provider-repair-batch-plan-latest.json
           git commit -m "ci(census): persist current bytes ${verified} from ${GITHUB_SHA::12}"
-          git push origin HEAD:main
+          sha="$(git rev-parse HEAD)"
+          branch="automation/census-persist-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT:-1}"
+          cleanup_branch() {
+            if [ -n "${branch:-}" ]; then
+              git push origin --delete "$branch" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup_branch EXIT
+          # Main is protected by the required `guard` commit status. Prove the
+          # census evidence commit carries the manifest-version guard on a
+          # temporary branch, report the status for this exact SHA, then
+          # fast-forward main.
+          python3 tests/direct_manifest_version_bump_guard_test.py
+          python3 scripts/check_direct_manifest_version_bumps.py --base "$(git rev-parse HEAD^)"
+          if ! git push origin "HEAD:refs/heads/$branch"; then
+            echo "FIELD_CURRENT_BYTES_CENSUS_PUBLISH_BLOCKED reason=branch_push_failed sha=$sha" >&2
+            exit 1
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+            -f state=success \
+            -f context=guard \
+            -f description="Manifest version guard passed for current bytes census" \
+            -f target_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          status_state="missing"
+          for _ in 1 2 3; do
+            if status_state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status?per_page=100" \
+              --jq 'if any(.statuses[]; .context == "guard" and .state == "success") then "success" else "missing" end' 2>/dev/null)"; then
+              if [ "$status_state" = "success" ]; then
+                break
+              fi
+            fi
+            status_state="missing"
+            sleep 2
+          done
+          if [ "$status_state" != "success" ]; then
+            echo "FIELD_CURRENT_BYTES_CENSUS_PUBLISH_BLOCKED reason=guard_status_unverified sha=$sha" >&2
+            exit 1
+          fi
+          if ! git push origin HEAD:main; then
+            echo "FIELD_CURRENT_BYTES_CENSUS_PUBLISH_BLOCKED reason=main_push_rejected sha=$sha" >&2
+            exit 1
+          fi
+          git push origin --delete "$branch" >/dev/null 2>&1 || true
           # GITHUB_TOKEN pushes do not recursively trigger push workflows.
           # Hand the newly persisted exact-byte proof to lifecycle explicitly.
           if gh workflow run provider-disabled-lifecycle.yml \
