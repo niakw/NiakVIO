@@ -9975,7 +9975,17 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/french_anime_wayback_uqload_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/french_anime_wayback_uqload_runtime_v1.py": {
+          "site": "https://french-anime.com",
+          "archive": "https://web.archive.org",
+          "retry_ms": 1200
+        }
+      }
     },
     "french-manga": {
       "api_recipe": {
