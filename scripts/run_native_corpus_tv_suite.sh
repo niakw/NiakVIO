@@ -365,7 +365,7 @@ PY
     timeout --signal=TERM --kill-after=3s 15s adb logcat -d -v brief 2>/dev/null \
       | python3 -u "${NIAKVIO}/scripts/sanitize_native_plugin_console.py" \
           --client tv --provider "$TARGET_PROVIDER" --fixture "$fixture" >> "$LOG" \
-      || echo "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY client=tv fixture=$fixture events=0 status=collector_failed raw_content_logged=false" >> "$LOG"
+      || echo "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY client=tv fixture=$fixture events=0 status=collector_failed raw_content_logged=false phases=call:0,result:0,error:0,missing_export:0 blocking_stage=collector_failed timeout_origin=none" >> "$LOG"
   fi
 
   echo "FIELD_NATIVE_EVIDENCE_INSTRUMENTED client=tv" | tee -a "$LOG"

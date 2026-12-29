@@ -57,6 +57,10 @@ def run(payload: str) -> str:
 wire = run("\n".join(lines) + "\n")
 assert wire.count("FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv") == 4
 assert "events=4 raw_content_logged=false proof_authority=false" in wire
+assert "FIELD_NATIVE_QUICKJS_PHASE_DIAGNOSTIC client=tv" in wire
+assert "phase=call events=1" in wire and "phase=error events=2" in wire
+assert "blocking_stage=provider_error" in wire
+assert "phases=call:1,result:1,error:2,missing_export:0" in wire
 # The official console emits the media type only on the preceding call.
 # This is an observed invocation join, never an identity inferred from title.
 assert "phase=call category=none request_type=anime count=0" in wire
@@ -229,6 +233,7 @@ for forbidden in ("private.example", "https://", "token=", "SECRET", "bodyPrevie
 
 empty = run("")
 assert "events=0" in empty and "FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv" not in empty
+assert "blocking_stage=not_observed" in empty
 limit = run((lines[1] + "\n") * 105)
 assert limit.count("FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv") == 100
 runner = (ROOT / "scripts/run_native_corpus_tv_suite.sh").read_text()

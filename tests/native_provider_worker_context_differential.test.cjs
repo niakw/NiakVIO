@@ -2,7 +2,10 @@
 'use strict';
 // This test uses no external network, provider media, secrets or fixture proxies.
 const assert=require('node:assert/strict');
-const {workerContext,diagnosticSummary,shouldProbeMinimal}=require('../scripts/native_provider_identity_sidecar.cjs');
+const fs=require('node:fs');
+const path=require('node:path');
+const os=require('node:os');
+const {workerContext,diagnosticSummary,shouldProbeMinimal,resolveProviderBudget,diagnosticPhase}=require('../scripts/native_provider_identity_sidecar.cjs');
 const fixture={tmdbId:'95479',mediaType:'anime',title:'Synthetic anime',season:1,episode:1};
 const enriched=workerContext(fixture,'enriched');
 const minimal=workerContext(fixture,'minimal');
@@ -39,7 +42,8 @@ const info=diagnosticSummary({
       status:null,error:'https://PRIVATE.example/?token=SECRET'},
   ],
 });
-assert.deepEqual(info,{
+const {timedOut,timeoutOrigin,providerBudgetMs,blockingStage,phaseDiagnostics,...legacyInfo}=info;
+assert.deepEqual(legacyInfo,{
   workerOk:true,streamCount:3,selectedSettingsProfile:'alt-vf',
   settingsProfilesTested:2,syntheticTmdbFallbackCount:1,
   providerRequestCount:3,
@@ -48,6 +52,20 @@ assert.deepEqual(info,{
   providerTwoXxContentTypes:{html:1,json:0,hls:0},
   providerRequestOutcomeAuthority:'diagnostic_only',
 });
+assert.equal(timedOut,false);
+assert.equal(timeoutOrigin,'none');
+assert.equal(providerBudgetMs,null);
+assert.equal(blockingStage,'none');
+assert.deepEqual(phaseDiagnostics.metadata,{
+  requestCount:1,twoXx:1,threeXx:0,fourXx:0,fiveXx:0,networkErrorCount:0,
+  networkFailureKinds:{dns:0,tls:0,timeout:0,connection:0,invalid_request:0,unknown:0},
+  syntheticFixtureFallbackCount:1,durationMs:0,maxDurationMs:0,
+});
+assert.equal(phaseDiagnostics.player.requestCount,2);
+assert.equal(phaseDiagnostics.player.twoXx,1);
+assert.equal(phaseDiagnostics.player.fourXx,1);
+assert.equal(phaseDiagnostics.media.networkErrorCount,1);
+assert.equal(phaseDiagnostics.media.networkFailureKinds.unknown,1);
 assert.equal(diagnosticSummary(null).workerOk,false);
 assert.equal(diagnosticSummary(null).streamCount,0);
 // Wall-time timing is source-pinned observation only; malformed evidence
@@ -99,11 +117,45 @@ for(const secret of ['PRIVATE','SECRET','https://','token=','ENOTFOUND',
  assert(!JSON.stringify(kinds).includes(secret),'raw network error leaked: '+secret);
 }
 assert.equal(kinds.providerRequestOutcomeAuthority,'diagnostic_only');
+// Explicit provider-budget timeout is a typed diagnostic, never an empty
+// success or an undifferentiated worker exception.
+const timeout=diagnosticSummary({ok:false,timed_out:true,timeout_origin:'provider_budget',
+  provider_budget_ms:25000,stream_count:0,streams:[],network_observations:[]},
+  25001,25000);
+assert.equal(timeout.timedOut,true);
+assert.equal(timeout.timeoutOrigin,'provider_budget');
+assert.equal(timeout.providerBudgetMs,25000);
+assert.equal(timeout.blockingStage,'provider_timeout');
+assert.equal(timeout.workerOk,false);
+assert.equal(timeout.durationMs,25001);
+assert(!JSON.stringify(timeout).includes('PRIVATE'));
+// Fixed phase taxonomy from sanitized observation metadata only.
+assert.equal(diagnosticPhase({stage:'player',path_pattern:'/altcha/challenge?pow={value}'}),'challenge');
+assert.equal(diagnosticPhase({stage:'player',path_pattern:'/embed/1',response_challenge_kind:'cloudflare_challenge'}),'challenge');
+assert.equal(diagnosticPhase({stage:'player',path_pattern:'/streams/ticket'}),'ticket');
+assert.equal(diagnosticPhase({stage:'player',path_pattern:'/api/dec-meowtv'}),'decrypt');
+assert.equal(diagnosticPhase({stage:'origin_probe',path_pattern:'/?s={value}'}),'search');
+assert.equal(diagnosticPhase({stage:'player',path_pattern:'/media/master.m3u8'}),'media');
+assert.equal(diagnosticPhase({stage:'search',path_pattern:'/wp-json/wp/v2/tvshows?search={value}'}),'search');
+assert.equal(diagnosticPhase({infrastructure:true,stage:'player',path_pattern:'/secret'}),'metadata');
+// Sidecar budget mirrors the native harness: canonical default is capped at
+// 25s, and only the explicit bounded targeted override can exceed it.
+const budgetRoot=fs.mkdtempSync(path.join(os.tmpdir(),'niakvio-budget-'));
+try{
+  fs.mkdirSync(path.join(budgetRoot,'.github','triggers'),{recursive:true});
+  fs.writeFileSync(path.join(budgetRoot,'.github','triggers','nuvio-client-lab.json'),
+    JSON.stringify({provider_timeout_ms:30000}),'utf8');
+  assert.deepEqual(resolveProviderBudget(budgetRoot,{}),{ms:25000,source:'default_corpus'});
+  assert.deepEqual(resolveProviderBudget(budgetRoot,{NIAKVIO_ANDROID_PROVIDER_TIMEOUT_MS:'60000'}),
+    {ms:60000,source:'targeted_override'});
+  assert.deepEqual(resolveProviderBudget('/nonexistent-root',{}),{ms:25000,source:'default_corpus'});
+  for(const invalid of ['0','4999','60001','invalid','-1']){
+    assert.throws(()=>resolveProviderBudget(budgetRoot,{NIAKVIO_ANDROID_PROVIDER_TIMEOUT_MS:invalid}),
+      /targeted native provider timeout/);
+  }
+}finally{fs.rmSync(budgetRoot,{recursive:true,force:true});}
 console.log('Native enriched vs minimal Node context diagnostic contract passed');
 
-const fs=require('node:fs');
-const path=require('node:path');
-const os=require('node:os');
 const {readOwnedProviderBytes,withPinnedProviderSnapshot}=
   require('../scripts/native_provider_identity_sidecar.cjs');
 const isolatedRoot=fs.mkdtempSync(path.join(os.tmpdir(),'niakvio-owned-reader-'));

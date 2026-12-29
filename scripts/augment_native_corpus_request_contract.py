@@ -356,6 +356,7 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
         "FIELD_NATIVE_TRANSPORT",
         "FIELD_NATIVE_PLAYER",
         "FIELD_NATIVE_ERROR",
+        "FIELD_NATIVE_PHASE_DIAGNOSTIC",
     ]
     for marker in markers:
         needle = f"{marker} client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}}"

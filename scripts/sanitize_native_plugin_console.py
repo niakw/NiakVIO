@@ -217,6 +217,10 @@ def main() -> int:
     provider64 = base64.urlsafe_b64encode(provider.encode("ascii")).decode("ascii").rstrip("=")
     count = 0
     runtime_observed = 0
+    quickjs_phase_counts = {name: 0 for name, _ in PHASE_PATTERNS}
+    quickjs_last_terminal: tuple[str, int] | None = None
+    runtime_phase_counts: dict[str, int] = {}
+    runtime_http_class_counts: dict[str, int] = {}
     # Keep bounded enums only. First-50 raw events can hide late HTTP
     # 4xx/5xx and incorrectly report 2xx-only to the diagnostic Brain.
     runtime_unique: dict[tuple[str, ...], dict[str, str]] = {}
@@ -239,6 +243,13 @@ def main() -> int:
             runtime = extract_runtime_line(line) if args.client == "tv" else None
             if runtime is not None:
                 runtime_observed = min(999999, runtime_observed + 1)
+                runtime_phase_counts[runtime["phase"]] = min(
+                    999999, runtime_phase_counts.get(runtime["phase"], 0) + 1
+                )
+                if runtime["phase"] == "fetch_status":
+                    runtime_http_class_counts[runtime["httpClass"]] = min(
+                        999999, runtime_http_class_counts.get(runtime["httpClass"], 0) + 1
+                    )
                 # Class witnesses cover the entire captured fixture log,
                 # independently of the 50-record output sample.
                 if runtime["phase"] == "fetch_status":
@@ -255,12 +266,26 @@ def main() -> int:
                 if key not in runtime_unique and len(runtime_unique) < 128:
                     runtime_unique[key] = runtime
             continue
-        if result["phase"] == "call":
+        phase_name = result["phase"]
+        quickjs_phase_counts[phase_name] = min(
+            999999, quickjs_phase_counts.get(phase_name, 0) + 1
+        )
+        if phase_name == "call":
             last_observed_request_type = result["requestType"]
-        elif result["phase"] in {"result", "error", "missing_export"}:
+        elif phase_name in {"result", "error", "missing_export"}:
             if result["requestType"] == "unknown" and last_observed_request_type in {"movie", "tv", "anime"}:
                 result["requestType"] = last_observed_request_type
             last_observed_request_type = "unknown"
+            if phase_name == "result":
+                try:
+                    terminal_count = max(0, min(100, int(result["count"])))
+                except (TypeError, ValueError):
+                    terminal_count = 0
+                quickjs_last_terminal = ("result", terminal_count)
+            elif phase_name == "error":
+                quickjs_last_terminal = ("error", 0)
+            else:
+                quickjs_last_terminal = ("missing_export", 0)
         # Do not stop scanning the transport just because 100 QuickJS
         # records have been emitted.
         if count < 100:
@@ -320,19 +345,62 @@ def main() -> int:
             " proof_authority=false raw_content_logged=false",
             flush=True,
         )
+    for phase_name, phase_events in quickjs_phase_counts.items():
+        if not phase_events:
+            continue
+        print(
+            "FIELD_NATIVE_QUICKJS_PHASE_DIAGNOSTIC"
+            f" client={args.client} fixture={fixture} provider64={provider64}"
+            f" phase={phase_name} events={phase_events}"
+            " proof_authority=false raw_content_logged=false",
+            flush=True,
+        )
+    if args.client == "tv":
+        for phase_name in sorted(runtime_phase_counts):
+            print(
+                "FIELD_NATIVE_RUNTIME_PHASE_DIAGNOSTIC"
+                f" client=tv fixture={fixture} provider64={provider64}"
+                f" phase={phase_name} events={runtime_phase_counts[phase_name]}"
+                " owner=client_runtime_unattributed proof_authority=false raw_content_logged=false",
+                flush=True,
+            )
+    if quickjs_last_terminal is None:
+        blocking_stage = (
+            "provider_terminal_not_observed"
+            if quickjs_phase_counts.get("call", 0) > 0
+            else "not_observed"
+        )
+    elif quickjs_last_terminal[0] == "error":
+        blocking_stage = "provider_error"
+    elif quickjs_last_terminal[0] == "missing_export":
+        blocking_stage = "provider_export_missing"
+    else:
+        blocking_stage = "none" if quickjs_last_terminal[1] > 0 else "provider_returned_zero"
+    quickjs_phase_summary = ",".join(
+        f"{name}:{quickjs_phase_counts.get(name, 0)}" for name, _ in PHASE_PATTERNS
+    )
+    runtime_phase_summary = ",".join(
+        f"{name}:{runtime_phase_counts[name]}" for name in sorted(runtime_phase_counts)
+    ) or "none"
+    runtime_class_summary = ",".join(
+        f"{name}:{runtime_http_class_counts[name]}" for name in sorted(runtime_http_class_counts)
+    ) or "none"
     print(
         "FIELD_NATIVE_RUNTIME_LOG_SUMMARY"
         f" client={args.client} fixture={fixture} provider64={provider64}"
         f" events={len(selected)} observed={runtime_observed}"
         " status_classes_scanned=all_observed_log_events"
         " owner=client_runtime_unattributed"
-        " provider_mutation_allowed=false proof_authority=false raw_content_logged=false",
+        " provider_mutation_allowed=false proof_authority=false raw_content_logged=false"
+        f" phases={runtime_phase_summary} http_classes={runtime_class_summary}",
         flush=True,
     )
     print(
         "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY"
         f" client={args.client} fixture={fixture} provider64={provider64}"
-        f" events={count} raw_content_logged=false proof_authority=false",
+        f" events={count} raw_content_logged=false proof_authority=false"
+        f" phases={quickjs_phase_summary} blocking_stage={blocking_stage}"
+        " timeout_origin=none",
         flush=True,
     )
     return 0
