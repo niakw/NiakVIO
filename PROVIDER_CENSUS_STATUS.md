@@ -2,7 +2,7 @@
 
 > Auto-generated from automation/provider-census-status.json. Probe interpretation belongs to Repair; WAF overlays are transport-only.
 
-Observed media-response Census (manifest-enabled, source-level; NOT native playback): **52 FULL OK · 0 PARTIAL OK**; latest-census media-positive **0** · historical-only media-positive **52**. Repair diagnosis is reported separately.
+Observed media-response Census (manifest-enabled, source-level; NOT native playback): **51 FULL OK · 0 PARTIAL OK**; latest-census media-positive **0** · historical-only media-positive **51**. Repair diagnosis is reported separately.
 Latest provider Repair diagnostic statuses: **🟢 51 FULL OK · 🟪 1 ROUTE PROVEN · 🟣 2 CHAIN REACHED · 🔵 14 NO PROOF · 🟧 3 HARNESS MISMATCH · 🟫 1 HARNESS/ENV BLOCKED · 🟠 1 PROVIDER JS BROKEN · ⚫ 1 DISABLED** across **74 providers**.
 Evidence authority: Repair census run 51941065213 · SHA 5daa707519d2 · transport overlay 52443279003-waf-transport.
 Strict Repair identity-proof source freshness (not native playback): FULL status rows source-tested **0/51** · PARTIAL status rows source-tested **0/0**. These counts describe the **strict Repair status**, not the independent media-response tiers above; all strict FULL/PARTIAL rows not tested by this source are **carried historical identity evidence**. No network-source count is proof of correct native decoded playback.
@@ -10,7 +10,7 @@ Latest Repair/FORCE attempt: **run 50596430967** · selected **7** · candidates
 Symptomatic providers: **22** · automated repair queue: **2** · lifecycle disabled: **1** · authority rediscovery: **19** · harness/environment queue: **1** · harness mismatch: **1** · client transport gap: **0** · environment blocked: **0** · classified blockers: **18** · Brain blocker queues: **11**.
 Blocking layers (routing only, not playback proof): **☁️ 10 Cloudflare challenge · 🧩 2 Client JS/WASM encryption · 🧱 3 Site anti-bot protocol · 🟤 3 Upstream/network unavailable**.
 Transport-status rows (not dispatch queues): **4** · census-tested: **0** · carried: **4** · authority-blocked: **3**. Queue counts exclude authority-blocked providers; carried rows are not fresh transport tests.
-Media-response tier (manifest-enabled, last observed, NOT native playback): **52 FULL OK** · **0 PARTIAL OK**; latest-census media-positive **0** · historical-only media-positive **52**. Production manifest-enabled providers with last-observed media: **52**; identity proof pending: **1**; manifest-enabled FULL OK: **52**. Non-disabled Census positive (including off-manifest): **52**. This is last-observed diagnostic evidence, not newly repaired or native-decoded media.
+Media-response tier (manifest-enabled, last observed, NOT native playback): **51 FULL OK** · **0 PARTIAL OK**; latest-census media-positive **0** · historical-only media-positive **51**. Production manifest-enabled providers with last-observed media: **51**; identity proof pending: **0**; manifest-enabled FULL OK: **51**. Non-disabled Census positive (including off-manifest): **52**. This is last-observed diagnostic evidence, not newly repaired or native-decoded media.
 Residential harness: **available** · private exit compared where matched.
 
 ## Status semantics

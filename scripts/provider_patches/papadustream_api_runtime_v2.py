@@ -22,7 +22,6 @@ WRAPPER = r'''/* NIAKVIO_PAPADUSTREAM_API_RUNTIME_V2 */
 function s(v){return String(v==null?"":v).trim()}
 function uniq(v){var out=[],seen={};for(var i=0;i<(v||[]).length;i++){var x=s(v[i]);if(!x||seen[x])continue;seen[x]=1;out.push(x)}return out}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/&[a-z#0-9]+;/g," ").replace(/[^a-z0-9]+/g," ").trim()}
-function dec(v){return s(v).replace(/\\u002[fF]/g,"/").replace(/\\u0026/g,"&").replace(/\\u003[dD]/g,"=").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;/g,"'")}
 function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
 var semCands=[obj&&(obj.nuvioInputMediaType||obj.canonicalMediaType),obj&&(obj.mediaType||obj.category||obj.type),typeof args[1]==="string"?args[1]:"",ctx.nuvioInputMediaType,ctx.canonicalMediaType,ctx.mediaType,ctx.category,ctx.type].map(function(v){return s(v).toLowerCase()}).filter(Boolean);
 var semantic=semCands.indexOf("anime")>=0?"anime":(semCands.indexOf("movie")>=0&&semCands.indexOf("tv")<0&&semCands.indexOf("series")<0?"movie":"tv");
