@@ -19,6 +19,16 @@ validator = VALIDATOR.read_text(encoding="utf-8")
 
 assert text.startswith("name: CORE - Domain Refresh")
 assert "23 3 * * *" in text
+workflow_lines = text.splitlines()
+schedule_indexes = [index for index, line in enumerate(workflow_lines) if line == "  schedule:"]
+assert len(schedule_indexes) == 1, "Domain Refresh must have exactly one schedule block"
+schedule_entries = []
+for line in workflow_lines[schedule_indexes[0] + 1:]:
+    if line.startswith("    "):
+        schedule_entries.append(line.strip())
+    else:
+        break
+assert schedule_entries == ["- cron: '23 3 * * *'"], "Domain Refresh must run exactly once per day"
 assert "contents: write" in text
 assert "target_providers:" in text
 assert "TARGET_PROVIDERS:" in text

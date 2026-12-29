@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 overrides = json.loads((ROOT / "provider-overrides.json").read_text(encoding="utf-8"))
 policy = json.loads((ROOT / "provider-type-policy.json").read_text(encoding="utf-8"))["providers"]
 manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["scrapers"]
-by_id = {str(row.get("id") or "").casefold(): row for row in manifest}
+vf_manifest = json.loads((ROOT / "vf/manifest.json").read_text(encoding="utf-8"))["scrapers"]
+by_id = {str(row.get("id") or "").casefold(): row for row in [*manifest, *vf_manifest]}
 patches = overrides["provider_patches"]
 serialized_config = json.dumps(overrides)
 

@@ -1,3 +1,10 @@
+## 2026-12-29 — Clôture NiakVIO : retrait AnimeOnsen/DuLourd et Domain Refresh quotidien
+
+AnimeOnsen et DuLourd sont retirés des quatre manifests et du catalogue courant, puis archivés dans `provider-old/providers` et `provider-old/provider-bases` (`automation/provider-disabled-lifecycle.json`, état `archived-provider-old`). Le catalogue courant compte 65 providers actifs (66 visibles avec le provider VIDEASY désactivé conservé) et le probe exact local couvre 65/65 providers actifs avec 0 échec ; les blocages des deux providers retirés restent documentés sans contournement (DASH/MPD pour AnimeOnsen, Cloudflare Turnstile 600010 pour DuLourd). Le Brain est régénéré sur ce périmètre actif (`automation/provider-brain-recovery-coverage.json`, `automation/provider-repair-batch-plan-latest.json`, `automation/provider-execution-plan-latest.json`, `automation/provider-authority-status.json`) : aucun provider archivé n'est retenu comme travail actif.
+Le workflow `.github/workflows/domain-refresh.yml` conserve son unique planification quotidienne (`cron: '23 3 * * *'`), soit une exécution par jour, sous la garde transactionnelle existante.
+
+---
+
 ## 2026-12-16 — Source-episode identity requires independent provenance and publication gating
 
 Neko-Sama's HTML eplister source-coordinate V4 and Kurage's AniList/tRPC source-coordinate V2 are **family-level oracles**, not production-functional certification. `provider_worker.cjs` trusts `provider-source-coordinate-v1` only when the exact managed generator fix **and** new source-owned marker are present, and `nuvio_client_lab.cjs` still checks canonical source title, episode and independently observed coordinates. Any fixture-/request-derived title or season, opaque media path, conflicting episode number, unbound tRPC catalogue ID, forged marker, or untrusted origin must NOT acquire authority. Their generator tests/worker proof passed, but official decoded playback of the *new* JS bytes and independent correct-work identity remain separate requirements.
@@ -697,7 +704,7 @@ Un échec appartenant au client Nuvio/OS ne doit jamais devenir une réparation 
 
 ## 10. Domain Refresh
 
-`.github/workflows/domain-refresh.yml` est une exception de maintenance d’adresse très bornée. Son autorité transactionnelle est `scripts/domain_refresh_transaction_v2.py` :
+Le workflow `.github/workflows/domain-refresh.yml` est planifié **une fois par jour** par son cron unique `23 3 * * *`. Il reste une exception de maintenance d’adresse très bornée. Son autorité transactionnelle est `scripts/domain_refresh_transaction_v2.py` :
 
 - les hubs/channels/redirects officiels servent à découvrir le terminal courant ; un hub reste une source d’adresse et ne devient jamais un backend d’exécution provider ;
 - un provider peut posséder **plusieurs sources d’adresse ordonnées** : chaque source garde son propre type, resolver, priorité et rôle (`primary` / `supplementary` / `fallback`) ; `supplementary` est strictement discovery-only et ne peut ni supprimer un direct explicite ni devenir autorité de publication ; un fallback opérateur explicite reste autoritatif mais ne supplante jamais une source primaire encore exploitable uniquement parce que son score est supérieur ;

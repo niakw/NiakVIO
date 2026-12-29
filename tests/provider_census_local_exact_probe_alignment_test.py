@@ -29,17 +29,25 @@ def main() -> int:
     declared_providers = {str(provider).casefold() for provider in report.get("selected_providers") or []}
     playable = {str(provider).casefold() for provider in report.get("playable_providers") or []}
     failed = {str(provider).casefold() for provider in report.get("failed_providers") or []}
-    assert row_providers == declared_providers
-    assert report.get("provider_count") == len(declared_providers) == 67
-    assert playable.isdisjoint(failed)
-    assert playable | failed == declared_providers
-    assert len(playable) == report.get("playable_provider_count")
-    assert len(failed) == len(report.get("failed_providers") or [])
-    assert len(playable) + len(failed) == 67
+    active_providers = set()
+    for manifest_path in ("manifest.json", "vf/manifest.json", "no-anime/manifest.json", "vf-no-anime/manifest.json"):
+        manifest = json.loads((ROOT / manifest_path).read_text(encoding="utf-8"))
+        for scraper in manifest.get("scrapers") or []:
+            if isinstance(scraper, dict) and scraper.get("enabled") is not False and str(scraper.get("id") or "").strip():
+                active_providers.add(str(scraper["id"]).strip().casefold())
+    assert len(active_providers) == 65, active_providers
+    assert "animeonsen" not in active_providers and "dulourd" not in active_providers
+    assert row_providers == declared_providers == active_providers
+    assert report.get("provider_count") == len(declared_providers) == 65
+    assert report.get("resolved_scope") == "all-active-65"
+    assert not failed and not (report.get("failed_providers") or [])
+    assert playable == declared_providers
+    assert len(playable) == report.get("playable_provider_count") == 65
+    assert report.get("task_count") == len(rows) == 141
     provenance_counts = provenance.get("counts") if isinstance(provenance.get("counts"), dict) else {}
-    assert provenance_counts.get("active") == 67
+    assert provenance_counts.get("active") == 65
     assert provenance_counts.get("fullOk") == len(playable)
-    assert provenance_counts.get("failed") == len(failed)
+    assert provenance_counts.get("failed") == 0
 
     assert "Résultat local — probe exact local" in doc
     assert "Ce n'est pas le census TMDB officiel" in doc
@@ -49,7 +57,7 @@ def main() -> int:
     assert "`automation/provider-census-status.json`" in doc
     assert "/tmp/" not in doc
 
-    failure_heading = f"## Échecs du census réel — {len(failed)}/{len(declared_providers)}"
+    failure_heading = "## Échecs du census réel — 0/65"
     assert failure_heading in doc
     failure_section = doc.split(failure_heading, 1)[1].split("Providers avec au moins un flux lisible", 1)[0]
     documented_failed = {
@@ -59,11 +67,37 @@ def main() -> int:
         for match in [re.match(r"\|\s*\*\*(.+?)\*\*\s*\|", line)]
         if match
     }
-    assert documented_failed == failed
+    assert not documented_failed
+    assert "Aucun échec" in failure_section
     documented_playable = {
         name for name in re.findall(r"`([^`]+)`", doc.split("Providers avec au moins un flux lisible", 1)[1].split("\n", 1)[0])
     }
     assert documented_playable == playable
+
+    assert "animeonsen" not in row_providers and "dulourd" not in row_providers
+    blocked_items = [item for item in (provenance.get("blockedProviders") or []) if isinstance(item, dict)]
+    blocked_ids = {str(item.get("provider") or "").strip().casefold() for item in blocked_items if str(item.get("provider") or "").strip()}
+    assert blocked_ids == {"animeonsen", "dulourd"}, blocked_ids
+    assert set(provenance.get("retiredProviders") or []) == {"animeonsen", "dulourd"}
+    for item in blocked_items:
+        assert str(item.get("reason") or "").strip()
+        assert str(item.get("evidence") or "").strip()
+        assert str(item.get("status") or "") == "archived-provider-old"
+        assert "provider-old" in str(item.get("decision") or "").casefold()
+        assert "sans contournement" in str(item.get("decision") or "").casefold()
+    blockers_heading = "## Blocages documentés — sans contournement"
+    assert blockers_heading in doc
+    blockers_section = doc.split(blockers_heading, 1)[1].split("Source de vérité durable", 1)[0]
+    assert "provider-old" in blockers_section
+    for provider in blocked_ids:
+        assert f"| **{provider}** |" in blockers_section, blockers_section
+    animeonsen_block = next(line for line in blockers_section.splitlines() if line.startswith("| **animeonsen** |"))
+    dulourd_block = next(line for line in blockers_section.splitlines() if line.startswith("| **dulourd** |"))
+    assert "DASH" in animeonsen_block and "MPD" in animeonsen_block, animeonsen_block
+    assert "media_observation.cjs" in animeonsen_block, animeonsen_block
+    assert "Turnstile" in dulourd_block and "600010" in dulourd_block, dulourd_block
+    assert "403" in dulourd_block, dulourd_block
+    assert "sans contournement" in doc.casefold()
 
     command = [
         sys.executable,

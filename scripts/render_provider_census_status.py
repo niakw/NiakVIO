@@ -1501,6 +1501,10 @@ def render(
         failed_providers = [
             provider for provider in declared_failed if provider in by_provider
         ]
+        playable_line = (
+            f"Providers avec au moins un flux lisible : **{len(report.get('playable_providers') or [])}/{len(rows)}** — "
+            + ", ".join(f"`{provider}`" for provider in (report.get("playable_providers") or []))
+        )
         if failed_providers and any(row.get("attempts") for rows_for_provider in by_provider.values() for row in rows_for_provider):
             def observed_codes(items: list[dict[str, Any]]) -> str:
                 values: set[int] = set()
@@ -1548,12 +1552,54 @@ def render(
                     f"{item.get('semantic_type')}: {failure_reason(item)}" for item in items
                 )
                 lines.append(f"| **{provider}** | {lanes} | {detail} |")
+            lines.extend(["", playable_line, ""])
+        elif failed_providers:
             lines.extend([
                 "",
-                f"Providers avec au moins un flux lisible : **{len(report.get('playable_providers') or [])}/{len(rows)}** — "
-                + ", ".join(f"`{provider}`" for provider in (report.get("playable_providers") or [])),
+                f"## Échecs du census réel — {len(failed_providers)}/{len(rows)}",
+                "",
+                "Aucun de ces providers n'a produit de flux lisible.",
+                "",
+                playable_line,
                 "",
             ])
+        else:
+            lines.extend([
+                "",
+                f"## Échecs du census réel — 0/{len(rows)}",
+                "",
+                f"Aucun échec : les {len(report.get('playable_providers') or [])}/{len(rows)} providers actifs du probe exact local "
+                "ont au moins un flux lisible.",
+                "",
+                playable_line,
+                "",
+            ])
+        blocked = [
+            item for item in (provenance.get("blockedProviders") or [])
+            if isinstance(item, dict) and str(item.get("provider") or "").strip()
+        ]
+        if blocked:
+            lines.extend([
+                "",
+                "## Blocages documentés — sans contournement",
+                "",
+                "Ces providers sont retirés des manifests et archivés dans `provider-old` : ils restent hors du décompte actif positif. "
+                "Aucun contournement n'est appliqué : pas de résolution de challenge Cloudflare/Turnstile, pas de jeton fabriqué, "
+                "pas de relais ou conversion DASH, pas de flux de repli réattribué.",
+                "",
+                "| Provider | Blocage | Cause précise | Preuve observée | Décision |",
+                "|---|---|---|---|---|",
+            ])
+            for item in blocked:
+                provider = str(item.get("provider") or "").strip()
+                label = str(item.get("label") or "").strip()
+                blocker = str(item.get("blocker") or "").strip()
+                title = f"{label} — {blocker}" if label and blocker and label != blocker else (label or blocker)
+                reason = str(item.get("reason") or "").strip().replace("|", "\\|")
+                evidence = str(item.get("evidence") or "").strip().replace("|", "\\|")
+                decision = str(item.get("decision") or "").strip().replace("|", "\\|")
+                lines.append(f"| **{provider}** | {title} | {reason} | {evidence} | {decision} |")
+            lines.append("")
         browser_validated = [
             str(provider) for provider in (provenance.get("browserValidatedProviders") or [])
             if str(provider).strip()

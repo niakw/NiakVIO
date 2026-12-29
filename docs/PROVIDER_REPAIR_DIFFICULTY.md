@@ -73,9 +73,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | neobam | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | 1jour1film0626 | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
 | animejlprovider | 10/10 | moyenne | PROVIDER JS BROKEN | provider_zero_before_provider_network | lookup-to-player |
-| animeonsen | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | cinetimes | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
-| dulourd | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | film-a-revoir | 10/10 | moyenne | NO PROOF | provider_waf_challenge | transport-differential |
 | flixer | 10/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | franime | 10/10 | moyenne | NO PROOF | provider_waf_challenge | transport-differential |

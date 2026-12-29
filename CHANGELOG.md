@@ -1,3 +1,9 @@
+## 5.21.247 — Clôture NiakVIO : 65/65 actifs, retrait AnimeOnsen/DuLourd, Domain Refresh quotidien
+
+- Retire AnimeOnsen et DuLourd des manifests/catalogue et les archive dans `provider-old/` ; 65 providers actifs (66 visibles) et probe exact local 65/65 sans échec.
+- Régénère les artefacts Brain sur le périmètre actif, aligne les docs et conserve le cron quotidien Domain Refresh `23 3 * * *`.
+- Release 5.21.247 et hashes mis à jour.
+
 ## 5.21.48 — Hub-46 immuable, publication stable et Labs natifs
 
 - Stabilise le catalogue courant à **46 lignes** (44 actives + 2 désactivées conservées) tout en gardant le census de récupération de **96 Provider Objects** avec 50 historiques.

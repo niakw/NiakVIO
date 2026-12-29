@@ -64,17 +64,66 @@ def chromium_candidates() -> list[str]:
     return [value for value in values if value and Path(value).is_file()]
 
 
+def prepare_merge_witness(report: dict) -> tuple[dict, str, dict, int, int]:
+    """Return a report with a failed witness row to exercise merge promotion.
+
+    The durable report is now 65/65 playable with zero failed providers. In that
+    case a private copy demotes one single-lane proven provider so the merge
+    contract still proves failed -> playable promotion without touching disk.
+    """
+    source = copy.deepcopy(report)
+    failed = [str(item).strip().casefold() for item in report.get("failed_providers") or [] if str(item).strip()]
+    if failed:
+        target_provider = failed[0]
+        target_row = next(
+            row for row in source["rows"]
+            if str(row.get("provider_id") or "").strip().casefold() == target_provider
+            and str(row.get("semantic_type") or "").strip()
+        )
+        return source, target_provider, target_row, int(report["playable_provider_count"]), len(failed)
+    counts: dict[str, int] = {}
+    for row in source["rows"]:
+        provider = str(row.get("provider_id") or "").strip().casefold()
+        if provider:
+            counts[provider] = counts.get(provider, 0) + 1
+    target_row = next(
+        row for row in source["rows"]
+        if str(row.get("provider_id") or "").strip().casefold()
+        and str(row.get("semantic_type") or "").strip()
+        and counts.get(str(row.get("provider_id") or "").strip().casefold()) == 1
+    )
+    target_provider = str(target_row["provider_id"]).strip().casefold()
+    for row in source["rows"]:
+        if str(row.get("provider_id") or "").strip().casefold() == target_provider:
+            row.update({
+                "status": "no_streams",
+                "raw": 0,
+                "playable": 0,
+                "verified": 0,
+                "debug_stage": "provider_network_zero_result",
+            })
+    playable = [
+        str(provider) for provider in source.get("playable_providers") or []
+        if str(provider).strip().casefold() != target_provider
+    ]
+    source["failed_providers"] = [target_provider]
+    source["playable_providers"] = playable
+    source["accepted_playable_providers"] = list(playable)
+    source["playable_provider_count"] = len(playable)
+    source["accepted_playable_provider_count"] = len(playable)
+    return source, target_provider, target_row, len(playable), 1
+
+
 def assert_unit_merge_contract() -> None:
     report = json.loads(REPORT.read_text(encoding="utf-8"))
-    target_provider = next(provider for provider in report["failed_providers"] if provider == "67movies")
-    baseline_playable = int(report["playable_provider_count"])
-    baseline_failed = len(report["failed_providers"])
-    assert target_provider in report["failed_providers"]
+    source, target_provider, target_row, baseline_playable, baseline_failed = prepare_merge_witness(report)
+    target_lane = str(target_row["semantic_type"]).strip().casefold()
+    assert target_provider in source["failed_providers"]
     proof_row = {
         "provider_id": target_provider,
-        "semantic_type": "movie",
-        "fixture_title": "Interstellar",
-        "fixture": {"tmdbId": "157336", "mediaType": "movie", "category": "movie", "title": "Interstellar", "year": 2014},
+        "semantic_type": target_lane,
+        "fixture_title": str(target_row.get("fixture_title") or "Fixture"),
+        "fixture": dict(target_row.get("fixture") or {}),
         "status": "playable_unverified",
         "debug_stage": "provider_returned_streams",
         "debug_progress_stage": "chain_reached",
@@ -93,24 +142,23 @@ def assert_unit_merge_contract() -> None:
             "segmentBytes": 752,
         },
     }
-    source = copy.deepcopy(report)
     proofs = {"isOfficialTmdbCensus": False, "rows": [proof_row]}
     merged = merger.merge_report(source, proofs)
     assert source["playable_provider_count"] == baseline_playable
-    assert merged["provider_count"] == 67
+    assert merged["provider_count"] == int(report["provider_count"])
     assert merged["playable_provider_count"] == baseline_playable + 1
     assert len(merged["failed_providers"]) == baseline_failed - 1
     assert target_provider in merged["playable_providers"]
     assert target_provider not in merged["failed_providers"]
     assert merged["provenance"]["isOfficialTmdbCensus"] is False
     assert merged["provenance"]["counts"] == {
-        "active": 67,
+        "active": int(report["provider_count"]),
         "fullOk": baseline_playable + 1,
         "failed": baseline_failed - 1,
     }
     merged_row = next(
         row for row in merged["rows"]
-        if row["provider_id"] == target_provider and row["semantic_type"] == "movie"
+        if row["provider_id"] == target_provider and row["semantic_type"] == target_lane
     )
     assert merged_row["status"] == "playable_unverified"
     assert merged_row["playable"] == 1
@@ -207,6 +255,16 @@ def run_browser_fixture() -> bool:
             raise AssertionError("browser stream test requires Chromium (none found)")
         print("browser stream real-browser fixture skipped: Chromium not found")
         return False
+    raw_report = json.loads(REPORT.read_text(encoding="utf-8"))
+    report, target_provider, target_row, baseline_playable, baseline_failed = prepare_merge_witness(raw_report)
+    target_lane = str(target_row["semantic_type"]).strip().casefold()
+    fixture_slug = {
+        "anime": "jujutsu-kaisen-s01e01",
+        "tv": "breaking-bad-s01e01",
+        "movie": "interstellar",
+    }.get(target_lane)
+    assert fixture_slug, target_lane
+
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -229,9 +287,11 @@ def run_browser_fixture() -> bool:
                     sys.executable,
                     str(VALIDATOR),
                     "--provider",
-                    "67movies",
+                    target_provider,
+                    "--lane",
+                    target_lane,
                     "--fixture-slug",
-                    "interstellar",
+                    fixture_slug,
                     "--url",
                     page_url,
                     "--output",
@@ -260,7 +320,7 @@ def run_browser_fixture() -> bool:
             assert proofs["isOfficialTmdbCensus"] is False
             assert len(proofs["rows"]) == 1
             row = proofs["rows"][0]
-            assert row["provider_id"] == "67movies" and row["semantic_type"] == "movie"
+            assert row["provider_id"] == target_provider and row["semantic_type"] == target_lane
             proof = row["browserProof"]
             assert proof["mediaKind"] == "hls", proof
             assert proof["manifestValid"] is True, proof
@@ -269,10 +329,8 @@ def run_browser_fixture() -> bool:
             assert proof["host"] == "127.0.0.1", proof
             assert "token" not in proof.get("path", "")
 
-            report = json.loads(REPORT.read_text(encoding="utf-8"))
-            target_provider = next(provider for provider in report["failed_providers"] if provider == "67movies")
-            baseline_playable = int(report["playable_provider_count"])
-            baseline_failed = len(report["failed_providers"])
+            assert target_provider in report["failed_providers"]
+            assert len(report["failed_providers"]) == baseline_failed
             merged = merger.merge_report(report, proofs)
             assert merged["playable_provider_count"] == baseline_playable + 1
             assert target_provider in merged["playable_providers"]

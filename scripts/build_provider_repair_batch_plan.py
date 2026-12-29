@@ -426,6 +426,15 @@ def main()->int:
     disabled_ids={cid(value) for value in status.get("lifecycleDisabledQueue") or [] if cid(value)}
     disabled_ids.update(cid(row.get("provider")) for row in status.get("providers") or []
                         if isinstance(row,dict) and str(row.get("status") or "").strip().casefold()=="disabled")
+    # Archived/off-manifest providers must never re-enter Brain work from a stale
+    # historical census row. Empty synthetic manifests keep legacy unit tests intact.
+    active_ids=active_manifest_providers(manifest,vf_manifest)
+    if active_ids:
+        inactive_ids={
+            cid(row.get("provider")) for row in status.get("providers") or []
+            if isinstance(row,dict) and cid(row.get("provider")) and cid(row.get("provider")) not in active_ids
+        }
+        disabled_ids.update(inactive_ids)
     disabled_dynamic=sorted(set(completeness_debt)&disabled_ids)
     completeness_debt={provider:debt for provider,debt in completeness_debt.items() if provider not in disabled_ids}
     authority_rediscovery={cid(value) for value in status.get("authorityRediscoveryQueue") or [] if cid(value)}-disabled_ids
@@ -540,7 +549,6 @@ def main()->int:
     # still unresolved work: it is an offline-activated candidate whose live
     # native validation is pending. Keep it in the replay lane on every
     # rebuild so a census-only refresh can never drop it from coverage.
-    active_ids=active_manifest_providers(manifest,vf_manifest)
     for pid in sorted(active_ids-status_ids-disabled_ids):
         patch=patches.get(pid) if isinstance(patches.get(pid),dict) else {}
         cap=caps.get(pid) if isinstance(caps.get(pid),dict) else {}
@@ -666,7 +674,7 @@ def main()->int:
         "dynamicVariantProviderCount":len(completeness_debt),
         "dynamicVariantProviders":sorted(completeness_debt),
         "lifecycleSuppressedDynamicProviders":disabled_dynamic,
-        "dynamicVariantCurrentObservedProviders":sorted(current_observed),
+        "dynamicVariantCurrentObservedProviders":sorted(provider for provider in current_observed if not active_ids or provider in active_ids),
         "dynamicVariantFallbackUsed":bool(fallback_debt),
         "groupCount":len(out_groups),
         "executionModel":{

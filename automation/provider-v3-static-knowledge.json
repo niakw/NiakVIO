@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "providerCount": 68,
+  "providerCount": 66,
   "source": "niakvio.provider-contract-local-enricher",
   "role": "durable-structured-provider-data",
   "legacyProviderJsExecuted": false,
@@ -52880,171 +52880,6 @@
       "legacyProviderJsExecuted": false,
       "upstreamJsExecuted": false
     },
-    "animeonsen": {
-      "model": {
-        "apiRecipe": null,
-        "authoring": "niakvio-owned-v3",
-        "displayName": "AnimeOnsen",
-        "domainSubstitutions": {},
-        "externalIdentityPlan": [],
-        "fixedApi": null,
-        "identityInput": {
-          "mode": "tmdb_direct",
-          "requiredFields": [
-            "tmdbId",
-            "mediaType"
-          ],
-          "requiresTmdbBeforeRun": false
-        },
-        "knownSite": "https://www.animeonsen.xyz/",
-        "modelSchemaVersion": 4,
-        "observedUrls": [
-          "https://www.animeonsen.xyz/"
-        ],
-        "officialApi": null,
-        "officialHub": null,
-        "officialSite": "https://www.animeonsen.xyz/",
-        "origins": [
-          "https://www.animeonsen.xyz"
-        ],
-        "outputLanguageRules": [],
-        "outputUrlHostRewrites": [],
-        "proofDetailBases": [],
-        "proofProtectedHosts": [],
-        "proofSearchBases": [],
-        "providerValuePlan": [],
-        "reconstructionState": "learning-clean-seed",
-        "routePlanVersion": 3,
-        "routeProofVersion": 0,
-        "routes": [
-          "/?s={query}",
-          "/search?q={query}"
-        ],
-        "runtimeDiscovery": false,
-        "runtimeRole": "reader",
-        "searchRequestPlan": [],
-        "sourceRuntimeFamily": "catalogue-html-embed",
-        "strategy": "mixed_embed_resolver",
-        "strictHtmlIdentity": false,
-        "strictIdentity": false,
-        "supportedTypes": [
-          "anime"
-        ],
-        "upstreamCodeEmbedded": false,
-        "upstreamCodeExecuted": false
-      },
-      "knowledge": {
-        "hosts": [
-          "www.animeonsen.xyz"
-        ],
-        "routes": [
-          "/?s={query}",
-          "/search?q={query}"
-        ],
-        "routeFragments": [],
-        "observedUrls": [
-          "https://www.animeonsen.xyz/"
-        ],
-        "decodedStaticStringCount": 0,
-        "runtimeFamily": "catalogue-html-embed"
-      },
-      "sources": [
-        {
-          "source": "current-runtime-visible-config-recovery",
-          "sourceName": "NiakVIO exact managed Provider CONFIG",
-          "upstreamId": "animeonsen",
-          "manifestOrigin": "",
-          "upstreamSha256": "",
-          "upstreamKnowledgeSource": "managed-config-lego",
-          "codeRole": "knowledge-only",
-          "codeExecuted": false
-        }
-      ],
-      "legacyProviderJsExecuted": false,
-      "upstreamJsExecuted": false
-    },
-    "dulourd": {
-      "model": {
-        "apiRecipe": null,
-        "authoring": "niakvio-owned-v3",
-        "displayName": "DuLourd",
-        "domainSubstitutions": {},
-        "externalIdentityPlan": [],
-        "fixedApi": null,
-        "identityInput": {
-          "mode": "tmdb_direct",
-          "requiredFields": [
-            "tmdbId",
-            "mediaType"
-          ],
-          "requiresTmdbBeforeRun": false
-        },
-        "knownSite": "https://www.dulourd.hair",
-        "modelSchemaVersion": 4,
-        "observedUrls": [
-          "https://www.dulourd.hair"
-        ],
-        "officialApi": null,
-        "officialHub": null,
-        "officialSite": "https://www.dulourd.hair",
-        "origins": [
-          "https://www.dulourd.hair"
-        ],
-        "outputLanguageRules": [],
-        "outputUrlHostRewrites": [],
-        "proofDetailBases": [],
-        "proofProtectedHosts": [],
-        "proofSearchBases": [],
-        "providerValuePlan": [],
-        "reconstructionState": "learning-clean-seed",
-        "routePlanVersion": 3,
-        "routeProofVersion": 0,
-        "routes": [
-          "/index.php?do=search&subaction=search&story={query}"
-        ],
-        "runtimeDiscovery": false,
-        "runtimeRole": "reader",
-        "searchRequestPlan": [],
-        "sourceRuntimeFamily": "catalogue-html-embed",
-        "strategy": "mixed_embed_resolver",
-        "strictHtmlIdentity": false,
-        "strictIdentity": false,
-        "supportedTypes": [
-          "tv",
-          "anime"
-        ],
-        "upstreamCodeEmbedded": false,
-        "upstreamCodeExecuted": false
-      },
-      "knowledge": {
-        "hosts": [
-          "www.dulourd.hair"
-        ],
-        "routes": [
-          "/index.php?do=search&subaction=search&story={query}"
-        ],
-        "routeFragments": [],
-        "observedUrls": [
-          "https://www.dulourd.hair"
-        ],
-        "decodedStaticStringCount": 0,
-        "runtimeFamily": "catalogue-html-embed"
-      },
-      "sources": [
-        {
-          "source": "current-runtime-visible-config-recovery",
-          "sourceName": "NiakVIO exact managed Provider CONFIG",
-          "upstreamId": "dulourd",
-          "manifestOrigin": "",
-          "upstreamSha256": "",
-          "upstreamKnowledgeSource": "managed-config-lego",
-          "codeRole": "knowledge-only",
-          "codeExecuted": false
-        }
-      ],
-      "legacyProviderJsExecuted": false,
-      "upstreamJsExecuted": false
-    },
     "nakios": {
       "model": {
         "authoring": "niakvio-owned-v3",
@@ -63912,7 +63747,7 @@
     "mode": "niakvio-local-data",
     "externalProviderRepositoriesRequired": false,
     "providerJavaScriptExecuted": false,
-    "providerCount": 68,
+    "providerCount": 66,
     "seedCount": 6,
     "prunedRouteCount": 476,
     "canonicalRouteData": "providers.<id>.model.routeData",
@@ -63921,7 +63756,7 @@
   "routeReconstruction": {
     "version": 1,
     "canonicalRouteData": "providers.<id>.model.routeData",
-    "providerCount": 68,
+    "providerCount": 66,
     "routeCount": 401,
     "httpProvenRouteCount": 6,
     "unknownProviders": [
@@ -63932,7 +63767,7 @@
   },
   "routeRecovery": {
     "schemaVersion": 5,
-    "providerCount": 68,
+    "providerCount": 66,
     "provenRouteCount": 0,
     "apiRecipeCount": 0,
     "authority": "upstream-or-native-provider-runtime-http-proof",

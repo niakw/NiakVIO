@@ -11,41 +11,29 @@
     "memory": "prior-only; current census remains authority",
     "automaticCoreMutation": false
   },
-  "providerCount": 31,
-  "executionCount": 18,
-  "dispatchableExecutionCount": 16,
+  "providerCount": 19,
+  "executionCount": 14,
+  "dispatchableExecutionCount": 12,
   "blockedExecutionCount": 2,
   "providersByLane": {
     "BRAIN_LEARNING": [
       "1jour1film0626",
       "aniflix-uno",
       "animejlprovider",
-      "animeonsen",
-      "cinetimes",
-      "dulourd",
-      "flixer",
       "french-anime",
       "fsharetv",
       "hexa",
       "meowtv",
       "moiflix",
       "nakios",
-      "neobam",
       "neonflix",
       "papadustream",
-      "reanime-to",
       "watch-cartoon-online",
-      "watchott",
-      "zone-streaming",
-      "zone-telechargement"
+      "watchott"
     ],
     "CORE_CLIENT_LEARNING": [
-      "film-a-revoir",
-      "franime",
       "ihavenotv",
-      "voirserie",
-      "waveanime",
-      "youtitou"
+      "voirserie"
     ],
     "REMAT_TEST": [
       "hollymoviehd",
@@ -159,47 +147,12 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
-      "repairScope": "harness-compatibility",
-      "providers": [
-        "franime",
-        "waveanime"
-      ],
-      "providerCount": 2,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "transportSignature": "native-policy-reachable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "lane": "CORE_CLIENT_LEARNING",
-      "workflow": "provider-waf-browser-session.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": "BRAIN_ARCHITECTURE_LEARNING",
-      "strategyBlueprint": "harness_transport_differential_v1",
-      "decision": "run targeted browser/direct/OkHttp/residential transport differential first; keep provider mutation forbidden and escalate persistent client/harness gaps to architecture Learning",
-      "applicationValidated": false,
-      "applicationBlocker": "evidence collection is autonomous; Core/client production mutation still requires a validated native-Lab application contract",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
       "repairScope": "harness-compatibility",
       "providers": [
-        "film-a-revoir",
         "voirserie"
       ],
-      "providerCount": 2,
+      "providerCount": 1,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -227,46 +180,12 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none",
-      "repairScope": "transport",
-      "providers": [
-        "youtitou"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_exception",
-      "evidenceDepthSignature": "none",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "lane": "CORE_CLIENT_LEARNING",
-      "workflow": "provider-waf-browser-session.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": "DOMAIN_REFRESH",
-      "strategyBlueprint": "unresolved_authority_transport_differential_v1",
-      "decision": "address authority is unresolved; reproduce browser/direct/TV-OkHttp/Desktop-OkHttp/residential transport first and refresh Domain only if the differential proves address/backend ownership",
-      "applicationValidated": false,
-      "applicationBlocker": "transport evidence may reclassify ownership; provider/Core/Domain publication still requires ordinary current-byte validation",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
       "groupId": "client-runtime-adapter|mixed_embed_resolver|blocker:client-js-wasm",
       "repairScope": "client-runtime-adapter",
       "providers": [
-        "flixer",
         "hexa"
       ],
-      "providerCount": 2,
+      "providerCount": 1,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -298,10 +217,9 @@
       "repairScope": "cloudflare-bypass",
       "providers": [
         "aniflix-uno",
-        "animejlprovider",
-        "reanime-to"
+        "animejlprovider"
       ],
-      "providerCount": 3,
+      "providerCount": 2,
       "capabilityStrategy": "html_scraper",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -333,12 +251,9 @@
       "repairScope": "cloudflare-bypass",
       "providers": [
         "1jour1film0626",
-        "animeonsen",
-        "cinetimes",
-        "dulourd",
         "french-anime"
       ],
-      "providerCount": 5,
+      "providerCount": 2,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -362,67 +277,6 @@
       "decision": "Cloudflare challenge blocker routed to cloudflare-bypass: use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge; keep identity, playback and publication gates unchanged",
       "applicationValidated": false,
       "applicationBlocker": "blocker handling does not waive identity, media or publication proof gates",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
-      "repairScope": "learning",
-      "providers": [
-        "zone-streaming"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "chain",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
-      "repairScope": "learning",
-      "providers": [
-        "neobam",
-        "zone-telechargement"
-      ],
-      "providerCount": 2,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "lookup",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
       "queueConsistent": true,
       "queueMismatchProviders": []
     },

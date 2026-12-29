@@ -1093,20 +1093,6 @@
       "strategy": "mixed_embed_resolver",
       "validation": "bulk_onboarding_pending"
     },
-    "animeonsen": {
-      "allow_html_url": true,
-      "catalogue_types": [
-        "anime"
-      ],
-      "generated_from_manifest": true,
-      "generated_from_manifest_or_stage": true,
-      "observed_origins": [
-        "https://www.animeonsen.xyz"
-      ],
-      "requires_direct_media": false,
-      "strategy": "mixed_embed_resolver",
-      "validation": "bulk_offline_contract_live_unverified"
-    },
     "animesalt": {
       "allow_html_url": true,
       "generated_from_manifest": true,
@@ -1613,21 +1599,6 @@
       "strategy": "mixed_embed_resolver",
       "validation": "bulk_onboarding_pending"
     },
-    "dulourd": {
-      "allow_html_url": true,
-      "catalogue_types": [
-        "tv",
-        "anime"
-      ],
-      "generated_from_manifest": true,
-      "generated_from_manifest_or_stage": true,
-      "observed_origins": [
-        "https://www.dulourd.hair"
-      ],
-      "requires_direct_media": false,
-      "strategy": "mixed_embed_resolver",
-      "validation": "bulk_offline_contract_live_unverified"
-    },
     "emnexmovies": {
       "allow_html_url": true,
       "catalogue_types": [
@@ -1769,7 +1740,8 @@
       "allow_html_url": true,
       "catalogue_types": [
         "movie",
-        "tv"
+        "tv",
+        "anime"
       ],
       "generated_from_manifest": true,
       "generated_from_manifest_or_stage": true,
@@ -2309,7 +2281,8 @@
       "allow_html_url": true,
       "catalogue_types": [
         "movie",
-        "tv"
+        "tv",
+        "anime"
       ],
       "generated_from_manifest": true,
       "generated_from_manifest_or_stage": true,
@@ -2474,7 +2447,8 @@
       "allow_html_url": true,
       "catalogue_types": [
         "movie",
-        "tv"
+        "tv",
+        "anime"
       ],
       "generated_from_manifest": true,
       "generated_from_manifest_or_stage": true,
@@ -3115,7 +3089,8 @@
     "webflix": {
       "allow_html_url": false,
       "catalogue_types": [
-        "tv"
+        "tv",
+        "anime"
       ],
       "generated_from_manifest": true,
       "generated_from_manifest_or_stage": true,
@@ -6048,30 +6023,6 @@
       ],
       "official_hub": null,
       "official_site": "https://w2.animeko.ws",
-      "profiles": [],
-      "published_types": [
-        "anime"
-      ],
-      "replacements": {},
-      "route_replacements": {},
-      "runtime_domain_replacements": {}
-    },
-    "animeonsen": {
-      "capability": "mixed_embed_resolver",
-      "learned_routes": [
-        "/?s={query}",
-        "/search?q={query}"
-      ],
-      "manifest_overrides": {
-        "disabledPlatforms": []
-      },
-      "notes": [
-        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
-        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
-      ],
-      "official_hub": null,
-      "official_site": "https://www.animeonsen.xyz/",
       "profiles": [],
       "published_types": [
         "anime"
@@ -9236,34 +9187,6 @@
       "replacements": {},
       "route_replacements": {},
       "runtime_domain_replacements": {}
-    },
-    "dulourd": {
-      "capability": "mixed_embed_resolver",
-      "learned_routes": [
-        "/index.php?do=search&subaction=search&story={query}"
-      ],
-      "manifest_overrides": {
-        "disabledPlatforms": []
-      },
-      "notes": [
-        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
-        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
-        "BROWSER_ORACLE_2026_12_27: Regarder links redirect to neat-vastro.com, which serves the Cloudflare challenge; the bounded clearance target now includes that player origin."
-      ],
-      "official_hub": null,
-      "official_site": "https://www.dulourd.hair",
-      "profiles": [],
-      "published_types": [
-        "tv",
-        "anime"
-      ],
-      "replacements": {},
-      "route_replacements": {},
-      "runtime_domain_replacements": {},
-      "cloudflare_clearance_urls": [
-        "https://neat-vastro.com/"
-      ]
     },
     "emnexmovies": {
       "capability": "mixed_embed_resolver",

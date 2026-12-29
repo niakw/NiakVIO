@@ -16,6 +16,8 @@ import reapply_published_overrides as reapply  # noqa: E402
 overrides = json.loads((ROOT / "provider-overrides.json").read_text(encoding="utf-8"))
 provenance = json.loads((ROOT / "PROVENANCE.json").read_text(encoding="utf-8"))
 manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+vf_manifest = json.loads((ROOT / "vf/manifest.json").read_text(encoding="utf-8"))
+manifest_scrapers = [*manifest["scrapers"], *vf_manifest["scrapers"]]
 
 # 1) A brand-new provider gets one NiakVIO-owned clean seed even without a
 # periodic rebuild flag. Upstream JavaScript remains structured knowledge only.
@@ -89,7 +91,7 @@ candidate_before, candidate_sha_before = base_store.resolve_base(
 assert runtime_before is not None and candidate_before is not None
 
 purstream_entry = next(
-    item for item in manifest["scrapers"]
+    item for item in manifest_scrapers
     if str(item.get("id") or "").casefold() == provider_id
 )
 purstream_source = (
