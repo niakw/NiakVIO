@@ -233,15 +233,16 @@ for fixture in "${FIXTURES[@]}"; do
   rm -f "$FRONT_LOG" "$GRADLE_LOG" "$LOG"
   IDENTITY_SIDECAR_FILE="$FRONT_DIR/provider-identity.json"
   IDENTITY_SIDECAR_STATUS=0
+  # Compile the exact fixture-instrumented test APK before the Node provider
+  # probe. Cold Gradle packaging must not sit between the sidecar observation
+  # and the native playback attempt it is compared against.
   if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then
-    node "$IDENTITY_SIDECAR" \
-      --root "$NIAKVIO" --manifest "$TARGET_MANIFEST" \
-      --provider "$TARGET_PROVIDER" --fixture "$fixture" \
-      --source-sha "$SOURCE_SHA" --output "$IDENTITY_SIDECAR_FILE" \
-      || IDENTITY_SIDECAR_STATUS=$?
-    if [[ "$IDENTITY_SIDECAR_STATUS" -ne 0 ]]; then
-      echo "FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider=$TARGET_PROVIDER fixture=$fixture status=unavailable playback_authority=false"
-    fi
+    GRADLE_PREBUILD_LOG="$FRONT_DIR/gradle-prebuild.log"
+    rm -f "$GRADLE_PREBUILD_LOG"
+    PREBUILD_STATUS=0
+    timeout --signal=TERM --kill-after=2m "${ROUTE_TIMEOUT_MINUTES}m" "$TV_ROOT/gradlew" -p "$TV_ROOT" :app:assembleFullDebug :app:assembleFullDebugAndroidTest --console=plain --max-workers=1 2>&1 | tee "$GRADLE_PREBUILD_LOG"
+    PREBUILD_STATUS=${PIPESTATUS[0]}
+    echo "FIELD_NATIVE_ANDROID_PREBUILD client=tv fixture=$fixture provider=$TARGET_PROVIDER status=$([[ "$PREBUILD_STATUS" -eq 0 ]] && echo ready || echo failed) exit_code=$PREBUILD_STATUS proof_authority=false"
   else
     rm -f "$IDENTITY_SIDECAR_FILE"
   fi
@@ -275,6 +276,19 @@ for fixture in "${FIXTURES[@]}"; do
     (( export_wait > 3600 )) && export_wait=3600
     bash "$NIAKVIO/scripts/export_native_player_live_frames.sh" "$LOG" "$fixture" "$FRONT_DIR" "$export_wait" > "$FRONT_DIR/player-live-export.log" 2>&1 &
     LIVE_EXPORT_PID=$!
+  fi
+
+  # Run the bounded same-provider Node identity probe immediately before the
+  # native instrumentation task, with the test APK already packaged.
+  if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then
+    node "$IDENTITY_SIDECAR" \
+      --root "$NIAKVIO" --manifest "$TARGET_MANIFEST" \
+      --provider "$TARGET_PROVIDER" --fixture "$fixture" \
+      --source-sha "$SOURCE_SHA" --output "$IDENTITY_SIDECAR_FILE" \
+      || IDENTITY_SIDECAR_STATUS=$?
+    if [[ "$IDENTITY_SIDECAR_STATUS" -ne 0 ]]; then
+      echo "FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider=$TARGET_PROVIDER fixture=$fixture status=unavailable playback_authority=false"
+    fi
   fi
 
   RUNTIME_STATUS=0

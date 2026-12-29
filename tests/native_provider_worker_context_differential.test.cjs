@@ -186,6 +186,96 @@ try{
 }finally{fs.rmSync(isolatedRoot,{recursive:true,force:true});}
 console.log('Native identity sidecar exact source FD and snapshot race contract passed');
 
+// Bounded same-provider retries, first HLS 2xx acceptance and privacy-safe
+// bounded host-health memory are exercised without any network or provider.
+{
+  const sidecar=require('../scripts/native_provider_identity_sidecar.cjs');
+  const {hostHash,createHostHealthMemory,isHlsStreamUrl,isHlsObservation,
+    findFirstAcceptedHlsStream,classifyProviderAttempt,resolveRetryBudget,
+    runProviderAttempts,retryDiagnostic,PROVIDER_ATTEMPT_MAX,
+    HOST_HEALTH_MAX_ENTRIES}=sidecar;
+  assert.match(hostHash('https://CDN2.example.test/path?token=SECRET'),/^[0-9a-f]{8}$/);
+  assert.equal(hostHash('cdn2.example.test'),hostHash('https://cdn2.example.test/x'));
+  assert.equal(hostHash('not a host/path'),null);
+  const memory=createHostHealthMemory(2);
+  memory.recordFailure('a.example.test');
+  memory.recordSuccess('b.example.test');
+  memory.recordFailure('c.example.test');
+  assert.equal(memory.size,2);
+  assert.equal(memory.capacity,2);
+  assert.equal(memory.isUnhealthy('a.example.test'),false);
+  assert.equal(memory.isUnhealthy('c.example.test'),true);
+  assert.deepEqual(memory.summary(),{tracked:2,healthy:1,unhealthy:1,capacity:2});
+  assert(!JSON.stringify(memory.summary()).includes('example.test'));
+  assert.equal(isHlsStreamUrl('https://good.example.test/movie/token/two.m3u8?token=SECRET'),true);
+  assert.equal(isHlsStreamUrl('https://good.example.test/movie/token/file.mp4'),false);
+  const hlsObs={stage:'media',status:200,host:'good.example.test',
+    path_pattern:'/movie/{value}/two.m3u8',
+    content_type:'application/vnd.apple.mpegurl',infrastructure:false};
+  assert.equal(isHlsObservation(hlsObs),true);
+  const failedRow={stage:'player',status:null,host:'bad.example.test',
+    path_pattern:'/movie/{value}/one.m3u8',infrastructure:false};
+  const streams=[
+    {url:'https://bad.example.test/movie/token/one.m3u8'},
+    {url:'https://good.example.test/movie/token/two.m3u8'},
+    {url:'https://good.example.test/movie/token/file.mp4'},
+  ];
+  assert.equal(findFirstAcceptedHlsStream(streams,[failedRow,hlsObs]),streams[1]);
+  const failedAttempt=classifyProviderAttempt({ok:true,streams:[],network_observations:[failedRow]});
+  assert.equal(failedAttempt.retryable,true);
+  assert.equal(failedAttempt.acceptedHls2xx,false);
+  assert.deepEqual(failedAttempt.failedHostKeys,[hostHash('bad.example.test')]);
+  assert.equal(classifyProviderAttempt({ok:true,streams:[],network_observations:[]}).retryable,false);
+  const acceptedAttempt=classifyProviderAttempt({ok:true,streams:[streams[1]],network_observations:[hlsObs]});
+  assert.equal(acceptedAttempt.acceptedHls2xx,true);
+  assert.equal(acceptedAttempt.retryable,false);
+  assert.deepEqual(resolveRetryBudget(60000),
+    {attemptBudgetMs:60000,totalBudgetMs:120000,maxAttempts:PROVIDER_ATTEMPT_MAX});
+  assert.equal(resolveRetryBudget(25000).totalBudgetMs,50000);
+  const failingRunner=(host,log=[])=>{
+    log.push(host);
+    return {worker:{ok:true,streams:[],network_observations:[{
+      stage:'player',status:null,host,path_pattern:'/movie/{value}/bigtits.m3u8',infrastructure:false,
+    }]},durationMs:10};
+  };
+  const calls=[];
+  const earlyStop=runProviderAttempts(t=>failingRunner('cdn2.example.test',calls),
+    {providerBudgetMs:60000,hostHealth:createHostHealthMemory()});
+  assert.equal(calls.length,2);
+  assert.equal(earlyStop.attempts,2);
+  assert.equal(earlyStop.stopReason,'same_unhealthy_host');
+  assert.equal(earlyStop.acceptedHls2xx,false);
+  assert.equal(earlyStop.hostHealthSummary.tracked,1);
+  assert(!JSON.stringify({log:retryDiagnostic(earlyStop),health:earlyStop.hostHealthSummary})
+    .includes('cdn2.example.test'));
+  let recoveredCalls=0;
+  const recovered=runProviderAttempts(()=>{
+    recoveredCalls++;
+    if(recoveredCalls===1)return failingRunner('bad.example.test');
+    return {worker:{ok:true,streams:[streams[1]],network_observations:[hlsObs]},durationMs:10};
+  },{providerBudgetMs:60000,hostHealth:createHostHealthMemory()});
+  assert.equal(recoveredCalls,2);
+  assert.equal(recovered.attempts,2);
+  assert.equal(recovered.stopReason,'accepted_hls_2xx');
+  assert.equal(recovered.acceptedHls2xx,true);
+  assert.deepEqual(recovered.hostHealthSummary,
+    {tracked:2,healthy:1,unhealthy:1,capacity:HOST_HEALTH_MAX_ENTRIES});
+  let rotatingCalls=0;
+  const rotating=runProviderAttempts(()=>{
+    rotatingCalls++;
+    return failingRunner('host'+rotatingCalls+'.example.test');
+  },{providerBudgetMs:60000,hostHealth:createHostHealthMemory()});
+  assert.equal(rotatingCalls,PROVIDER_ATTEMPT_MAX);
+  assert.equal(rotating.attempts,PROVIDER_ATTEMPT_MAX);
+  assert.equal(rotating.stopReason,'max_attempts');
+  let now=0;
+  const capped=runProviderAttempts(()=>{now+=6000;return failingRunner('slow.example.test');},
+    {providerBudgetMs:5000,totalBudgetMs:10000,now:()=>now,maxAttempts:3});
+  assert.equal(capped.attempts,1);
+  assert.equal(capped.stopReason,'budget_exhausted');
+}
+console.log('Native identity sidecar bounded retry/HLS-2xx/host-health contract passed');
+
 // Positive native cohort must exercise the correct PUBLISHED catalogue. A
 // Webflix/global probe would test a different scope than the VF TV reader.
 const workflow=fs.readFileSync(path.join(__dirname,

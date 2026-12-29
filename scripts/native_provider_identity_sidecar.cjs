@@ -22,6 +22,14 @@ const PROVIDER_BUDGET_DEFAULT_MS=25_000;
 const PROVIDER_BUDGET_MIN_MS=5_000;
 const PROVIDER_BUDGET_MAX_DEFAULT_MS=25_000;
 const PROVIDER_BUDGET_MAX_TARGETED_MS=60_000;
+const PROVIDER_ATTEMPT_MAX=3;
+const PROVIDER_TOTAL_BUDGET_FACTOR=2;
+const PROVIDER_TOTAL_BUDGET_MAX_MS=120_000;
+const HOST_HEALTH_MAX_ENTRIES=32;
+const HLS_MIME_TYPES=Object.freeze([
+  'application/vnd.apple.mpegurl','application/x-mpegurl',
+  'audio/mpegurl','audio/x-mpegurl',
+]);
 const OBSERVATION_PHASES=Object.freeze([
   'metadata','challenge','ticket','search','episode','player','media','decrypt',
   'content_lookup','origin_probe','other',
@@ -259,6 +267,254 @@ function diagnosticSummary(worker,durationMs,budgetMs){
     ...(durationMs===undefined?{}:{durationMs:boundedRuntimeMs(durationMs)}),
   };
 }
+// Bounded same-provider retries need a privacy-safe memory of media-host
+// health. Only an 8-hex SHA-256 prefix of the lowercase hostname is retained;
+// raw hosts, URLs, tokens, headers and bodies never enter this memory or its
+// diagnostic summary.
+function hostHash(value){
+  const raw=String(value==null?'':value).trim().toLowerCase();
+  if(!raw)return null;
+  let hostname=raw;
+  if(/^https?:\/\//i.test(raw)){
+    try{hostname=new URL(raw).hostname.toLowerCase();}catch(_error){return null;}
+  }else{
+    hostname=hostname.replace(/\.$/,'');
+    if(hostname.startsWith('[')&&hostname.includes(']'))hostname=hostname.slice(1,hostname.indexOf(']'));
+    else if(/^[^:]+:\d+$/.test(hostname))hostname=hostname.slice(0,hostname.lastIndexOf(':'));
+  }
+  if(!hostname||hostname.length>253||/[\s/@?#\\]/.test(hostname))return null;
+  return sha256(hostname).slice(0,8);
+}
+function hostHealthKey(value){
+  const raw=String(value==null?'':value).trim().toLowerCase();
+  return /^[0-9a-f]{8}$/.test(raw)?raw:hostHash(raw);
+}
+function createHostHealthMemory(maxEntries=HOST_HEALTH_MAX_ENTRIES){
+  const limit=Number.isInteger(maxEntries)?Math.max(1,Math.min(128,maxEntries)):HOST_HEALTH_MAX_ENTRIES;
+  const entries=new Map();
+  function upsert(key,healthy){
+    const previous=entries.get(key);
+    if(previous)entries.delete(key);
+    const entry=previous||{healthy:false,successes:0,failures:0};
+    if(healthy){entry.healthy=true;entry.successes=Math.min(1000000,entry.successes+1);}
+    else{entry.healthy=false;entry.failures=Math.min(1000000,entry.failures+1);}
+    entries.set(key,entry);
+    while(entries.size>limit){
+      const oldest=entries.keys().next().value;
+      if(oldest===undefined)break;
+      entries.delete(oldest);
+    }
+  }
+  return Object.freeze({
+    get capacity(){return limit},
+    get size(){return entries.size},
+    isUnhealthy(value){
+      const key=hostHealthKey(value);
+      const entry=key?entries.get(key):null;
+      return Boolean(entry&&entry.healthy===false);
+    },
+    recordSuccess(value){
+      const key=hostHealthKey(value);
+      if(!key)return null;
+      upsert(key,true);
+      return key;
+    },
+    recordFailure(value){
+      const key=hostHealthKey(value);
+      if(!key)return null;
+      upsert(key,false);
+      return key;
+    },
+    summary(){
+      let healthy=0,unhealthy=0;
+      for(const entry of entries.values()){
+        if(entry.healthy)healthy++;else unhealthy++;
+      }
+      return {tracked:entries.size,healthy,unhealthy,capacity:limit};
+    },
+  });
+}
+function isHlsStreamUrl(value){
+  const address=String(value==null?'':value).trim();
+  if(!address||address.length>8192)return false;
+  try{
+    const parsed=new URL(address);
+    return (parsed.protocol==='https:'||parsed.protocol==='http:')
+      &&/\.m3u8$/i.test(parsed.pathname.replace(/\/+$/,''));
+  }catch(_error){return false;}
+}
+function isHlsObservation(row){
+  if(!row||typeof row!=='object'||row.infrastructure===true||row.synthetic_fixture_fallback===true)
+    return false;
+  const mime=String(row.content_type||'').trim().toLowerCase().split(';',1)[0];
+  if(HLS_MIME_TYPES.includes(mime))return true;
+  if(String(row.media_observation?.signature||'').toLowerCase()==='hls')return true;
+  return /\.m3u8(?:$|[?#])/i.test(String(row.path_pattern||''));
+}
+function observationPathMatchesStream(row,address){
+  let pathname='';
+  try{pathname=new URL(address).pathname.toLowerCase();}catch(_error){return false;}
+  const pattern=String(row.path_pattern||'').toLowerCase().split('?',1)[0];
+  const patternLast=pattern.split('/').filter(Boolean).pop()||'';
+  const streamLast=pathname.split('/').filter(Boolean).pop()||'';
+  if(!patternLast||patternLast.includes('{'))return true;
+  return !streamLast||patternLast===streamLast;
+}
+function findFirstAcceptedHlsStream(streams,observations){
+  // Accept only the first provider-ordered HLS stream with an observed 2xx
+  // HLS response on the same hashed host. Never infer a response from URL
+  // shape alone, and never retain raw observations in the returned stream.
+  const rows=Array.isArray(observations)?observations.slice(0,80):[];
+  for(const stream of Array.isArray(streams)?streams.slice(0,40):[]){
+    const address=String(stream&&stream.url||'').trim();
+    if(!isHlsStreamUrl(address))continue;
+    const key=hostHash(address);
+    if(!key)continue;
+    const accepted=rows.some(row=>{
+      if(!row||!Number.isInteger(row.status)||row.status<200||row.status>=300)return false;
+      if(row.infrastructure===true||row.synthetic_fixture_fallback===true)return false;
+      if(!isHlsObservation(row))return false;
+      if(hostHash(row.host)!==key)return false;
+      return observationPathMatchesStream(row,address);
+    });
+    if(accepted)return stream;
+  }
+  return null;
+}
+function isRetryableMediaObservation(row){
+  if(!row||row.infrastructure===true||row.synthetic_fixture_fallback===true)return false;
+  if(diagnosticPhase(row)!=='media'&&!isHlsObservation(row))return false;
+  if(Number.isInteger(row.status))return row.status>=500&&row.status<600;
+  if(row.status!==null&&row.status!==undefined)return false;
+  const code=String(row.error_code||'').trim().toUpperCase();
+  if(code==='NUVIO_INVALID_REQUEST_ARGUMENT'||code==='ERR_INVALID_URL')return false;
+  return true;
+}
+function classifyProviderAttempt(worker){
+  const streams=Array.isArray(worker?.streams)?worker.streams.slice(0,40):[];
+  const observations=Array.isArray(worker?.network_observations)
+    ?worker.network_observations.slice(0,80):[];
+  const acceptedHlsStream=findFirstAcceptedHlsStream(streams,observations);
+  const hlsStreamCount=streams.filter(stream=>isHlsStreamUrl(stream?.url)).length;
+  const mediaObservations=observations.filter(row=>row&&row.infrastructure!==true
+    &&row.synthetic_fixture_fallback!==true
+    &&(diagnosticPhase(row)==='media'||isHlsObservation(row)));
+  const failedObservations=mediaObservations.filter(isRetryableMediaObservation);
+  const failedHostKeys=[...new Set(failedObservations.map(row=>hostHash(row.host)).filter(Boolean))];
+  const observedHostKeys=[...new Set([
+    ...mediaObservations.map(row=>hostHash(row.host)),
+    ...streams.map(stream=>hostHash(stream?.url)),
+  ].filter(Boolean))];
+  const workerTimedOut=worker?.timed_out===true;
+  const zeroStreams=streams.length===0;
+  const onlyUnacceptedHls=streams.length>0&&hlsStreamCount===streams.length&&!acceptedHlsStream;
+  const transportFailure=workerTimedOut||failedObservations.length>0;
+  return {
+    streams,
+    observations,
+    acceptedHlsStream:acceptedHlsStream||null,
+    acceptedHls2xx:Boolean(acceptedHlsStream),
+    hlsStreamCount,
+    mediaObservationCount:mediaObservations.length,
+    failedObservationCount:failedObservations.length,
+    failedHostKeys,
+    observedHostKeys,
+    workerTimedOut,
+    hasStreams:streams.length>0,
+    transportFailure,
+    retryable:Boolean(transportFailure&&!acceptedHlsStream&&(zeroStreams||onlyUnacceptedHls)),
+  };
+}
+function resolveRetryBudget(providerBudgetMs){
+  const budget=Number.isInteger(providerBudgetMs)&&providerBudgetMs>=PROVIDER_BUDGET_MIN_MS
+    &&providerBudgetMs<=PROVIDER_BUDGET_MAX_TARGETED_MS
+    ?providerBudgetMs:PROVIDER_BUDGET_DEFAULT_MS;
+  return {
+    attemptBudgetMs:budget,
+    totalBudgetMs:Math.min(PROVIDER_TOTAL_BUDGET_MAX_MS,budget*PROVIDER_TOTAL_BUDGET_FACTOR),
+    maxAttempts:PROVIDER_ATTEMPT_MAX,
+  };
+}
+function runProviderAttempts(runAttempt,options={}){
+  // Retry the exact same provider snapshot/context under a bounded attempt and
+  // wall-clock cap. Retry only transport-shaped zero-stream outcomes (media
+  // timeout/5xx) and stop early when a retry lands on an already unhealthy
+  // hashed host. The accepted outcome is the first provider-ordered HLS 2xx.
+  const providerBudgetMs=Number.isInteger(options.providerBudgetMs)
+    ?options.providerBudgetMs:PROVIDER_BUDGET_DEFAULT_MS;
+  const retryBudget=resolveRetryBudget(providerBudgetMs);
+  const maxAttempts=Number.isInteger(options.maxAttempts)
+    ?Math.max(1,Math.min(PROVIDER_ATTEMPT_MAX,options.maxAttempts)):PROVIDER_ATTEMPT_MAX;
+  const hostHealth=options.hostHealth||createHostHealthMemory();
+  const clock=typeof options.now==='function'?options.now:()=>Date.now();
+  const startedAt=clock();
+  const totalBudgetMs=Number.isFinite(options.totalBudgetMs)
+    ?Math.max(PROVIDER_BUDGET_MIN_MS,Math.floor(options.totalBudgetMs))
+    :retryBudget.totalBudgetMs;
+  const deadlineAtMs=Number.isFinite(options.deadlineAtMs)
+    ?options.deadlineAtMs:startedAt+totalBudgetMs;
+  let attempts=0,lastRun=null,acceptedHls2xx=false,stopReason='budget_exhausted';
+  const attemptLog=[];
+  if(typeof runAttempt!=='function')stopReason='invalid_runner';
+  else for(let attempt=1;attempt<=maxAttempts;attempt++){
+    const remaining=deadlineAtMs-clock();
+    if(remaining<PROVIDER_BUDGET_MIN_MS){stopReason='budget_exhausted';break;}
+    const attemptBudgetMs=Math.max(PROVIDER_BUDGET_MIN_MS,
+      Math.min(providerBudgetMs,Math.floor(remaining)));
+    const run=runAttempt(attemptBudgetMs);
+    attempts=attempt;
+    lastRun=run||{worker:timeoutWorkerResult(providerBudgetMs),durationMs:null};
+    const analysis=classifyProviderAttempt(lastRun.worker);
+    acceptedHls2xx=analysis.acceptedHls2xx;
+    const previouslyUnhealthyHost=analysis.observedHostKeys.some(key=>hostHealth.isUnhealthy(key));
+    if(analysis.acceptedHls2xx){
+      hostHealth.recordSuccess(hostHash(analysis.acceptedHlsStream?.url));
+    }else{
+      for(const key of analysis.failedHostKeys)hostHealth.recordFailure(key);
+    }
+    attemptLog.push({
+      attempt,
+      durationMs:boundedRuntimeMs(lastRun.durationMs),
+      workerOk:lastRun.worker?.ok===true,
+      timedOut:lastRun.worker?.timed_out===true,
+      streamCount:analysis.streams.length,
+      hlsStreamCount:analysis.hlsStreamCount,
+      acceptedHls2xx:analysis.acceptedHls2xx,
+      mediaFailureCount:analysis.failedObservationCount,
+      previouslyUnhealthyHost,
+    });
+    if(analysis.acceptedHls2xx){stopReason='accepted_hls_2xx';break;}
+    if(!analysis.transportFailure){
+      stopReason=analysis.hasStreams
+        ?(analysis.hlsStreamCount>0?'streams_without_transport_failure':'non_hls_streams')
+        :'zero_without_transport_failure';
+      break;
+    }
+    if(!analysis.retryable){stopReason='non_retryable';break;}
+    if(previouslyUnhealthyHost){stopReason='same_unhealthy_host';break;}
+    if(attempt>=maxAttempts){stopReason='max_attempts';break;}
+    if(deadlineAtMs-clock()<PROVIDER_BUDGET_MIN_MS){stopReason='budget_exhausted';break;}
+  }
+  const elapsed=clock()-startedAt;
+  return {
+    worker:lastRun?.worker||timeoutWorkerResult(providerBudgetMs),
+    durationMs:Number.isFinite(elapsed)?Math.max(0,elapsed):null,
+    attempts,
+    stopReason,
+    acceptedHls2xx,
+    attemptLog,
+    hostHealthSummary:hostHealth.summary(),
+  };
+}
+function retryDiagnostic(run){
+  return {
+    attempts:Number.isInteger(run?.attempts)?run.attempts:0,
+    stopReason:safeReason(run?.stopReason||'unknown'),
+    acceptedHls2xx:run?.acceptedHls2xx===true,
+    hostHealth:run?.hostHealthSummary||{tracked:0,healthy:0,unhealthy:0,capacity:HOST_HEALTH_MAX_ENTRIES},
+    attemptLog:Array.isArray(run?.attemptLog)?run.attemptLog.slice(0,PROVIDER_ATTEMPT_MAX):[],
+  };
+}
 // Read and execute the *same* owned bytes. The old statSync(path) ->
 // readFileSync(path) -> child require(path) sequence let path replacement
 // invalidate source attestation between checks (CodeQL js/file-system-race).
@@ -376,24 +632,40 @@ function main(){
   }
   const providerArtifactSha256=sha256(providerBytes);
   const providerBudget=resolveProviderBudget(root,process.env);
+  const retryBudget=resolveRetryBudget(providerBudget.ms);
+  const hostHealth=createHostHealthMemory();
+  const deadlineAtMs=Date.now()+retryBudget.totalBudgetMs;
   // Both enriched and minimal probes run the SAME private, read-only snapshot
   // whose bytes were hashed above; no later path swap can alter the tested code.
-  const {worker,minimal,enrichedDurationMs,nodeContextUrlComparison}=withPinnedProviderSnapshot(providerBytes,snapshot=>{
-    const enrichedRun=timedRunWorker(root,snapshot,fixture,'enriched',providerBudget.ms);
+  // Each attempt is a fresh worker process on that exact provider snapshot.
+  const {worker,minimal,enrichedDurationMs,nodeContextUrlComparison,
+    enrichedRetry,minimalRetry}=withPinnedProviderSnapshot(providerBytes,snapshot=>{
+    const enrichedRun=runProviderAttempts(
+      attemptBudgetMs=>timedRunWorker(root,snapshot,fixture,'enriched',attemptBudgetMs),
+      {providerBudgetMs:providerBudget.ms,totalBudgetMs:retryBudget.totalBudgetMs,
+        deadlineAtMs,hostHealth});
     const enrichedWorker=enrichedRun.worker;
     const candidateStreams=Array.isArray(enrichedWorker.streams)?enrichedWorker.streams:[];
     let minimalResult=null;
+    let minimalRunDiagnostic=null;
     let contextRelation=compareNodeContexts(candidateStreams,null,false);
     if(shouldProbeMinimal(enrichedWorker)){
       try{
-        const minimalRun=timedRunWorker(root,snapshot,fixture,'minimal',providerBudget.ms);
+        const minimalRun=runProviderAttempts(
+          attemptBudgetMs=>timedRunWorker(root,snapshot,fixture,'minimal',attemptBudgetMs),
+          {providerBudgetMs:providerBudget.ms,totalBudgetMs:retryBudget.totalBudgetMs,
+            deadlineAtMs,hostHealth});
         minimalResult=diagnosticSummary(minimalRun.worker,minimalRun.durationMs,providerBudget.ms);
+        minimalRunDiagnostic=retryDiagnostic(minimalRun);
         contextRelation=compareNodeContexts(candidateStreams,minimalRun.worker.streams,minimalRun.worker.ok===true);
       }catch(_error){minimalResult=diagnosticSummary({ok:false},null,providerBudget.ms);
+        minimalRunDiagnostic={attempts:0,stopReason:'worker_error',acceptedHls2xx:false,
+          hostHealth:hostHealth.summary(),attemptLog:[]};
         contextRelation=compareNodeContexts(candidateStreams,[],false);}
     }
     return {worker:enrichedWorker,minimal:minimalResult,enrichedDurationMs:enrichedRun.durationMs,
-      nodeContextUrlComparison:contextRelation};
+      nodeContextUrlComparison:contextRelation,
+      enrichedRetry:retryDiagnostic(enrichedRun),minimalRetry:minimalRunDiagnostic};
   });
   const streams=Array.isArray(worker.streams)?worker.streams.slice(0,40):[];
   // Reference comes from the source-pinned canonical TMDB fixture, never
@@ -435,6 +707,18 @@ function main(){
     providerArtifactSha256,
     providerBudgetMs:providerBudget.ms,
     providerBudgetSource:providerBudget.source,
+    providerTotalBudgetMs:retryBudget.totalBudgetMs,
+    providerRetry:{
+      maxAttempts:PROVIDER_ATTEMPT_MAX,
+      totalBudgetMs:retryBudget.totalBudgetMs,
+      sameProvider:true,
+      hls2xxAcceptance:true,
+      hostHashesOnly:true,
+      enriched:enrichedRetry,
+      minimal:minimalRetry,
+      hostHealth:hostHealth.summary(),
+      rawAddressRetained:false,
+    },
     timedOut:enriched.timedOut,
     timeoutOrigin:enriched.timeoutOrigin,
     blockingStage:overallBlockingStage,
@@ -477,7 +761,15 @@ function main(){
     ' node_enriched_ms='+enriched.durationMs+
     ' node_minimal_ms='+(minimal?.durationMs??'not_run')+
     ' provider_budget_ms='+providerBudget.ms+
+    ' provider_total_budget_ms='+retryBudget.totalBudgetMs+
     ' budget_source='+providerBudget.source+
+    ' provider_attempts='+enrichedRetry.attempts+
+    ' retry_stop_reason='+enrichedRetry.stopReason+
+    ' accepted_hls_2xx='+enrichedRetry.acceptedHls2xx+
+    ' node_minimal_attempts='+(minimalRetry?.attempts??'not_run')+
+    ' hosts_tracked='+hostHealth.summary().tracked+
+    ' hosts_healthy='+hostHealth.summary().healthy+
+    ' hosts_unhealthy='+hostHealth.summary().unhealthy+
     ' timed_out='+enriched.timedOut+
     ' timeout_origin='+enriched.timeoutOrigin+
     ' blocking_stage='+overallBlockingStage+
@@ -490,4 +782,7 @@ if(require.main===module){
 }
 module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary,shouldProbeMinimal,
   resolveProviderBudget,diagnosticPhase,emptyPhaseDiagnostics,sidecarBlockingStage,
-  readOwnedProviderBytes,readPublishedProviderBytes,withPinnedProviderSnapshot};
+  readOwnedProviderBytes,readPublishedProviderBytes,withPinnedProviderSnapshot,
+  PROVIDER_ATTEMPT_MAX,HOST_HEALTH_MAX_ENTRIES,hostHash,createHostHealthMemory,
+  isHlsStreamUrl,isHlsObservation,findFirstAcceptedHlsStream,classifyProviderAttempt,
+  resolveRetryBudget,runProviderAttempts,retryDiagnostic};
