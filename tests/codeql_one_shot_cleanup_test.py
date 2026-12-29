@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 from pathlib import Path
 from urllib.error import HTTPError
 
@@ -130,5 +131,47 @@ assert multi_calls[1][0].endswith("/analyses/32?confirm_delete=true")
 assert multi_calls[2][0].endswith("/analyses/31?confirm_delete=true")
 assert multi_calls[3][0].endswith("/analyses/32")
 assert multi_calls[4][0].endswith("/analyses/31")
+
+# A stale category with a single analysis answers 400 on the unconfirmed
+# DELETE and must be retried once with the explicit confirm_delete=true guard.
+single_category="/language:javascript-typescript/one-shot/shard:single"
+single_rows=[analysis(single_category,key=stale_key,analysis_id=41,deletable=True)]
+single_calls=[]
+def single_api(path,method="GET",body=None):
+    single_calls.append((path,method))
+    assert method=="DELETE"
+    if path.endswith("/analyses/41"):
+        raise HTTPError(
+            "https://api.github.com/"+path,400,"Bad Request",{},
+            io.BytesIO(b'{"message":"Analysis is last of its type and deletion may result in the loss of historical alert data. Please specify confirm_delete."}'),
+        )
+    if path.endswith("/analyses/41?confirm_delete=true"):
+        return {"next_analysis_url":None,"confirm_delete_url":None}
+    raise AssertionError(path)
+original_api=mod.guard.api
+try:
+    mod.guard.api=single_api
+    assert mod.delete_category(single_category,single_rows)==1
+finally:
+    mod.guard.api=original_api
+assert single_calls[0][0].endswith("/analyses/41")
+assert "confirm_delete" not in single_calls[0][0]
+assert single_calls[1][0].endswith("/analyses/41?confirm_delete=true")
+
+# Any other 400 must stay fail-closed.
+def unrelated_400_api(path,method="GET",body=None):
+    raise HTTPError(
+        "https://api.github.com/"+path,400,"Bad Request",{},
+        io.BytesIO(b'{"message":"Analysis specified is not deletable."}'),
+    )
+try:
+    mod.guard.api=unrelated_400_api
+    try:
+        mod.delete_category(single_category,single_rows)
+        raise AssertionError("unrelated 400 must not be swallowed")
+    except HTTPError as exc:
+        assert exc.code==400
+finally:
+    mod.guard.api=original_api
 
 print("CodeQL one-shot cleanup contract passed")

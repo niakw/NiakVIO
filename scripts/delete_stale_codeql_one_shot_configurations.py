@@ -108,11 +108,32 @@ def current_maintained_open_alerts(expected: str) -> list[dict]:
     return current
 
 
+def _requires_confirm_delete(exc: HTTPError) -> bool:
+    if exc.code != 400:
+        return False
+    try:
+        raw = exc.read(4096)
+    except Exception:
+        return False
+    message = raw.decode("utf-8", errors="replace").casefold() if isinstance(raw, bytes) else ""
+    return "analysis is last of its type" in message and "confirm_delete" in message
+
+
 def delete_one_analysis(analysis_id: int) -> int:
-    response = guard.api(
-        "repos/" + REPO + "/code-scanning/analyses/" + str(analysis_id),
-        "DELETE",
-    )
+    path = "repos/" + REPO + "/code-scanning/analyses/" + str(analysis_id)
+    confirmed_retry = False
+    try:
+        response = guard.api(path, "DELETE")
+    except HTTPError as exc:
+        # A stale one-shot category can contain only one analysis. GitHub then
+        # answers 400 instead of a 200 continuation chain and requires the
+        # explicit confirm_delete=true guard before deleting that final row.
+        if not _requires_confirm_delete(exc):
+            raise
+        confirmed_retry = True
+        response = guard.api(path + "?confirm_delete=true", "DELETE")
+    if response is None and confirmed_retry:
+        return 1
     if not isinstance(response, dict):
         raise RuntimeError("GitHub returned invalid stale-analysis deletion response")
     deleted = 1
