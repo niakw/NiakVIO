@@ -31,6 +31,7 @@ function s(v){return String(v==null?"":v).trim()}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g," ").trim()}
 function slug(v){return s(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function htmlDecode(v){return s(v).replace(/&#0*39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&amp;/gi,"&")}
+function visibleText(v){var src=String(v==null?"":v),low=src.toLowerCase(),out="",i=0;while(i<src.length){if(src.charAt(i)!=="<"){out+=src.charAt(i);i++;continue}if(low.slice(i,i+7)==="<script"){var cs=low.indexOf("</script",i+7);if(cs<0)break;var es=src.indexOf(">",cs+8);i=es<0?src.length:es+1;out+=" ";continue}if(low.slice(i,i+6)==="<style"){var ct=low.indexOf("</style",i+6);if(ct<0)break;var et=src.indexOf(">",ct+7);i=et<0?src.length:et+1;out+=" ";continue}var end=src.indexOf(">",i+1);if(end<0){out+=src.slice(i);break}out+=" ";i=end+1}return out}
 function timeoutSignal(ms){try{if(typeof AbortController!=="undefined"){var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort()}catch(_e){}},ms);return ctrl.signal}}catch(_e){}return undefined}
 async function req(url,opt){opt=opt||{};if(!/^https?:\/\//i.test(s(url)))return null;try{var h={"User-Agent":c.ua,"Accept":opt.json?"application/json,text/plain,*/*":"text/html,application/xhtml+xml,application/json,*/*","Accept-Language":"fr-FR,fr;q=0.9"};if(opt.ref)h.Referer=opt.ref;if(opt.origin)h.Origin=opt.origin;if(opt.ajax)h["X-Requested-With"]="XMLHttpRequest";if(opt.headers){for(var hk in opt.headers){try{h[hk]=opt.headers[hk]}catch(_e){}}}var init={method:opt.method||"GET",redirect:"follow",headers:h,signal:timeoutSignal(opt.timeout||c.timeout)};if(opt.body){init.body=opt.body;if(opt.form)h["Content-Type"]="application/x-www-form-urlencoded; charset=UTF-8"}var r=await g.fetch(url,init);var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,type:s(r.headers&&r.headers.get&&r.headers.get("content-type")),text:text}}catch(_e){return null}}
 function titleList(md,q){var out=[],seen={};function add(v){var x=s(v).replace(/\s+s\d{1,3}\s*e\d{1,4}\s*$/i,"").replace(/\s*\([^)]*\)\s*$/,"").trim();if(!x)return;var k=norm(x);if(!k||seen[k])return;seen[k]=1;out.push(x)}var md=md||{};add(md.title);add(md.name);add(md.original_title);add(md.original_name);add(md.label);if(Array.isArray(md.aliases)){for(var i=0;i<md.aliases.length;i++)add(md.aliases[i])}return out}
@@ -55,7 +56,7 @@ async function wpSearchHtml(query,kind){
   var rawHref=htmlDecode(m[2]),inner=m[3]||"";
   var titleM=/class\s*=\s*["'][^"']*(?:search-card__title|card__title|entry-title|post-title)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|h[1-6]|span|a)>/i.exec(inner);
   var rawLabel=titleM?titleM[1]:((/<(?:h[1-6]|strong)\b[^>]*>([\s\S]{1,300}?)<\/(?:h[1-6]|strong)>/i.exec(inner)||[])[1]||inner);
-  var label=htmlDecode(s(rawLabel).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim());
+  var label=htmlDecode(visibleText(rawLabel).replace(/\s+/g," ").trim());
   if(!label)continue;
   var abs="";try{abs=new URL(rawHref,r.url||c.base).toString()}catch(_e){continue}
   var p;try{p=new URL(abs)}catch(_e){continue}

@@ -109,7 +109,9 @@ assert len(current_new) == len(CURRENT_IDS) - expected_overlap, (
     f"post-5.21 current provider count drift: {sorted(current_new)}"
 )
 for provider_id in sorted(fixture_archived & lifecycle_archived_ids):
-    base_files = list((archive_dir / "provider-bases").glob(f"{provider_id}--base--*.js"))
+    base_files = list((archive_dir / "provider-bases").glob(f"{provider_id}--base--*.js")) + list(
+        archive_dir.glob(f"{provider_id}--base--*.js")
+    )
     provider_files = list((archive_dir / "providers").glob(f"{provider_id}*.js"))
     assert base_files or provider_files, (
         provider_id,

@@ -26,6 +26,7 @@ function translateUrl(target){return "https://translate.google.com/translate?sl=
 function archiveOffline(text){return /Internet Archive:\s*Temporarily Offline|Oops\.\.\. Request Timeout/i.test(text||"")}
 function deadlineLeft(){try{var d=Number(g.__nuvioProviderDeadlineMs||0);return d>0?d-Date.now():60000}catch(_e){return 60000}}
 function timeoutSignal(ms){try{if(typeof AbortController!=="undefined"){var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort()}catch(_e){}},Math.max(1000,ms));return ctrl.signal}}catch(_e){}return undefined}
+function seasonNumber(v){if(v===null||v===undefined||v==="")return 1;var n=Number(v);return Number.isInteger(n)&&n>=0?n:1}
 async function fetchText(url,opts,ms){
  opts=opts||{};var left=deadlineLeft();if(left<1200)return null;
  var init=Object.assign({},opts);init.signal=timeoutSignal(Math.min(Number(ms)||9000,Math.max(1000,left-1500),10800));
@@ -44,7 +45,7 @@ function argsOf(a){
  var id=s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))||ctx.tmdbId||first||"").replace(/^tmdb:/i,"").split(":")[0];
  var season=(obj&&obj.season!=null)?obj.season:(a&&a[2]!=null?a[2]:ctx.season);
  var episode=(obj&&obj.episode!=null)?obj.episode:(a&&a[3]!=null?a[3]:ctx.episode);
- return {id:id,type:type,title:title,originalTitle:orig,season:Number(season)||1,episode:Number(episode)||1};
+ return {id:id,type:type,title:title,originalTitle:orig,season:seasonNumber(season),episode:Number(episode)||1};
 }
 async function meta(q){
  if(q.title)return q;

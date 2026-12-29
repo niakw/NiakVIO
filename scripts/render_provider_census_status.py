@@ -1270,6 +1270,7 @@ def render(
     authority_status: dict[str, Any] | None = None,
     current_catalogue_ids: set[str] | None = None,
     enabled_manifest_ids: set[str] | None = None,
+    output_name: str = "PROVIDER_CENSUS_STATUS.md",
     media_history: dict[str, Any] | None = None,
     blocker_evidence: dict[str, Any] | None = None,
 ) -> str:
@@ -1617,7 +1618,9 @@ def render(
             "",
             f"Source de vérité durable : `{durable_source}`. Ce document est rendu depuis ce rapport de probe exact local, "
             f"pas depuis `{official_source}`. L'historique de preuves et le baseline n'ont pas été utilisés pour ce rendu.",
-            f"Régénération reproductible : `python3 scripts/render_provider_census_status.py {durable_source} --local-exact-probe`.",
+            f"Régénération reproductible : `python3 scripts/render_provider_census_status.py {durable_source} --local-exact-probe"
+            + (f" --output {output_name}" if output_name and output_name != "PROVIDER_CENSUS_STATUS.md" else "")
+            + "`.",
             "",
         ])
     else:
@@ -1761,6 +1764,7 @@ def main() -> int:
         enabled_manifest_ids=enabled_manifest_provider_ids(),
         media_history=media_history,
         blocker_evidence=blocker_evidence,
+        output_name=args.output.name,
     )
     if args.check:
         if not args.output.is_file():

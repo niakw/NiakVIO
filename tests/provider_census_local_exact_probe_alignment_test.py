@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "automation" / "provider-census-local-exact-probe-latest.json"
-DOC = ROOT / "PROVIDER_CENSUS_STATUS.md"
+DOC = ROOT / "PROVIDER_CENSUS_LOCAL_EXACT_PROBE.md"
 RENDERER = ROOT / "scripts" / "render_provider_census_status.py"
 
 
@@ -104,12 +104,14 @@ def main() -> int:
         str(RENDERER),
         "automation/provider-census-local-exact-probe-latest.json",
         "--local-exact-probe",
+        "--output",
+        str(DOC),
         "--check",
     ]
     proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
     assert "PROVIDER_CENSUS_STATUS_ALIGNED" in proc.stdout
-    assert "scripts/render_provider_census_status.py automation/provider-census-local-exact-probe-latest.json --local-exact-probe" in doc
+    assert "scripts/render_provider_census_status.py automation/provider-census-local-exact-probe-latest.json --local-exact-probe --output PROVIDER_CENSUS_LOCAL_EXACT_PROBE.md" in doc
 
     print("provider census local exact-probe document/source alignment passed")
     return 0

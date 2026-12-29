@@ -21,7 +21,9 @@ WRAPPER = r'''
 "use strict";
 function s(v){return String(v==null?"":v).trim()}
 function decode(v){return s(v).replace(/&amp;/g,"&").replace(/&#038;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#x2F;/g,"/")}
+function stripTags(v){var src=String(v==null?"":v),low=src.toLowerCase(),out="",i=0;while(i<src.length){if(src.charAt(i)!=="<"){out+=src.charAt(i);i++;continue}if(low.slice(i,i+7)==="<script"){var cs=low.indexOf("</script",i+7);if(cs<0)break;var es=src.indexOf(">",cs+8);i=es<0?src.length:es+1;out+=" ";continue}if(low.slice(i,i+6)==="<style"){var ct=low.indexOf("</style",i+6);if(ct<0)break;var et=src.indexOf(">",ct+7);i=et<0?src.length:et+1;out+=" ";continue}var end=src.indexOf(">",i+1);if(end<0){out+=src.slice(i);break}out+=" ";i=end+1}return out.replace(/\s+/g," ")}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g," ").trim()}
+function seasonNumber(v){if(v===null||v===undefined||v==="")return 1;var n=Number(v);return Number.isInteger(n)&&n>=0?n:1}
 function score(source,targets){
  var ns=norm(source);if(!ns)return 0;var best=0;
  for(var i=0;i<targets.length;i++){
@@ -40,7 +42,7 @@ function args(a){
  var t=s((o&&(o.canonicalMediaType||o.mediaType||o.type))||ctx.canonicalMediaType||a[1]||"movie").toLowerCase();
  var date=s(md.release_date||md.first_air_date||md.year);
  var id=s((o&&(o.tmdbId||o.tmdb_id||o.id))||ctx.tmdbId||f).replace(/^tmdb:/i,"").split(":")[0];
- return {id:id,type:t==="movie"?"movie":"tv",season:Number((o&&o.season)!=null?o.season:a[2])||1,episode:Number((o&&o.episode)!=null?o.episode:a[3])||1,
+ return {id:id,type:t==="movie"?"movie":"tv",season:seasonNumber((o&&o.season)!=null?o.season:a[2]),episode:Number((o&&o.episode)!=null?o.episode:a[3])||1,
    title:s(md.title||md.name||""),originalTitle:s(md.original_title||md.original_name||""),year:date.slice(0,4)};
 }
 function headers(extra){
@@ -53,9 +55,9 @@ function cards(html){
   var block=m[1];
   var a=block.match(/href="(https:\/\/moiflix\.fans\/(movie|show)\/[A-Za-z0-9]+)"[^>]*class="list-title"[^>]*>([\s\S]*?)<\/a>/i);
   if(!a)continue;
-  var names=[decode(a[3].replace(/<[^>]+>/g," "))];
+  var names=[decode(stripTags(a[3]))];
   var cr=/class="list-category"[^>]*>([\s\S]*?)<\/a>/gi,cm;
-  while((cm=cr.exec(block))){var nm=decode(cm[1].replace(/<[^>]+>/g," "));if(nm&&names.indexOf(nm)<0)names.push(nm)}
+  while((cm=cr.exec(block))){var nm=decode(stripTags(cm[1]));if(nm&&names.indexOf(nm)<0)names.push(nm)}
   out.push({url:a[1],kind:a[2].toLowerCase(),names:names});
  }
  return out;
