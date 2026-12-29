@@ -44,7 +44,7 @@ def load_module(name: str, relative: str):
 assert clearance.clearance_requires_cookies("1jour1film0626") is True
 targets = clearance.clearance_target_urls("1jour1film0626")
 assert "https://1jour1film1226c.cyou/?s=interstellar" in targets, targets
-assert "https://vidfast.pro" in targets, targets
+assert any(str(item).rstrip("/") == "https://vidfast.pro" for item in targets), targets
 
 
 # A required-cookie provider must use the browser even when plain HTTP returns

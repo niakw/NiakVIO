@@ -20,7 +20,7 @@ WRAPPER = r'''
 ;(function(g,c){
 "use strict";
 function s(v){return String(v==null?"":v).trim()}
-function decode(v){return s(v).replace(/&amp;/g,"&").replace(/&#038;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#x2F;/g,"/")}
+function decode(v){return s(v).replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&#x2F;/gi,"/").replace(/&#0?38;|&amp;/gi,"&")}
 function stripTags(v){var src=String(v==null?"":v),low=src.toLowerCase(),out="",i=0;while(i<src.length){if(src.charAt(i)!=="<"){out+=src.charAt(i);i++;continue}if(low.slice(i,i+7)==="<script"){var cs=low.indexOf("</script",i+7);if(cs<0)break;var es=src.indexOf(">",cs+8);i=es<0?src.length:es+1;out+=" ";continue}if(low.slice(i,i+6)==="<style"){var ct=low.indexOf("</style",i+6);if(ct<0)break;var et=src.indexOf(">",ct+7);i=et<0?src.length:et+1;out+=" ";continue}var end=src.indexOf(">",i+1);if(end<0){out+=src.slice(i);break}out+=" ";i=end+1}return out.replace(/\s+/g," ")}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g," ").trim()}
 function seasonNumber(v){if(v===null||v===undefined||v==="")return 1;var n=Number(v);return Number.isInteger(n)&&n>=0?n:1}

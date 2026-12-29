@@ -74,7 +74,7 @@ HANDOFF_JS = r"""
       if(ch==="<"){tag=true;quote="";continue;}
       out+=ch;
     }
-    return out.replace(/&amp;/gi,"&").replace(/&quot;|&#34;/gi,"\"").replace(/&#0?39;|&#39;|&apos;/gi,"'").replace(/&nbsp;|&#160;/gi," ").replace(/\s+/g," ").trim();
+    return out.replace(/&quot;|&#34;/gi,"\"").replace(/&#0?39;|&#39;|&apos;/gi,"'").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/\s+/g," ").trim();
   }
   function aliasHit(text,aliases){
     var n=norm(text);if(!n)return "";

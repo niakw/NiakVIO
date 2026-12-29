@@ -19,7 +19,7 @@ function slug(v){return s(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u0
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function hdr(accept,referer){return {"User-Agent":c.userAgent,"Accept":accept||"*/*","Accept-Language":"fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7","Referer":referer||c.site+"/"}}
 function ahdr(accept){return {"User-Agent":c.userAgent,"Accept":accept||"text/html,application/xhtml+xml,*/*","Sec-Fetch-Mode":"cors","Sec-Fetch-Dest":"empty","Sec-Fetch-Site":"cross-site"}}
-function altArchive(base){var a=s(base);if(/\/\/web\.archive\.org/i.test(a))return a.replace(/\/\/web\.archive\.org/i,"//wayback.archive.org");if(/\/\/wayback\.archive\.org/i.test(a))return a.replace(/\/\/wayback\.archive\.org/i,"//web.archive.org");return a}
+function altArchive(base){var a=s(base),u;try{u=new URL(a)}catch(_e){return a}var h=u.hostname.toLowerCase();if(h==="web.archive.org"||h.slice(-16)===".web.archive.org"){u.hostname="wayback.archive.org";return u.toString().replace(/\/+$/,"")}if(h==="wayback.archive.org"||h.slice(-20)===".wayback.archive.org"){u.hostname="web.archive.org";return u.toString().replace(/\/+$/,"")}return a}
 function archiveBases(){var out=[],seen={},a=s(c.archive).replace(/\/+$/,"");function add(v){if(v&&!seen[v]){seen[v]=1;out.push(v)}}var https=/^https:/i.test(a)?a:a.replace(/^http:/i,"https:");add(https);add(altArchive(https));add(https.replace(/^https:/i,"http:"));return out}
 function snapshotTargets(){var out=[],bases=archiveBases(),modes=["oe_","if_"];for(var m=0;m<modes.length;m++)for(var b=0;b<bases.length;b++)out.push({mode:modes[m],base:bases[b]});return out}
 function translateUrl(target){return "https://translate.google.com/translate?sl=fr&tl=en&u="+encodeURIComponent(target)}

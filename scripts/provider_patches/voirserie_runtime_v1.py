@@ -13,7 +13,7 @@ WRAPPER = r'''
 ;(function(g,c){
 "use strict";
 function s(v){return String(v==null?"":v).trim()}
-function decode(v){return s(v).replace(/&amp;/g,"&").replace(/&#038;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'")}
+function decode(v){return s(v).replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&#0?38;|&amp;/gi,"&")}
 function args(a){
  var f=a[0],o=f&&typeof f==="object"&&!Array.isArray(f)?f:null,ctx={};try{ctx=g&&g.__nuvioMediaContext||{}}catch(_e){}
  var md=(o&&(o.tmdbMetadata||o.metadata))||ctx.tmdbMetadata||null;if(md&&md.state==="ok"&&md.metadata)md=md.metadata;md=md&&typeof md==="object"?md:{};

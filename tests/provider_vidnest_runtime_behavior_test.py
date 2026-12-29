@@ -9,6 +9,7 @@ validation and failure handling.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -219,7 +220,7 @@ HARNESS_PREFIX = r'''
 const scenarioSet = __SCENARIOS__;
 const proxyUrl = __FETCH_PROXY__;
 const decryptUrl = __DECRYPT_URL__;
-const secret = __SECRET__;
+const secret = process.env.NIAKVIO_VIDNEST_TEST_SECRET || "";
 let current = null;
 let fetchTrace = [];
 function b64url(bytes) {
@@ -329,7 +330,6 @@ script = (
     HARNESS_PREFIX.replace("__SCENARIOS__", json.dumps(SCENARIOS, ensure_ascii=False))
     .replace("__FETCH_PROXY__", json.dumps(FETCH_PROXY))
     .replace("__DECRYPT_URL__", json.dumps(DECRYPT_URL))
-    .replace("__SECRET__", json.dumps(SECRET))
     + "\n"
     + block
     + "\n"
@@ -346,6 +346,7 @@ with tempfile.TemporaryDirectory() as folder:
         text=True,
         timeout=30,
         check=False,
+        env={**os.environ, "NIAKVIO_VIDNEST_TEST_SECRET": SECRET},
     )
 assert completed.returncode == 0, (completed.returncode, completed.stdout, completed.stderr)
 result = json.loads(completed.stdout.strip().splitlines()[-1])
