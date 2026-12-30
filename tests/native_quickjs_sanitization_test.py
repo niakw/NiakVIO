@@ -109,6 +109,22 @@ assert "owner=client_runtime_unattributed provider_mutation_allowed=false" in ru
 for forbidden in ("https://", "SECRET", "token=", "Authorization", "private.example", "bodyPreview"):
     assert forbidden not in runtime_wire, forbidden
 
+# Bounded runtime failure diagnostics keep only enums, duration and a
+# non-reversible host bucket. Raw URLs/hosts/messages must never survive.
+fetch_diag_lines = [
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=POST path_class=api_path host_bucket=h3 elapsed_ms=8004 error_kind=interrupted_io https://private.example/api/dec?token=SECRET",
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=GET path_class=hls_path host_bucket=h7 elapsed_ms=30002 error_kind=socket_timeout https://cdn.private.example/live/master.m3u8?key=SECRET",
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=POST path_class=api_path host_bucket=h3 elapsed_ms=120001 error_kind=other",
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=POST path_class=../secret host_bucket=h3 elapsed_ms=10 error_kind=other",
+]
+fetch_diag_wire = run("\n".join(fetch_diag_lines) + "\n")
+assert fetch_diag_wire.count("FIELD_NATIVE_RUNTIME_FETCH_FAILURE_DIAGNOSTIC client=tv") == 2, fetch_diag_wire
+assert "method=POST path_class=api_path host_bucket=h3 elapsed_ms=8004 error_kind=interrupted_io" in fetch_diag_wire
+assert "method=GET path_class=hls_path host_bucket=h7 elapsed_ms=30002 error_kind=socket_timeout" in fetch_diag_wire
+assert "owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false" in fetch_diag_wire
+for forbidden in ("https://", "private.example", "cdn.private.example", "/api/dec", "/live/master.m3u8", "token=", "SECRET", "120001", "../secret"):
+    assert forbidden not in fetch_diag_wire, (forbidden, fetch_diag_wire)
+
 # Actual official PluginRuntime has both bodyLen and a 300-character
 # bodyPreview. Only bounded *enums* may leave the transient logcat stream.
 # A shape/prefix hint is not parsed media, request ownership or film identity.

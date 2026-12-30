@@ -196,6 +196,9 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
             removed.append(line[1:].strip())
     timeout = int(spec["postCallTimeoutMs"])
     marker = str(spec["marker"])
+    diagnostic_marker = str(spec.get("failureDiagnosticMarker") or "")
+    if diagnostic_marker != "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1":
+        raise SystemExit("diagnostic runtime guard failure marker is missing or invalid")
     expected_added = sorted([
         f"private const val POST_FETCH_TIMEOUT_MS = {timeout:_}L",
         f"// {marker}",
@@ -207,6 +210,33 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
         "client",
         "}",
         "val call = boundedClient.newCall(request)",
+        "var fetchStartedAtNs = System.nanoTime()",
+        'val diagnosticHost = try { java.net.URI(url).host.orEmpty().lowercase() } catch (_e: Exception) { "" }',
+        'val diagnosticPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { "" }',
+        'val diagnosticHostBucket = if (diagnosticHost.isEmpty()) "none" else "h" + Math.floorMod(diagnosticHost.hashCode(), 16)',
+        "val diagnosticPathClass = when {",
+        'diagnosticPath.endsWith(".m3u8", true) || diagnosticPath.contains("/hls", true) -> "hls_path"',
+        'diagnosticPath.endsWith(".mpd", true) -> "dash_path"',
+        'diagnosticPath.contains("/subs", true) -> "subs_path"',
+        'diagnosticPath.contains("/streams", true) -> "streams_path"',
+        'diagnosticPath.startsWith("/api/") -> "api_path"',
+        'diagnosticPath.startsWith("/altcha", true) -> "altcha_path"',
+        'else -> "other_path"',
+        "}",
+        "val diagnosticMethod = when (method.uppercase()) {",
+        '"GET" -> "GET"',
+        '"POST" -> "POST"',
+        'else -> "OTHER"',
+        "}",
+        "val diagnosticErrorKind = when {",
+        'e is java.net.SocketTimeoutException -> "socket_timeout"',
+        'e is java.io.InterruptedIOException -> "interrupted_io"',
+        'e.message?.contains("timeout", ignoreCase = true) == true -> "timeout_message"',
+        'else -> "other"',
+        "}",
+        "val diagnosticElapsedMs = ((System.nanoTime() - fetchStartedAtNs) / 1_000_000L).coerceIn(0L, 120_000L)",
+        f'Log.e(TAG, "{diagnostic_marker} method=$diagnosticMethod path_class=$diagnosticPathClass '
+        f'host_bucket=$diagnosticHostBucket elapsed_ms=$diagnosticElapsedMs error_kind=$diagnosticErrorKind")',
     ])
     expected_removed = ["val call = client.newCall(request)"]
     if sorted(added) != expected_added or sorted(removed) != expected_removed:
@@ -217,6 +247,8 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
     content = _read_changed_file(repo, relative)
     if content.count(f"// {marker}") != 1:
         raise SystemExit("diagnostic runtime guard marker missing from patched runtime")
+    if content.count(diagnostic_marker) != 1:
+        raise SystemExit("diagnostic runtime guard failure marker missing from patched runtime")
     if content.count("val call = client.newCall(request)") != 0:
         raise SystemExit("diagnostic runtime guard left the original unbounded call")
 

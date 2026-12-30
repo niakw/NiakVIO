@@ -40,6 +40,14 @@ RUNTIME_PHASE_PATTERNS = (
     ("fetch_status", re.compile(r"\bFetch result:\s*[1-5]\d{2}\b", re.I)),
     ("compile_error", re.compile(r"\bFailed to compile (?:polyfill|crypto-js|call code)\b", re.I)),
 )
+TV_FETCH_FAILURE_DIAGNOSTIC = re.compile(
+    r"NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1\s+"
+    r"method=(GET|POST|OTHER)\s+"
+    r"path_class=(hls_path|dash_path|subs_path|streams_path|api_path|altcha_path|other_path)\s+"
+    r"host_bucket=(none|h[0-9a-f])\s+"
+    r"elapsed_ms=(\d{1,6})\s+"
+    r"error_kind=(socket_timeout|interrupted_io|timeout_message|other)\b"
+)
 RUNTIME_ERROR_KINDS = (
     # Official NuvioTV's PluginRuntime logs e.message (often *without* the
     # exception class). Match only stable failure-language, never persist
@@ -178,6 +186,25 @@ def runtime_response_hints(message: str) -> tuple[str, str]:
     return kind, shape
 
 
+def extract_fetch_diagnostic(line: str) -> dict[str, str] | None:
+    match = RUNTIME_TAG.search(line)
+    if not match:
+        return None
+    marker = TV_FETCH_FAILURE_DIAGNOSTIC.search(match.group(1))
+    if marker is None:
+        return None
+    elapsed = int(marker.group(4))
+    if elapsed < 0 or elapsed > 120000:
+        return None
+    return {
+        "method": marker.group(1),
+        "pathClass": marker.group(2),
+        "hostBucket": marker.group(3),
+        "elapsedMs": str(elapsed),
+        "errorKind": marker.group(5),
+    }
+
+
 def extract_runtime_line(line: str) -> dict[str, str] | None:
     match = RUNTIME_TAG.search(line)
     if not match:
@@ -224,6 +251,7 @@ def main() -> int:
     # Keep bounded enums only. First-50 raw events can hide late HTTP
     # 4xx/5xx and incorrectly report 2xx-only to the diagnostic Brain.
     runtime_unique: dict[tuple[str, ...], dict[str, str]] = {}
+    fetch_failure_diagnostics: list[tuple[str, ...]] = []
     runtime_class_witness: dict[str, dict[str, str]] = {}
     runtime_failure_witness: dict[tuple[str, str], dict[str, str]] = {}
     # At most 6 HTTP classes * 8 resource kinds * 8 response shapes.
@@ -240,6 +268,14 @@ def main() -> int:
     for line in sys.stdin:
         result = extract_line(line, provider, fixture)
         if result is None:
+            fetch_diagnostic = extract_fetch_diagnostic(line) if args.client == "tv" else None
+            if fetch_diagnostic is not None:
+                key = tuple(fetch_diagnostic[k] for k in (
+                    "method", "pathClass", "hostBucket", "elapsedMs", "errorKind",
+                ))
+                if key not in fetch_failure_diagnostics and len(fetch_failure_diagnostics) < 32:
+                    fetch_failure_diagnostics.append(key)
+                continue
             runtime = extract_runtime_line(line) if args.client == "tv" else None
             if runtime is not None:
                 runtime_observed = min(999999, runtime_observed + 1)
@@ -356,6 +392,17 @@ def main() -> int:
             flush=True,
         )
     if args.client == "tv":
+        for method, path_class, host_bucket, elapsed_ms, error_kind in fetch_failure_diagnostics:
+            print(
+                "FIELD_NATIVE_RUNTIME_FETCH_FAILURE_DIAGNOSTIC"
+                f" client=tv fixture={fixture} provider64={provider64}"
+                f" method={method} path_class={path_class}"
+                f" host_bucket={host_bucket} elapsed_ms={elapsed_ms}"
+                f" error_kind={error_kind}"
+                " owner=client_runtime_unattributed provider_mutation_allowed=false"
+                " proof_authority=false raw_content_logged=false",
+                flush=True,
+            )
         for phase_name in sorted(runtime_phase_counts):
             print(
                 "FIELD_NATIVE_RUNTIME_PHASE_DIAGNOSTIC"

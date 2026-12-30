@@ -10,7 +10,7 @@ TV_WORKFLOW = ANDROID_WORKFLOW.split("\n  tv-route-reader:", 1)[1].split("\n  mo
 MOBILE_ANDROID_WORKFLOW = ANDROID_WORKFLOW.split("\n  mobile-android-reader:", 1)[1]
 ANDROID_WORKFLOWS = (TV_WORKFLOW, MOBILE_ANDROID_WORKFLOW)
 
-assert POLICY["version"] >= 6
+assert POLICY["version"] >= 13
 assert POLICY["mode"] == "human-ux-observation-only"
 
 # The bounded diagnostic runtime guard is explicitly separated from human-UX
@@ -23,6 +23,11 @@ assert diagnostic_guards["production_promotion_authority"] is False
 assert len(diagnostic_guards["allowed_patches"]) == 1
 assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
 assert "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" in diagnostic_guards["allowed_patches"][0]["marker"]
+assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticMarker"] == "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"
+assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticAuthority"] == "bounded_diagnostic_only"
+assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticFields"] == [
+    "method", "path_class", "host_bucket", "elapsed_ms", "error_kind"
+]
 
 harness = POLICY["harness_change_control"]
 assert harness["default"] == "locked-do-not-modify"

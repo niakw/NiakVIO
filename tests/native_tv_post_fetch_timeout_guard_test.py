@@ -30,6 +30,11 @@ assert PATCH["client"] == "tv"
 assert PATCH["path"] == "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt"
 assert PATCH["marker"] == guard.GUARD_MARKER
 assert PATCH["postCallTimeoutMs"] == guard.GUARD_TIMEOUT_MS == 8000
+assert PATCH["failureDiagnosticMarker"] == guard.DIAGNOSTIC_MARKER
+assert PATCH["failureDiagnosticAuthority"] == "bounded_diagnostic_only"
+assert PATCH["failureDiagnosticFields"] == [
+    "method", "path_class", "host_bucket", "elapsed_ms", "error_kind"
+]
 assert "meowtv" in PATCH["scope"]
 
 UPSTREAM_SNIPPET = """package com.nuvio.tv.core.plugin
@@ -39,6 +44,8 @@ private const val MAX_FETCH_BODY_CHARS = 1024 * 1024
 
 class PluginRuntime {
     private fun performNativeFetch(method: String, followRedirects: Boolean) {
+        Log.d(TAG, "Fetch: $method $url bodyKind=$bodyKind")
+        return try {
             val client = if (followRedirects) {
                 httpClient
             } else {
@@ -46,6 +53,11 @@ class PluginRuntime {
             }
             val call = client.newCall(request)
             inFlightCalls.add(call)
+            "ok"
+        } catch (e: Exception) {
+            Log.e(TAG, "Fetch error: ${e.message}")
+            "{}"
+        }
     }
 }
 """
@@ -78,6 +90,11 @@ with tempfile.TemporaryDirectory() as raw:
     assert ".callTimeout(POST_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)" in patched
     assert "val call = client.newCall(request)" not in patched
     assert "private const val POST_FETCH_TIMEOUT_MS = 8_000L" in patched
+    assert patched.count("NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1") == 1
+    assert 'method=$diagnosticMethod path_class=$diagnosticPathClass' in patched
+    assert 'host_bucket=$diagnosticHostBucket elapsed_ms=$diagnosticElapsedMs' in patched
+    assert 'error_kind=$diagnosticErrorKind' in patched
+    assert "var fetchStartedAtNs = System.nanoTime()" in patched
     assert guard.apply(repo) is False
 
     output = io.StringIO()
@@ -95,6 +112,16 @@ with tempfile.TemporaryDirectory() as raw:
         assert "exact policy patch" in str(error), error
     else:
         raise AssertionError("extra runtime edit accepted by checkout audit")
+    runtime.write_text(patched, encoding="utf-8")
+
+    # The audit must reject a modified bounded diagnostic.
+    runtime.write_text(patched.replace('"api_path"', '"secret_path"'), encoding="utf-8")
+    try:
+        audit_checkout(repo, "tv")
+    except SystemExit as error:
+        assert "exact policy patch" in str(error), error
+    else:
+        raise AssertionError("changed failure diagnostic accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
     # The audit must reject a wider timeout or non-POST guard.
@@ -118,7 +145,14 @@ with tempfile.TemporaryDirectory() as raw:
         raise AssertionError("unrelated runtime mutation accepted by checkout audit")
     other.unlink()
 
-    # Re-applying must not accept a partial or altered guard.
+    # Re-applying must not accept a partial or altered guard or diagnostic.
+    runtime.write_text(patched.replace("NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1", "ALTERED"), encoding="utf-8")
+    try:
+        guard.apply(repo)
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("partial failure diagnostic accepted")
     runtime.write_text(patched.replace("callTimeout(", "connectTimeout("), encoding="utf-8")
     try:
         guard.apply(repo)
