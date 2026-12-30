@@ -730,6 +730,15 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash "$GITHUB_WORKSPACE/niakvio/scripts/run_native_corpus_mobile_suite.sh"
 
+      - name: Probe bounded meowtv decrypt endpoint latency from runner
+        if: ${{ matrix.device == 'tv' && matrix.provider == 'meowtv' }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          node niakvio/scripts/native_decrypt_endpoint_probe.cjs \
+            --output "$GITHUB_WORKSPACE/native-evidence/tv/decrypt-endpoint-probe.json"
+
       - name: Execute six works across every provider in isolated Android TV emulator
         if: matrix.device == 'tv'
         # Only a source-pinned, single-provider test may exceed the normal
