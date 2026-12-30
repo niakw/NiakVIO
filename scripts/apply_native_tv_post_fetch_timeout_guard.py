@@ -2,10 +2,13 @@
 """Apply the policy-listed bounded POST timeout guard to the isolated TV lab.
 
 This is a diagnostic-only runtime guard for the official NuvioTV checkout used
-by targeted native corpus runs. It adds one exact, audited timeout and one
-bounded failure diagnostic:
+by targeted native corpus runs. It adds one exact, audited timeout policy and
+one bounded failure diagnostic:
 
 * plugin POST calls get ``callTimeout = 8000 ms``;
+* the first two POST calls to ``/api/`` after a ``/subs/`` GET (one provider
+  resolution) get ``callTimeout = 1000 ms`` so a slow decrypt cannot consume
+  the whole provider budget and the provider's own server fallback can run;
 * GET/other calls and all request/response semantics stay unchanged;
 * failed plugin fetches log only bounded enums (method, path class, host
   bucket, elapsed ms, error kind), never a URL, host, path, body or message;
@@ -26,16 +29,33 @@ RUNTIME_RELATIVE = Path(
 )
 GUARD_MARKER = "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1"
 GUARD_TIMEOUT_MS = 8000
+FAST_FAIL_TIMEOUT_MS = 1000
+FAST_FAIL_BUDGET = 2
+FAST_FAIL_PATH_PREFIX = "/api/"
+FAST_FAIL_RESET_GET_PATH_PREFIX = "/subs/"
 DIAGNOSTIC_MARKER = "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"
 
 CONST_ANCHOR = "private const val MAX_FETCH_BODY_CHARS = 1024 * 1024\n"
 CONST_LINE = f"private const val POST_FETCH_TIMEOUT_MS = {GUARD_TIMEOUT_MS:_}L\n"
+FAST_FAIL_CONST_LINE = (
+    f"private const val POST_FAST_FAIL_TIMEOUT_MS = {FAST_FAIL_TIMEOUT_MS:_}L\n"
+)
+FIELD_ANCHOR = "    private val gson: Gson = GsonBuilder().create()\n"
+FIELD_LINE = f"    private var tvPostFastFailRemaining = {FAST_FAIL_BUDGET}\n"
 CALL_ANCHOR = "            val call = client.newCall(request)\n"
 PATCH_BLOCK = (
     f"            // {GUARD_MARKER}\n"
-    '            val boundedClient = if (method.equals("POST", ignoreCase = true)) {\n'
+    "            val fetchPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { \"\" }\n"
+    f"            if (method.equals(\"GET\", ignoreCase = true) && fetchPath.startsWith(\"{FAST_FAIL_RESET_GET_PATH_PREFIX}\")) {{\n"
+    f"                tvPostFastFailRemaining = {FAST_FAIL_BUDGET}\n"
+    "            }\n"
+    "            val isBoundedPost = method.equals(\"POST\", ignoreCase = true)\n"
+    f"            val fastFailPost = isBoundedPost && fetchPath.startsWith(\"{FAST_FAIL_PATH_PREFIX}\") && tvPostFastFailRemaining > 0\n"
+    "            if (fastFailPost) tvPostFastFailRemaining -= 1\n"
+    "            val postTimeoutMs = if (fastFailPost) POST_FAST_FAIL_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS\n"
+    "            val boundedClient = if (isBoundedPost) {\n"
     "                client.newBuilder()\n"
-    "                    .callTimeout(POST_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)\n"
+    "                    .callTimeout(postTimeoutMs, TimeUnit.MILLISECONDS)\n"
     "                    .build()\n"
     "            } else {\n"
     "                client\n"
@@ -83,6 +103,10 @@ DIAGNOSTIC_BLOCK = (
 def _validate_existing(text: str) -> None:
     if text.count(CONST_LINE) != 1:
         raise SystemExit("native TV POST fetch guard constant is missing or duplicated")
+    if text.count(FAST_FAIL_CONST_LINE) != 1:
+        raise SystemExit("native TV POST fetch guard fast-fail constant is missing or duplicated")
+    if text.count(FIELD_LINE) != 1:
+        raise SystemExit("native TV POST fetch guard fast-fail budget is missing or duplicated")
     if text.count(PATCH_BLOCK) != 1:
         raise SystemExit("native TV POST fetch guard call block is missing or altered")
     if text.count(f"// {GUARD_MARKER}") != 1:
@@ -111,6 +135,8 @@ def apply(repo: Path) -> bool:
     if (
         GUARD_MARKER in text
         or "POST_FETCH_TIMEOUT_MS" in text
+        or "POST_FAST_FAIL_TIMEOUT_MS" in text
+        or "tvPostFastFailRemaining" in text
         or "boundedClient" in text
         or DIAGNOSTIC_MARKER in text
     ):
@@ -133,8 +159,15 @@ def apply(repo: Path) -> bool:
         raise SystemExit(
             f"native TV fetch diagnostic catch anchor count={text.count(CATCH_ANCHOR)}"
         )
+    if text.count(FIELD_ANCHOR) != 1:
+        raise SystemExit(
+            f"native TV POST fetch guard field anchor count={text.count(FIELD_ANCHOR)}"
+        )
 
-    patched = text.replace(CONST_ANCHOR, CONST_ANCHOR + CONST_LINE, 1)
+    patched = text.replace(
+        CONST_ANCHOR, CONST_ANCHOR + CONST_LINE + FAST_FAIL_CONST_LINE, 1
+    )
+    patched = patched.replace(FIELD_ANCHOR, FIELD_ANCHOR + FIELD_LINE, 1)
     patched = patched.replace(START_ANCHOR, START_ANCHOR + START_LINE, 1)
     patched = patched.replace(CALL_ANCHOR, PATCH_BLOCK, 1)
     patched = patched.replace(CATCH_ANCHOR, DIAGNOSTIC_BLOCK, 1)
@@ -151,6 +184,8 @@ def main() -> int:
     print(
         "FIELD_NATIVE_TV_POST_FETCH_GUARD client=tv "
         f"marker={GUARD_MARKER} scope=post_only timeout_ms={GUARD_TIMEOUT_MS} "
+        f"fast_fail_timeout_ms={FAST_FAIL_TIMEOUT_MS} "
+        f"fast_fail_budget={FAST_FAIL_BUDGET} "
         f"failure_diagnostic_marker={DIAGNOSTIC_MARKER} "
         f"applied={'true' if applied else 'false'} already={'false' if applied else 'true'} "
         "human_ux_proof_authority=false production_promotion_authority=false "

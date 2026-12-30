@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "mode": "human-ux-observation-only",
   "purpose": "Native labs reproduce the real Nuvio user path and observe launch, stream selection, player opening and playback failures without repairing Nuvio, the OS or the lab environment to improve outcomes.",
   "immutable_principles": [
@@ -313,9 +313,13 @@
         ],
         "failureDiagnosticAuthority": "bounded_diagnostic_only",
         "postCallTimeoutMs": 8000,
+        "postFastFailTimeoutMs": 1000,
+        "postFastFailBudget": 2,
+        "postFastFailPathPrefix": "/api/",
+        "postFastFailResetGetPathPrefix": "/subs/",
         "applies_to_method": "POST",
         "scope": "targeted meowtv TV diagnostic corpus only",
-        "purpose": "Bound a hung plugin POST fetch so one slow decrypt request cannot consume the whole provider budget, and record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages; other methods, provider bytes and the identity gate remain unchanged."
+        "purpose": "Bound hung plugin POST fetches to 8000 ms and bound the first two POSTs to /api/ after each /subs/ GET (one provider resolution) to 1000 ms so a slow decrypt cannot consume the provider budget and the provider's own server fallback can run without an unverifiable HLS media host; record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages. Other methods, provider bytes and the identity gate remain unchanged."
       }
     ]
   },

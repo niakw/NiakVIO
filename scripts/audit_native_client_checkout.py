@@ -127,6 +127,18 @@ def load_policy() -> dict:
             timeout = patch.get("postCallTimeoutMs")
             if not isinstance(timeout, int) or isinstance(timeout, bool) or not 1000 <= timeout <= 10000:
                 raise SystemExit("diagnostic runtime guard timeout must be bounded to 1-10 seconds")
+            fast_fail_timeout = patch.get("postFastFailTimeoutMs")
+            if (not isinstance(fast_fail_timeout, int) or isinstance(fast_fail_timeout, bool)
+                    or not 1000 <= fast_fail_timeout <= 10000):
+                raise SystemExit("diagnostic runtime guard fast-fail timeout must be bounded to 1-10 seconds")
+            fast_fail_budget = patch.get("postFastFailBudget")
+            if (not isinstance(fast_fail_budget, int) or isinstance(fast_fail_budget, bool)
+                    or not 1 <= fast_fail_budget <= 4):
+                raise SystemExit("diagnostic runtime guard fast-fail budget must be bounded to 1-4")
+            for prefix_key in ("postFastFailPathPrefix", "postFastFailResetGetPathPrefix"):
+                prefix = patch.get(prefix_key)
+                if not isinstance(prefix, str) or not re.fullmatch(r"/[a-z0-9/_-]{1,32}/?", prefix):
+                    raise SystemExit(f"diagnostic runtime guard {prefix_key} is invalid")
     return policy
 
 
@@ -195,16 +207,30 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
         elif line.startswith("-"):
             removed.append(line[1:].strip())
     timeout = int(spec["postCallTimeoutMs"])
+    fast_fail_timeout = int(spec["postFastFailTimeoutMs"])
+    fast_fail_budget = int(spec["postFastFailBudget"])
+    fast_fail_prefix = str(spec["postFastFailPathPrefix"])
+    fast_fail_reset = str(spec["postFastFailResetGetPathPrefix"])
     marker = str(spec["marker"])
     diagnostic_marker = str(spec.get("failureDiagnosticMarker") or "")
     if diagnostic_marker != "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1":
         raise SystemExit("diagnostic runtime guard failure marker is missing or invalid")
     expected_added = sorted([
         f"private const val POST_FETCH_TIMEOUT_MS = {timeout:_}L",
+        f"private const val POST_FAST_FAIL_TIMEOUT_MS = {fast_fail_timeout:_}L",
+        f"private var tvPostFastFailRemaining = {fast_fail_budget}",
         f"// {marker}",
-        'val boundedClient = if (method.equals("POST", ignoreCase = true)) {',
+        'val fetchPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { "" }',
+        f'if (method.equals("GET", ignoreCase = true) && fetchPath.startsWith("{fast_fail_reset}")) {{',
+        f"tvPostFastFailRemaining = {fast_fail_budget}",
+        "}",
+        'val isBoundedPost = method.equals("POST", ignoreCase = true)',
+        f'val fastFailPost = isBoundedPost && fetchPath.startsWith("{fast_fail_prefix}") && tvPostFastFailRemaining > 0',
+        "if (fastFailPost) tvPostFastFailRemaining -= 1",
+        "val postTimeoutMs = if (fastFailPost) POST_FAST_FAIL_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS",
+        "val boundedClient = if (isBoundedPost) {",
         "client.newBuilder()",
-        ".callTimeout(POST_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)",
+        ".callTimeout(postTimeoutMs, TimeUnit.MILLISECONDS)",
         ".build()",
         "} else {",
         "client",
