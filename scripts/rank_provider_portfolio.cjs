@@ -74,6 +74,34 @@ function relevant(provider, fixture) {
 function key(client, fixture, provider) { return `${client}\u0000${fixture}\u0000${String(provider || '').toLowerCase()}`; }
 function clamp01(v) { return Math.max(0, Math.min(1, Number(v) || 0)); }
 function round(v, n = 4) { const p = 10 ** n; return Math.round((Number(v) || 0) * p) / p; }
+// Mean stream score proxy from native FIELD_NATIVE_ROW evidence. Weights follow
+// the runtime stream score video/source/audio split (45/10/10) so ranking uses
+// the same quality signals without network measurements unavailable at rest.
+const RESOLUTION_SCORES = { 4320: 100, 2160: 96, 1440: 90, 1080: 84, 720: 70, 576: 54, 480: 48, 360: 32, 240: 20 };
+function parseStreamHeight(stream) {
+  const text = `${stream.quality || ''} ${stream.name || ''} ${stream.title || ''}`.toLowerCase();
+  const explicit = text.match(/(\d{3,4})\s*p\b/);
+  if (explicit) return Number(explicit[1]);
+  if (/\b(?:4k|uhd|2160)\b/.test(text)) return 2160;
+  if (/\b(?:full\s*hd|fhd)\b/.test(text)) return 1080;
+  if (/\b(?:hd|720)\b/.test(text)) return 720;
+  if (/\bsd\b/.test(text)) return 480;
+  const bare = text.match(/\b(\d{3,4})\b/);
+  return bare ? Number(bare[1]) : 0;
+}
+function streamQualityScore(stream) {
+  const height = parseStreamHeight(stream);
+  const resolution = RESOLUTION_SCORES[height] ?? (height > 2160 ? 96 : height > 1080 ? 84 : height ? 60 : 35);
+  const type = String(stream.type || '').toLowerCase();
+  const source = ['hls', 'm3u8', 'application/vnd.apple.mpegurl'].includes(type) ? 95
+    : ['mp4', 'direct', 'video'].includes(type) ? 85
+    : ['embed', 'iframe', 'html'].includes(type) ? 40 : 60;
+  const language = String(stream.language || '').toLowerCase();
+  const audio = /\b(?:vf|fr)\b|truefrench|french/.test(language) ? 95
+    : /multi/.test(language) ? 85
+    : /vostfr|subtitle/.test(language) ? 75 : 55;
+  return round((45 * resolution + 10 * source + 10 * audio) / 65, 1);
+}
 
 const executions = new Map();
 const streamRows = [];
@@ -159,6 +187,10 @@ for (const [id, values] of byProvider) {
   const opportunities = values.length;
   const usable = values.filter((v) => v.count > 0 && !contradictions.has(v.k) && !transportFailures.has(v.k) && !runtimeErrors.has(v.k));
   const coverageRate = opportunities ? usable.length / opportunities : 0;
+  const providerStreamRows = streamRows.filter((row) => String(row.provider || '').toLowerCase() === id);
+  const meanStreamScore = providerStreamRows.length
+    ? round(providerStreamRows.reduce((sum, row) => sum + streamQualityScore(row.stream), 0) / providerStreamRows.length, 1)
+    : null;
   const fixtureGroups = new Map();
   for (const v of values) {
     if (!fixtureGroups.has(v.fixture)) fixtureGroups.set(v.fixture, []);
@@ -189,9 +221,10 @@ for (const [id, values] of byProvider) {
   const vf = vfSet.has(id);
   const score =
     clamp01(coverageRate) * Number(weights.catalogue_coverage || 50) +
-    clamp01(crossRate) * Number(weights.cross_platform_consistency || 25) +
-    clamp01(transportRate) * Number(weights.transport_success || 12) +
-    latencyRate * Number(weights.latency || 8) +
+    clamp01((meanStreamScore || 0) / 100) * Number(weights.mean_stream_score || 0) +
+    clamp01(crossRate) * Number(weights.cross_platform_consistency || 10) +
+    clamp01(transportRate) * Number(weights.transport_success || 10) +
+    latencyRate * Number(weights.latency || 5) +
     (vf ? Number(weights.vf_value || 3) : 0) +
     (animeSpecialist ? Number(weights.specialist_value || 2) : 0);
 
@@ -214,6 +247,8 @@ for (const [id, values] of byProvider) {
     opportunities,
     usableExecutions: usable.length,
     catalogueCoverageRate: round(coverageRate),
+    meanStreamScore,
+    streamRowCount: providerStreamRows.length,
     crossPlatformFixtures: crossEligible,
     crossPlatformHits: crossHits,
     crossPlatformFixtureRate: round(crossRate),

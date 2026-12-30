@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "mode": "quality_and_coverage_first",
-  "purpose": "Maintain 60 active Global and 60 active France providers while preserving proof quality: GitHub/WAF network rejection is inconclusive, exact-byte offline activations stay live-unverified, and only native/live replay can earn FULL OK.",
+  "purpose": "Maintain 60 active Global and 60 active France providers while preserving proof quality: GitHub/WAF network rejection is inconclusive, exact-byte offline activations stay live-unverified, and only native/live replay can earn FULL OK. Provider priority ranks total stream coverage first, then mean stream quality score, transport, latency, VF and specialist value.",
   "portfolio": {
     "normal_max_unique_active": 120,
     "hard_max_unique_active": 120,
@@ -44,9 +44,10 @@
   },
   "score_weights": {
     "catalogue_coverage": 50,
-    "cross_platform_consistency": 25,
-    "transport_success": 12,
-    "latency": 8,
+    "mean_stream_score": 20,
+    "cross_platform_consistency": 10,
+    "transport_success": 10,
+    "latency": 5,
     "vf_value": 3,
     "specialist_value": 2
   },
