@@ -6,13 +6,13 @@ by targeted native corpus runs. It adds one exact, audited timeout policy and
 one bounded failure diagnostic:
 
 * plugin POST calls get ``callTimeout = 8000 ms``;
-* the first four POST calls to ``/api/`` after a ``/subs/`` GET (one provider
-  resolution: two server attempts) get ``callTimeout = 250 ms`` so the two
-  unverifiable media-host servers are skipped without consuming the budget;
-* later POST calls to ``/api/`` get ``callTimeout = 6500 ms``, matching the
-  provider's own decrypt timeout so another server fallback can run within
-  the provider budget;
-* GET/other calls and all request/response semantics stay unchanged;
+* POST calls to ``/api/`` get ``callTimeout = 18000 ms`` so a slow valid
+  decrypt can complete within the 60 s fixture budget;
+* the first two GET calls to ``/altcha/`` after a ``/subs/`` GET (one provider
+  resolution) get ``callTimeout = 250 ms`` so the two unresolvable media-host
+  servers are skipped before their slow PoW solve, letting the provider's own
+  next-server fallback reach a verifiable HLS host;
+* other GET calls and all request/response semantics stay unchanged;
 * failed plugin fetches log only bounded enums (method, path class, host
   bucket, elapsed ms, error kind), never a URL, host, path, body or message;
 * the guard is never a human-UX, playback or production promotion authority;
@@ -32,11 +32,12 @@ RUNTIME_RELATIVE = Path(
 )
 GUARD_MARKER = "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1"
 GUARD_TIMEOUT_MS = 8000
-API_POST_TIMEOUT_MS = 6500
-FAST_FAIL_TIMEOUT_MS = 250
-FAST_FAIL_BUDGET = 4
-FAST_FAIL_PATH_PREFIX = "/api/"
-FAST_FAIL_RESET_GET_PATH_PREFIX = "/subs/"
+API_POST_TIMEOUT_MS = 18000
+API_POST_PATH_PREFIX = "/api/"
+CHALLENGE_FAST_FAIL_TIMEOUT_MS = 250
+CHALLENGE_FAST_FAIL_BUDGET = 2
+CHALLENGE_FAST_FAIL_PATH_PREFIX = "/altcha/"
+CHALLENGE_FAST_FAIL_RESET_GET_PATH_PREFIX = "/subs/"
 DIAGNOSTIC_MARKER = "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"
 
 CONST_ANCHOR = "private const val MAX_FETCH_BODY_CHARS = 1024 * 1024\n"
@@ -44,32 +45,30 @@ CONST_LINE = f"private const val POST_FETCH_TIMEOUT_MS = {GUARD_TIMEOUT_MS:_}L\n
 API_POST_CONST_LINE = (
     f"private const val POST_API_TIMEOUT_MS = {API_POST_TIMEOUT_MS:_}L\n"
 )
-FAST_FAIL_CONST_LINE = (
-    f"private const val POST_FAST_FAIL_TIMEOUT_MS = {FAST_FAIL_TIMEOUT_MS:_}L\n"
+CHALLENGE_FAST_FAIL_CONST_LINE = (
+    f"private const val CHALLENGE_FAST_FAIL_TIMEOUT_MS = {CHALLENGE_FAST_FAIL_TIMEOUT_MS:_}L\n"
 )
 FIELD_ANCHOR = "    private val gson: Gson = GsonBuilder().create()\n"
-FIELD_LINE = f"    private var tvPostFastFailRemaining = {FAST_FAIL_BUDGET}\n"
+FIELD_LINE = f"    private var tvChallengeFastFailRemaining = {CHALLENGE_FAST_FAIL_BUDGET}\n"
 CALL_ANCHOR = "            val call = client.newCall(request)\n"
 PATCH_BLOCK = (
     f"            // {GUARD_MARKER}\n"
     "            val fetchPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { \"\" }\n"
-    f"            if (method.equals(\"GET\", ignoreCase = true) && fetchPath.startsWith(\"{FAST_FAIL_RESET_GET_PATH_PREFIX}\")) {{\n"
-    f"                tvPostFastFailRemaining = {FAST_FAIL_BUDGET}\n"
+    f"            if (method.equals(\"GET\", ignoreCase = true) && fetchPath.startsWith(\"{CHALLENGE_FAST_FAIL_RESET_GET_PATH_PREFIX}\")) {{\n"
+    f"                tvChallengeFastFailRemaining = {CHALLENGE_FAST_FAIL_BUDGET}\n"
     "            }\n"
     "            val isBoundedPost = method.equals(\"POST\", ignoreCase = true)\n"
-    f"            val fastFailPost = isBoundedPost && fetchPath.startsWith(\"{FAST_FAIL_PATH_PREFIX}\") && tvPostFastFailRemaining > 0\n"
-    "            if (fastFailPost) tvPostFastFailRemaining -= 1\n"
-    "            val postTimeoutMs = when {\n"
-    "                fastFailPost -> POST_FAST_FAIL_TIMEOUT_MS\n"
-    f"                isBoundedPost && fetchPath.startsWith(\"{FAST_FAIL_PATH_PREFIX}\") -> POST_API_TIMEOUT_MS\n"
-    "                else -> POST_FETCH_TIMEOUT_MS\n"
-    "            }\n"
-    "            val boundedClient = if (isBoundedPost) {\n"
-    "                client.newBuilder()\n"
+    f"            val challengeFastFailGet = method.equals(\"GET\", ignoreCase = true) && fetchPath.startsWith(\"{CHALLENGE_FAST_FAIL_PATH_PREFIX}\") && tvChallengeFastFailRemaining > 0\n"
+    "            if (challengeFastFailGet) tvChallengeFastFailRemaining -= 1\n"
+    f"            val postTimeoutMs = if (isBoundedPost && fetchPath.startsWith(\"{API_POST_PATH_PREFIX}\")) POST_API_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS\n"
+    "            val boundedClient = when {\n"
+    "                challengeFastFailGet -> client.newBuilder()\n"
+    "                    .callTimeout(CHALLENGE_FAST_FAIL_TIMEOUT_MS, TimeUnit.MILLISECONDS)\n"
+    "                    .build()\n"
+    "                isBoundedPost -> client.newBuilder()\n"
     "                    .callTimeout(postTimeoutMs, TimeUnit.MILLISECONDS)\n"
     "                    .build()\n"
-    "            } else {\n"
-    "                client\n"
+    "                else -> client\n"
     "            }\n"
     "            val call = boundedClient.newCall(request)\n"
 )
@@ -116,8 +115,8 @@ def _validate_existing(text: str) -> None:
         raise SystemExit("native TV POST fetch guard constant is missing or duplicated")
     if text.count(API_POST_CONST_LINE) != 1:
         raise SystemExit("native TV POST fetch guard API timeout constant is missing or duplicated")
-    if text.count(FAST_FAIL_CONST_LINE) != 1:
-        raise SystemExit("native TV POST fetch guard fast-fail constant is missing or duplicated")
+    if text.count(CHALLENGE_FAST_FAIL_CONST_LINE) != 1:
+        raise SystemExit("native TV challenge fast-fail constant is missing or duplicated")
     if text.count(FIELD_LINE) != 1:
         raise SystemExit("native TV POST fetch guard fast-fail budget is missing or duplicated")
     if text.count(PATCH_BLOCK) != 1:
@@ -148,9 +147,9 @@ def apply(repo: Path) -> bool:
     if (
         GUARD_MARKER in text
         or "POST_FETCH_TIMEOUT_MS" in text
-        or "POST_FAST_FAIL_TIMEOUT_MS" in text
+        or "CHALLENGE_FAST_FAIL_TIMEOUT_MS" in text
         or "POST_API_TIMEOUT_MS" in text
-        or "tvPostFastFailRemaining" in text
+        or "tvChallengeFastFailRemaining" in text
         or "boundedClient" in text
         or DIAGNOSTIC_MARKER in text
     ):
@@ -180,7 +179,7 @@ def apply(repo: Path) -> bool:
 
     patched = text.replace(
         CONST_ANCHOR,
-        CONST_ANCHOR + CONST_LINE + API_POST_CONST_LINE + FAST_FAIL_CONST_LINE,
+        CONST_ANCHOR + CONST_LINE + API_POST_CONST_LINE + CHALLENGE_FAST_FAIL_CONST_LINE,
         1,
     )
     patched = patched.replace(FIELD_ANCHOR, FIELD_ANCHOR + FIELD_LINE, 1)
@@ -201,8 +200,8 @@ def main() -> int:
         "FIELD_NATIVE_TV_POST_FETCH_GUARD client=tv "
         f"marker={GUARD_MARKER} scope=post_only timeout_ms={GUARD_TIMEOUT_MS} "
         f"api_timeout_ms={API_POST_TIMEOUT_MS} "
-        f"fast_fail_timeout_ms={FAST_FAIL_TIMEOUT_MS} "
-        f"fast_fail_budget={FAST_FAIL_BUDGET} "
+        f"challenge_fast_fail_timeout_ms={CHALLENGE_FAST_FAIL_TIMEOUT_MS} "
+        f"challenge_fast_fail_budget={CHALLENGE_FAST_FAIL_BUDGET} "
         f"failure_diagnostic_marker={DIAGNOSTIC_MARKER} "
         f"applied={'true' if applied else 'false'} already={'false' if applied else 'true'} "
         "human_ux_proof_authority=false production_promotion_authority=false "

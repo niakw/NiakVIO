@@ -10,7 +10,7 @@ TV_WORKFLOW = ANDROID_WORKFLOW.split("\n  tv-route-reader:", 1)[1].split("\n  mo
 MOBILE_ANDROID_WORKFLOW = ANDROID_WORKFLOW.split("\n  mobile-android-reader:", 1)[1]
 ANDROID_WORKFLOWS = (TV_WORKFLOW, MOBILE_ANDROID_WORKFLOW)
 
-assert POLICY["version"] >= 17
+assert POLICY["version"] >= 18
 assert POLICY["mode"] == "human-ux-observation-only"
 
 # The bounded diagnostic runtime guard is explicitly separated from human-UX
@@ -22,11 +22,11 @@ assert diagnostic_guards["human_ux_proof_authority"] is False
 assert diagnostic_guards["production_promotion_authority"] is False
 assert len(diagnostic_guards["allowed_patches"]) == 1
 assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
-assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 6500
-assert diagnostic_guards["allowed_patches"][0]["postFastFailTimeoutMs"] == 250
-assert diagnostic_guards["allowed_patches"][0]["postFastFailBudget"] == 4
-assert diagnostic_guards["allowed_patches"][0]["postFastFailPathPrefix"] == "/api/"
-assert diagnostic_guards["allowed_patches"][0]["postFastFailResetGetPathPrefix"] == "/subs/"
+assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 18000
+assert diagnostic_guards["allowed_patches"][0]["challengeFastFailTimeoutMs"] == 250
+assert diagnostic_guards["allowed_patches"][0]["challengeFastFailBudget"] == 2
+assert diagnostic_guards["allowed_patches"][0]["challengeFastFailPathPrefix"] == "/altcha/"
+assert diagnostic_guards["allowed_patches"][0]["challengeFastFailResetGetPathPrefix"] == "/subs/"
 assert "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" in diagnostic_guards["allowed_patches"][0]["marker"]
 assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticMarker"] == "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"
 assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticAuthority"] == "bounded_diagnostic_only"
