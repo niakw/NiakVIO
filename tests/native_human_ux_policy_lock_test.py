@@ -13,6 +13,17 @@ ANDROID_WORKFLOWS = (TV_WORKFLOW, MOBILE_ANDROID_WORKFLOW)
 assert POLICY["version"] >= 6
 assert POLICY["mode"] == "human-ux-observation-only"
 
+# The bounded diagnostic runtime guard is explicitly separated from human-UX
+# acceptance and cannot authorize runtime patches for human-UX proof.
+diagnostic_guards = POLICY.get("diagnostic_runtime_guards") or {}
+assert diagnostic_guards["schema_version"] == 1
+assert diagnostic_guards["authority"] == "component_probe_diagnostic_only"
+assert diagnostic_guards["human_ux_proof_authority"] is False
+assert diagnostic_guards["production_promotion_authority"] is False
+assert len(diagnostic_guards["allowed_patches"]) == 1
+assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
+assert "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" in diagnostic_guards["allowed_patches"][0]["marker"]
+
 harness = POLICY["harness_change_control"]
 assert harness["default"] == "locked-do-not-modify"
 assert harness["change_policy"] == "only-when-faithful-observation-is-blocked"

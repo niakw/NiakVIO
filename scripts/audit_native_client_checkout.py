@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -100,6 +101,32 @@ def load_policy() -> dict:
     for key in ("allowed_checkout_changes", "allowed_gradle_additions", "forbidden_checkout_tokens"):
         if not policy.get(key):
             raise SystemExit(f"native human-UX policy missing non-empty {key}")
+    guards = policy.get("diagnostic_runtime_guards") or {}
+    if guards:
+        if int(guards.get("schema_version") or 0) != 1:
+            raise SystemExit("native diagnostic runtime guard schema is missing or invalid")
+        if guards.get("authority") != "component_probe_diagnostic_only":
+            raise SystemExit("diagnostic runtime guards must stay diagnostic-only")
+        if guards.get("human_ux_proof_authority") is not False:
+            raise SystemExit("diagnostic runtime guards cannot claim human-UX proof authority")
+        if guards.get("production_promotion_authority") is not False:
+            raise SystemExit("diagnostic runtime guards cannot claim production promotion authority")
+        patches = guards.get("allowed_patches") or []
+        if not isinstance(patches, list) or not patches:
+            raise SystemExit("diagnostic runtime guards require an explicit patch list")
+        for patch in patches:
+            if not isinstance(patch, dict):
+                raise SystemExit("diagnostic runtime guard entry must be an object")
+            for key in ("id", "client", "path", "marker"):
+                if not str(patch.get(key) or "").strip():
+                    raise SystemExit(f"diagnostic runtime guard entry missing {key}")
+            if not re.fullmatch(r"[A-Z0-9_]{8,96}", str(patch.get("marker") or "")):
+                raise SystemExit("diagnostic runtime guard marker must be an uppercase token")
+            if not str(patch.get("path") or "").endswith(".kt"):
+                raise SystemExit("diagnostic runtime guard path must be a Kotlin source")
+            timeout = patch.get("postCallTimeoutMs")
+            if not isinstance(timeout, int) or isinstance(timeout, bool) or not 1000 <= timeout <= 10000:
+                raise SystemExit("diagnostic runtime guard timeout must be bounded to 1-10 seconds")
     return policy
 
 
@@ -142,6 +169,58 @@ def _path_allowed(client: str, path: str) -> bool:
     return any(path == prefix or path.startswith(prefix) for prefix in ALLOWED_PREFIXES[client])
 
 
+DIAGNOSTIC_GUARDS = POLICY.get("diagnostic_runtime_guards") or {}
+DIAGNOSTIC_GUARD_BY_PATH = {
+    (str(row.get("client") or "").strip().lower(), str(row.get("path") or "").strip()): row
+    for row in (DIAGNOSTIC_GUARDS.get("allowed_patches") or [])
+    if isinstance(row, dict)
+}
+
+
+def _diagnostic_guard_spec(client: str, path: str) -> dict | None:
+    return DIAGNOSTIC_GUARD_BY_PATH.get((client, path))
+
+
+def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
+    diff = _run(repo, "diff", "HEAD", "--no-ext-diff", "--unified=0", "--", relative)
+    if not diff.strip():
+        raise SystemExit(f"diagnostic runtime guard path is not tracked or unchanged: {relative}")
+    added: list[str] = []
+    removed: list[str] = []
+    for line in diff.splitlines():
+        if line.startswith("+++") or line.startswith("---"):
+            continue
+        if line.startswith("+"):
+            added.append(line[1:].strip())
+        elif line.startswith("-"):
+            removed.append(line[1:].strip())
+    timeout = int(spec["postCallTimeoutMs"])
+    marker = str(spec["marker"])
+    expected_added = sorted([
+        f"private const val POST_FETCH_TIMEOUT_MS = {timeout:_}L",
+        f"// {marker}",
+        'val boundedClient = if (method.equals("POST", ignoreCase = true)) {',
+        "client.newBuilder()",
+        ".callTimeout(POST_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)",
+        ".build()",
+        "} else {",
+        "client",
+        "}",
+        "val call = boundedClient.newCall(request)",
+    ])
+    expected_removed = ["val call = client.newCall(request)"]
+    if sorted(added) != expected_added or sorted(removed) != expected_removed:
+        raise SystemExit(
+            "native human-UX lab diagnostic runtime guard diff is not the exact policy patch: "
+            + relative
+        )
+    content = _read_changed_file(repo, relative)
+    if content.count(f"// {marker}") != 1:
+        raise SystemExit("diagnostic runtime guard marker missing from patched runtime")
+    if content.count("val call = client.newCall(request)") != 0:
+        raise SystemExit("diagnostic runtime guard left the original unbounded call")
+
+
 def _audit_gradle_diff(client: str, diff: str) -> None:
     allowed = set(ALLOWED_GRADLE_ADDITIONS.get(client, ()))
     for line in diff.splitlines():
@@ -180,7 +259,15 @@ def audit_checkout(repo: Path, client: str) -> None:
         raise SystemExit(f"native client checkout is not a git repository: {repo}")
 
     paths = _status_paths(repo)
-    forbidden_paths = [path for path in paths if not _path_allowed(client, path)]
+    guarded_paths: list[str] = []
+    forbidden_paths: list[str] = []
+    for path in paths:
+        guard = _diagnostic_guard_spec(client, path)
+        if guard is not None:
+            _audit_diagnostic_guard_diff(repo, path, guard)
+            guarded_paths.append(path)
+        elif not _path_allowed(client, path):
+            forbidden_paths.append(path)
     if forbidden_paths:
         raise SystemExit(
             "native human-UX lab mutated runtime-owned path(s): " + ", ".join(forbidden_paths[:20])
@@ -209,7 +296,9 @@ def audit_checkout(repo: Path, client: str) -> None:
     print(
         f"FIELD_NATIVE_CHECKOUT_AUDIT client={client} changed_paths={len(paths)} "
         f"policy_version={POLICY.get('version')} persistent_profile=true "
-        f"known_blockers={blocker_count} runtime_mutation=false status=ok"
+        f"known_blockers={blocker_count} "
+        f"runtime_mutation={'true' if guarded_paths else 'false'} "
+        f"diagnostic_runtime_guards={len(guarded_paths)} status=ok"
     )
 
 

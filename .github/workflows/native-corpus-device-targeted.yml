@@ -453,7 +453,8 @@ jobs:
           python3 niakvio/tests/native_target_fixture_selection_test.py
           python3 niakvio/tests/native_node_witness_schedule_test.py
           python3 niakvio/tests/native_evidence_codegen_pipeline_test.py
-          echo "FIELD_NATIVE_TV_FAST_PREFLIGHT sidecar_syntax=valid generated_code_contract=valid compilation_attempt=not_started"
+          python3 niakvio/tests/native_tv_post_fetch_timeout_guard_test.py
+          echo "FIELD_NATIVE_TV_FAST_PREFLIGHT sidecar_syntax=valid generated_code_contract=valid runtime_guard_contract=valid compilation_attempt=not_started"
 
       - name: Set up Python for native candidate rematerialization
         if: ${{ matrix.candidateRematerialize == true }}
@@ -544,6 +545,13 @@ jobs:
           [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{64}$ ]]
           echo "NIAKVIO_NATIVE_CANDIDATE_SHA256=$CANDIDATE_SHA" >> "$GITHUB_ENV"
           echo "FIELD_NATIVE_CANDIDATE_ORACLE_SELECTED sha256=$CANDIDATE_SHA client=tv oracle=official_plugin_manager_staged_bytes production_playback_authority=false"
+
+      - name: Apply bounded native TV POST fetch timeout guard
+        if: ${{ matrix.device == 'tv' && matrix.provider == 'meowtv' && matrix.candidateRematerialize != true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 niakvio/scripts/apply_native_tv_post_fetch_timeout_guard.py nuvio-tv
 
       - name: Set up Gradle runtime
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c

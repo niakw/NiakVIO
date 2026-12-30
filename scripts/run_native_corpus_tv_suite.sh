@@ -292,6 +292,10 @@ for fixture in "${FIXTURES[@]}"; do
   fi
 
   RUNTIME_STATUS=0
+  RUNTIME_GUARD_ACTIVE=false
+  if grep -Fq "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" "${TV_ROOT:-}/app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt" 2>/dev/null; then
+    RUNTIME_GUARD_ACTIVE=true
+  fi
   # NiakVIO targeted corpus runs must execute ONLY the generated instrumentation
   # class. The official upstream APK also ships unrelated stress/network tests;
   # running all tests can consume the whole route budget before our evidence.
@@ -300,7 +304,7 @@ for fixture in "${FIXTURES[@]}"; do
   if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" && "$TARGET_PROVIDER" != "declared-type" ]]; then
     GRADLE_TEST_CLASS_ARGS=("-Pandroid.testInstrumentationRunnerArguments.class=com.nuvio.tv.core.plugin.NiakvioNativeCorpusTvTest")
   fi
-  echo "FIELD_NATIVE_TV_INSTRUMENTATION_SCOPE class_only=$([[ ${#GRADLE_TEST_CLASS_ARGS[@]} -gt 0 ]] && echo true || echo false) official_client_unmodified=true full_niakvio_test_class=true"
+  echo "FIELD_NATIVE_TV_INSTRUMENTATION_SCOPE class_only=$([[ ${#GRADLE_TEST_CLASS_ARGS[@]} -gt 0 ]] && echo true || echo false) official_client_unmodified=$([[ "${RUNTIME_GUARD_ACTIVE:-false}" = true ]] && echo false || echo true) diagnostic_post_fetch_timeout_guard=${RUNTIME_GUARD_ACTIVE:-false} full_niakvio_test_class=true"
   timeout --signal=TERM --kill-after=2m "${ROUTE_TIMEOUT_MINUTES}m" "$TV_ROOT/gradlew" -p "$TV_ROOT" :app:connectedFullDebugAndroidTest "${GRADLE_TEST_CLASS_ARGS[@]}" --console=plain --max-workers=1 2>&1 | tee "$GRADLE_LOG"
   RUNTIME_STATUS=${PIPESTATUS[0]}
   if [[ "$RUNTIME_STATUS" -eq 124 || "$RUNTIME_STATUS" -eq 137 ]]; then

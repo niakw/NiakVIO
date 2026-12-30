@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "mode": "human-ux-observation-only",
   "purpose": "Native labs reproduce the real Nuvio user path and observe launch, stream selection, player opening and playback failures without repairing Nuvio, the OS or the lab environment to improve outcomes.",
   "immutable_principles": [
@@ -290,6 +290,26 @@
       ]
     }
   },
+  "diagnostic_runtime_guards": {
+    "schema_version": 1,
+    "authority": "component_probe_diagnostic_only",
+    "human_ux_proof_authority": false,
+    "production_promotion_authority": false,
+    "scope": "isolated official NuvioTV lab checkout only; discard after the diagnostic run",
+    "rule": "Only the exact policy-listed bounded POST fetch timeout guard may be applied by its dedicated script and validated by the exact-diff checkout audit. It is diagnostic runtime evidence only: never human-UX acceptance, playback proof, production promotion or provider mutation authority.",
+    "allowed_patches": [
+      {
+        "id": "tv-post-fetch-bounded-timeout-v1",
+        "client": "tv",
+        "path": "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt",
+        "marker": "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1",
+        "postCallTimeoutMs": 8000,
+        "applies_to_method": "POST",
+        "scope": "targeted meowtv TV diagnostic corpus only",
+        "purpose": "Bound a hung plugin POST fetch so one slow decrypt request cannot consume the whole provider budget; other methods, provider bytes and the identity gate remain unchanged."
+      }
+    ]
+  },
   "allowed_checkout_changes": {
     "mobile": [
       "composeApp/build.gradle.kts",
@@ -343,7 +363,8 @@
     "use a debug signing configuration when hosted CI cannot access an official release signing key",
     "stage NiakVIO provider bundles as diagnostic test assets",
     "add test code that invokes production Nuvio entry points only as component diagnostics, never as human-UX acceptance proof",
-    "restore the exact pre-Tailscale hosted-runner DNS/search-domain policy after an action-owned mutation, solely to preserve the pre-diagnostic network semantics"
+    "restore the exact pre-Tailscale hosted-runner DNS/search-domain policy after an action-owned mutation, solely to preserve the pre-diagnostic network semantics",
+    "apply the exact policy-listed diagnostic TV POST fetch timeout guard through its dedicated script and exact-diff audit in the isolated lab checkout only, never with human-UX, playback or production authority"
   ],
   "forbidden_checkout_tokens": [
     "android.permission.INTERNET",
@@ -367,7 +388,7 @@
   "forbidden_behaviors": [
     "edit any production AndroidManifest.xml",
     "grant network or cleartext capabilities",
-    "change DNS, proxy, headers, redirects, cache policy or HTTP semantics, except exact restoration of the pre-Tailscale hosted-runner DNS/search-domain policy after an action-owned mutation",
+    "change DNS, proxy, headers, redirects, cache policy or HTTP semantics, except exact restoration of the pre-Tailscale hosted-runner DNS/search-domain policy after an action-owned mutation and the exact policy-listed diagnostic TV POST fetch timeout guard in diagnostic_runtime_guards",
     "replace or wrap the production player with a friendlier lab player",
     "change decoder or playback settings to obtain a green result",
     "clear or rewrite the real user profile, plugin state or cache to hide failures",

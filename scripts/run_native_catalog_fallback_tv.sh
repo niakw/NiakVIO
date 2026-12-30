@@ -84,13 +84,17 @@ if [[ "$TARGETED" == true ]]; then
   LIVE_EXPORT_PID=$!
 fi
 RUNTIME_STATUS=0
+RUNTIME_GUARD_ACTIVE=false
+if grep -Fq "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" "${TV_ROOT:-}/app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt" 2>/dev/null; then
+  RUNTIME_GUARD_ACTIVE=true
+fi
 # A confirmed single-provider fallback must not execute unrelated
 # official Android instrumentation benchmarks/stress tests.
 GRADLE_TEST_CLASS_ARGS=()
 if [[ "$TARGETED" == true ]]; then
   GRADLE_TEST_CLASS_ARGS=("-Pandroid.testInstrumentationRunnerArguments.class=com.nuvio.tv.core.plugin.NiakvioNativeCorpusTvTest")
 fi
-echo "FIELD_NATIVE_TV_INSTRUMENTATION_SCOPE class_only=$([[ ${#GRADLE_TEST_CLASS_ARGS[@]} -gt 0 ]] && echo true || echo false) official_client_unmodified=true full_niakvio_test_class=true"
+echo "FIELD_NATIVE_TV_INSTRUMENTATION_SCOPE class_only=$([[ ${#GRADLE_TEST_CLASS_ARGS[@]} -gt 0 ]] && echo true || echo false) official_client_unmodified=$([[ "${RUNTIME_GUARD_ACTIVE:-false}" = true ]] && echo false || echo true) diagnostic_post_fetch_timeout_guard=${RUNTIME_GUARD_ACTIVE:-false} full_niakvio_test_class=true"
 timeout --signal=TERM --kill-after=2m "${ROUTE_TIMEOUT_MINUTES}m" "$TV_ROOT/gradlew" -p "$TV_ROOT" :app:connectedFullDebugAndroidTest "${GRADLE_TEST_CLASS_ARGS[@]}" --console=plain --max-workers=1 2>&1 | tee "$GRADLE_LOG"
 RUNTIME_STATUS=${PIPESTATUS[0]}
 sleep 1
