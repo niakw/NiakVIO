@@ -39,6 +39,11 @@ FALLBACK_WEIGHTS = {
     "specialist_value": 2,
 }
 
+# Scoring placeholder only. This value must never be reported as a measured
+# stream score: it is used when census coverage exists without native TV rows.
+PROVISIONAL_STREAM_SCORE = 35.0
+MEAN_STREAM_SCORE_SOURCES = ("native_tv", "provisional_fallback", "unavailable")
+
 
 def canonical(value: Any) -> str:
     return str(value or "").strip().casefold().replace("_", "-")
@@ -185,12 +190,18 @@ def score_providers(
         cross = sum(cross_values) / len(cross_values) if cross_values else 0.0
         if native_score is not None:
             mean_score = native_score
+            mean_score_source = "native_tv"
+            mean_score_provisional = False
         elif coverage > 0:
-            # Streams were observed without per-row native quality evidence.
-            # Use the runtime default video score for unknown quality (35/100).
-            mean_score = 35.0
+            # Provisional scoring placeholder for providers with streams but no
+            # native TV per-row quality evidence. Never present it as measured.
+            mean_score = PROVISIONAL_STREAM_SCORE
+            mean_score_source = "provisional_fallback"
+            mean_score_provisional = True
         else:
             mean_score = 0.0
+            mean_score_source = "unavailable"
+            mean_score_provisional = False
         transport = native_transport if native_transport is not None else (1.0 if coverage > 0 else 0.0)
         if native_duration is not None and native_duration > 0:
             duration_ms = native_duration
@@ -218,7 +229,10 @@ def score_providers(
             "enabled": scraper.get("enabled") is not False,
             "priorityScore": round(score, 2),
             "coverageRate": round(coverage, 4),
-            "meanStreamScore": None if (native_score is None and mean_score == 0.0) else round(mean_score, 1),
+            "meanStreamScore": round(native_score, 1) if native_score is not None else None,
+            "meanStreamScoreSource": mean_score_source,
+            "meanStreamScoreProvisional": mean_score_provisional,
+            "meanStreamScoreFallbackValue": PROVISIONAL_STREAM_SCORE if mean_score_provisional else None,
             "crossPlatformConsistency": round(cross, 4),
             "transportSuccessRate": round(transport, 4),
             "averageDurationMs": None if duration_ms is None else round(duration_ms),
@@ -228,6 +242,7 @@ def score_providers(
                 "nativeTv": native_evidence,
                 "nativeOpportunities": int(native.get("opportunities") or 0) if native_evidence else 0,
                 "nativeMeanStreamScore": native_score,
+                "nativeStreamRows": int(native.get("streamRowCount") or 0) if native_evidence else 0,
                 "nativeCrossPlatformFixtures": int(native.get("crossPlatformFixtures") or 0) if native_evidence else 0,
                 "censusSamples": int(census_row.get("samples") or 0),
                 "censusPositiveSamples": int(census_row.get("positive") or 0),
@@ -367,6 +382,21 @@ def main(argv: list[str] | None = None) -> int:
             "portfolio": args.portfolio.name if args.portfolio else None,
             "censusMerged": args.census_merged.name if args.census_merged else None,
             "censusStatus": args.census_status.name if args.census_status.is_file() else None,
+        },
+        "meanStreamScorePolicy": {
+            "measuredSource": "native_tv",
+            "measuredField": "meanStreamScore",
+            "provisionalSource": "provisional_fallback",
+            "provisionalFallbackValue": PROVISIONAL_STREAM_SCORE,
+            "rule": "meanStreamScore is null unless native TV stream rows were measured; fallback values are scoring placeholders only",
+        },
+        "provisional": {
+            "meanStreamScoreFallbackProviders": sum(
+                1 for row in ranked if row.get("meanStreamScoreSource") == "provisional_fallback"
+            ),
+            "measuredNativeMeanStreamScoreProviders": sum(
+                1 for row in ranked if row.get("meanStreamScoreSource") == "native_tv"
+            ),
         },
         "order": {"general": general_order, "vf": vf_order},
         "providers": ranked_sorted,

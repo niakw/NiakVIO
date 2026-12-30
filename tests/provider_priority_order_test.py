@@ -74,6 +74,10 @@ assert by_id["alpha"]["priorityScore"] > by_id["beta"]["priorityScore"], by_id
 assert by_id["gamma"]["priorityScore"] > by_id["alpha"]["priorityScore"], by_id
 assert by_id["alpha"]["crossPlatformConsistency"] == 1.0, by_id["alpha"]
 assert by_id["alpha"]["priorityScore"] <= 100, by_id["alpha"]
+assert by_id["alpha"]["meanStreamScore"] == 70.0, by_id["alpha"]
+assert by_id["alpha"]["meanStreamScoreSource"] == "native_tv", by_id["alpha"]
+assert by_id["alpha"]["meanStreamScoreProvisional"] is False, by_id["alpha"]
+assert by_id["alpha"]["meanStreamScoreFallbackValue"] is None, by_id["alpha"]
 general_order = order.order_projection(["beta", "alpha"], by_id)
 assert general_order == ["alpha", "beta"], general_order
 
@@ -124,10 +128,18 @@ fallback_catalog = {
 }
 _, fallback = order.score_providers(fallback_catalog, None, status, census, POLICY)
 assert fallback["zeta"]["coverageRate"] == round(2 / 3, 4), fallback["zeta"]
-assert fallback["zeta"]["meanStreamScore"] == 35.0, fallback["zeta"]
+assert fallback["zeta"]["meanStreamScore"] is None, fallback["zeta"]
+assert fallback["zeta"]["meanStreamScoreSource"] == "provisional_fallback", fallback["zeta"]
+assert fallback["zeta"]["meanStreamScoreProvisional"] is True, fallback["zeta"]
+assert fallback["zeta"]["meanStreamScoreFallbackValue"] == 35.0, fallback["zeta"]
 assert fallback["zeta"]["crossPlatformConsistency"] == 1.0, fallback["zeta"]
 assert fallback["mixed"]["crossPlatformConsistency"] == 0.5, fallback["mixed"]
+assert fallback["mixed"]["meanStreamScore"] is None, fallback["mixed"]
+assert fallback["mixed"]["meanStreamScoreSource"] == "provisional_fallback", fallback["mixed"]
 assert fallback["dead"]["meanStreamScore"] is None, fallback["dead"]
+assert fallback["dead"]["meanStreamScoreSource"] == "unavailable", fallback["dead"]
+assert fallback["dead"]["meanStreamScoreProvisional"] is False, fallback["dead"]
+assert fallback["dead"]["meanStreamScoreFallbackValue"] is None, fallback["dead"]
 assert fallback["zeta"]["priorityScore"] > fallback["dead"]["priorityScore"], fallback
 assert by_id["alpha"]["crossPlatformConsistency"] == 1.0, by_id["alpha"]
 
