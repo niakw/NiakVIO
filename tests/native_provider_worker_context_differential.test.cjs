@@ -245,6 +245,7 @@ console.log('Native identity sidecar exact source FD and snapshot race contract 
   const acceptedAttempt=classifyProviderAttempt({ok:true,streams:[streams[1]],network_observations:[hlsObs]});
   assert.equal(acceptedAttempt.acceptedHls2xx,true);
   assert.equal(acceptedAttempt.retryable,false);
+  assert.deepEqual(acceptedAttempt.succeededHostKeys,[hostHash('good.example.test')]);
   assert.deepEqual(resolveRetryBudget(60000),
     {attemptBudgetMs:60000,totalBudgetMs:120000,maxAttempts:PROVIDER_ATTEMPT_MAX});
   assert.equal(resolveRetryBudget(25000).totalBudgetMs,50000);
@@ -264,6 +265,40 @@ console.log('Native identity sidecar exact source FD and snapshot race contract 
   assert.equal(earlyStop.hostHealthSummary.tracked,1);
   assert(!JSON.stringify({log:retryDiagnostic(earlyStop),health:earlyStop.hostHealthSummary})
     .includes('cdn2.example.test'));
+  let mixedCalls=0;
+  const mixedHosts=runProviderAttempts(()=>{
+    mixedCalls++;
+    if(mixedCalls===1)return {worker:{ok:true,streams:[],network_observations:[{
+      stage:'player',status:null,host:'decrypt.example.test',
+      path_pattern:'/api/dec-meowtv',infrastructure:false,
+    }]},durationMs:10};
+    if(mixedCalls===2)return {worker:{ok:true,streams:[],network_observations:[
+      {stage:'challenge',status:403,host:'decrypt.example.test',
+        path_pattern:'/api/dec-meowtv',infrastructure:false},
+      {stage:'player',status:503,host:'other.example.test',
+        path_pattern:'/api/dec-meowtv',infrastructure:false},
+    ]},durationMs:10};
+    return {worker:{ok:true,streams:[],network_observations:[{
+      stage:'player',status:503,host:'third.example.test',
+      path_pattern:'/api/dec-meowtv',infrastructure:false,
+    }]},durationMs:10};
+  },{providerBudgetMs:60000,hostHealth:createHostHealthMemory()});
+  assert.equal(mixedCalls,3);
+  assert.equal(mixedHosts.attempts,3);
+  assert.equal(mixedHosts.stopReason,'max_attempts');
+  const successMemory=createHostHealthMemory();
+  successMemory.recordFailure('recovered.example.test');
+  const successRun=runProviderAttempts(()=>({worker:{ok:true,streams:[],network_observations:[
+    {stage:'challenge',status:200,host:'recovered.example.test',
+      path_pattern:'/api/challenge',infrastructure:false},
+    {stage:'player',status:503,host:'failed.example.test',
+      path_pattern:'/api/dec-meowtv',infrastructure:false},
+  ]},durationMs:10}),{providerBudgetMs:60000,hostHealth:successMemory,maxAttempts:1});
+  assert.equal(successRun.stopReason,'max_attempts');
+  assert.equal(successMemory.isUnhealthy('recovered.example.test'),false);
+  assert.equal(successMemory.isUnhealthy('failed.example.test'),true);
+  assert.deepEqual(successRun.hostHealthSummary,
+    {tracked:2,healthy:1,unhealthy:1,capacity:HOST_HEALTH_MAX_ENTRIES});
   let recoveredCalls=0;
   const recovered=runProviderAttempts(()=>{
     recoveredCalls++;

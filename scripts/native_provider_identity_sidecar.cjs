@@ -404,10 +404,11 @@ function classifyProviderAttempt(worker){
     &&row.infrastructure!==true&&row.synthetic_fixture_fallback!==true);
   const failedObservations=sourceObservations.filter(isRetryableTransportObservation);
   const failedHostKeys=[...new Set(failedObservations.map(row=>hostHash(row.host)).filter(Boolean))];
-  const observedHostKeys=[...new Set([
-    ...sourceObservations.map(row=>hostHash(row.host)),
-    ...streams.map(stream=>hostHash(stream?.url)),
-  ].filter(Boolean))];
+  const succeededHostKeys=[...new Set(sourceObservations
+    .filter(row=>Number.isInteger(row.status)&&row.status>=200&&row.status<300)
+    .map(row=>hostHash(row.host))
+    .concat(acceptedHlsStream?[hostHash(acceptedHlsStream.url)]:[])
+    .filter(Boolean))];
   const workerTimedOut=worker?.timed_out===true;
   const zeroStreams=streams.length===0;
   const onlyUnacceptedHls=streams.length>0&&hlsStreamCount===streams.length&&!acceptedHlsStream;
@@ -421,7 +422,7 @@ function classifyProviderAttempt(worker){
     transportObservationCount:sourceObservations.length,
     transportFailureCount:failedObservations.length,
     failedHostKeys,
-    observedHostKeys,
+    succeededHostKeys,
     workerTimedOut,
     hasStreams:streams.length>0,
     transportFailure,
@@ -441,9 +442,10 @@ function resolveRetryBudget(providerBudgetMs){
 function runProviderAttempts(runAttempt,options={}){
   // Retry the exact same provider snapshot/context under a bounded attempt and
   // wall-clock cap. Retry only transport-shaped zero-stream outcomes (any
-  // provider phase timeout/5xx, including decrypt) and stop early when a retry
-  // lands on an already unhealthy hashed host. The accepted outcome is the
-  // first provider-ordered HLS 2xx.
+  // provider phase timeout/5xx, including decrypt) and stop early only when a
+  // host that failed in this attempt is already unhealthy. Record every
+  // observed 2xx host as healthy. The accepted outcome is the first
+  // provider-ordered HLS 2xx.
   const providerBudgetMs=Number.isInteger(options.providerBudgetMs)
     ?options.providerBudgetMs:PROVIDER_BUDGET_DEFAULT_MS;
   const retryBudget=resolveRetryBudget(providerBudgetMs);
@@ -470,7 +472,8 @@ function runProviderAttempts(runAttempt,options={}){
     lastRun=run||{worker:timeoutWorkerResult(providerBudgetMs),durationMs:null};
     const analysis=classifyProviderAttempt(lastRun.worker);
     acceptedHls2xx=analysis.acceptedHls2xx;
-    const previouslyUnhealthyHost=analysis.observedHostKeys.some(key=>hostHealth.isUnhealthy(key));
+    const previouslyUnhealthyHost=analysis.failedHostKeys.some(key=>hostHealth.isUnhealthy(key));
+    for(const key of analysis.succeededHostKeys)hostHealth.recordSuccess(key);
     if(analysis.acceptedHls2xx){
       hostHealth.recordSuccess(hostHash(analysis.acceptedHlsStream?.url));
     }else{
