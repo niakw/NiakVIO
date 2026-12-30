@@ -30,6 +30,7 @@ assert PATCH["client"] == "tv"
 assert PATCH["path"] == "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt"
 assert PATCH["marker"] == guard.GUARD_MARKER
 assert PATCH["postCallTimeoutMs"] == guard.GUARD_TIMEOUT_MS == 8000
+assert PATCH["postApiCallTimeoutMs"] == guard.API_POST_TIMEOUT_MS == 18000
 assert PATCH["postFastFailTimeoutMs"] == guard.FAST_FAIL_TIMEOUT_MS == 1000
 assert PATCH["postFastFailBudget"] == guard.FAST_FAIL_BUDGET == 2
 assert PATCH["postFastFailPathPrefix"] == guard.FAST_FAIL_PATH_PREFIX == "/api/"
@@ -98,9 +99,13 @@ with tempfile.TemporaryDirectory() as raw:
     assert 'fetchPath.startsWith("/subs/")' in patched
     assert "private var tvPostFastFailRemaining = 2" in patched
     assert "if (fastFailPost) tvPostFastFailRemaining -= 1" in patched
-    assert "val postTimeoutMs = if (fastFailPost) POST_FAST_FAIL_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS" in patched
+    assert "val postTimeoutMs = when {" in patched
+    assert "fastFailPost -> POST_FAST_FAIL_TIMEOUT_MS" in patched
+    assert 'isBoundedPost && fetchPath.startsWith("/api/") -> POST_API_TIMEOUT_MS' in patched
+    assert "else -> POST_FETCH_TIMEOUT_MS" in patched
     assert "val call = client.newCall(request)" not in patched
     assert "private const val POST_FETCH_TIMEOUT_MS = 8_000L" in patched
+    assert "private const val POST_API_TIMEOUT_MS = 18_000L" in patched
     assert "private const val POST_FAST_FAIL_TIMEOUT_MS = 1_000L" in patched
     assert patched.count("NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1") == 1
     assert 'method=$diagnosticMethod path_class=$diagnosticPathClass' in patched
@@ -144,6 +149,15 @@ with tempfile.TemporaryDirectory() as raw:
         assert "exact policy patch" in str(error), error
     else:
         raise AssertionError("changed timeout accepted by checkout audit")
+    runtime.write_text(patched, encoding="utf-8")
+
+    runtime.write_text(patched.replace("18_000L", "30_000L"), encoding="utf-8")
+    try:
+        audit_checkout(repo, "tv")
+    except SystemExit as error:
+        assert "exact policy patch" in str(error), error
+    else:
+        raise AssertionError("changed API timeout accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
     runtime.write_text(patched.replace("1_000L", "9_000L"), encoding="utf-8")
@@ -200,7 +214,7 @@ with tempfile.TemporaryDirectory() as raw:
 
 print(
     "native TV POST fetch timeout guard contract passed: "
-    "post_only=true timeout_ms=8000 fast_fail_timeout_ms=1000 fast_fail_budget=2 "
+    "post_only=true timeout_ms=8000 api_timeout_ms=18000 fast_fail_timeout_ms=1000 fast_fail_budget=2 "
     "exact_diff_required=true "
     "human_ux_proof_authority=false production_promotion_authority=false"
 )

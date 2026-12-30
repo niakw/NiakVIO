@@ -127,6 +127,10 @@ def load_policy() -> dict:
             timeout = patch.get("postCallTimeoutMs")
             if not isinstance(timeout, int) or isinstance(timeout, bool) or not 1000 <= timeout <= 10000:
                 raise SystemExit("diagnostic runtime guard timeout must be bounded to 1-10 seconds")
+            api_timeout = patch.get("postApiCallTimeoutMs")
+            if (not isinstance(api_timeout, int) or isinstance(api_timeout, bool)
+                    or not 1000 <= api_timeout <= 20000):
+                raise SystemExit("diagnostic runtime guard API timeout must be bounded to 1-20 seconds")
             fast_fail_timeout = patch.get("postFastFailTimeoutMs")
             if (not isinstance(fast_fail_timeout, int) or isinstance(fast_fail_timeout, bool)
                     or not 1000 <= fast_fail_timeout <= 10000):
@@ -207,6 +211,7 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
         elif line.startswith("-"):
             removed.append(line[1:].strip())
     timeout = int(spec["postCallTimeoutMs"])
+    api_timeout = int(spec["postApiCallTimeoutMs"])
     fast_fail_timeout = int(spec["postFastFailTimeoutMs"])
     fast_fail_budget = int(spec["postFastFailBudget"])
     fast_fail_prefix = str(spec["postFastFailPathPrefix"])
@@ -217,6 +222,7 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
         raise SystemExit("diagnostic runtime guard failure marker is missing or invalid")
     expected_added = sorted([
         f"private const val POST_FETCH_TIMEOUT_MS = {timeout:_}L",
+        f"private const val POST_API_TIMEOUT_MS = {api_timeout:_}L",
         f"private const val POST_FAST_FAIL_TIMEOUT_MS = {fast_fail_timeout:_}L",
         f"private var tvPostFastFailRemaining = {fast_fail_budget}",
         f"// {marker}",
@@ -227,7 +233,11 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
         'val isBoundedPost = method.equals("POST", ignoreCase = true)',
         f'val fastFailPost = isBoundedPost && fetchPath.startsWith("{fast_fail_prefix}") && tvPostFastFailRemaining > 0',
         "if (fastFailPost) tvPostFastFailRemaining -= 1",
-        "val postTimeoutMs = if (fastFailPost) POST_FAST_FAIL_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS",
+        "val postTimeoutMs = when {",
+        "fastFailPost -> POST_FAST_FAIL_TIMEOUT_MS",
+        f'isBoundedPost && fetchPath.startsWith("{fast_fail_prefix}") -> POST_API_TIMEOUT_MS',
+        "else -> POST_FETCH_TIMEOUT_MS",
+        "}",
         "val boundedClient = if (isBoundedPost) {",
         "client.newBuilder()",
         ".callTimeout(postTimeoutMs, TimeUnit.MILLISECONDS)",
