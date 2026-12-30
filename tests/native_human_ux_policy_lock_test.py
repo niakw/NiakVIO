@@ -10,7 +10,7 @@ TV_WORKFLOW = ANDROID_WORKFLOW.split("\n  tv-route-reader:", 1)[1].split("\n  mo
 MOBILE_ANDROID_WORKFLOW = ANDROID_WORKFLOW.split("\n  mobile-android-reader:", 1)[1]
 ANDROID_WORKFLOWS = (TV_WORKFLOW, MOBILE_ANDROID_WORKFLOW)
 
-assert POLICY["version"] >= 18
+assert POLICY["version"] >= 19
 assert POLICY["mode"] == "human-ux-observation-only"
 
 # The bounded diagnostic runtime guard is explicitly separated from human-UX
@@ -23,7 +23,7 @@ assert diagnostic_guards["production_promotion_authority"] is False
 assert len(diagnostic_guards["allowed_patches"]) == 1
 assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
 assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 18000
-assert diagnostic_guards["allowed_patches"][0]["challengeFastFailTimeoutMs"] == 250
+assert diagnostic_guards["allowed_patches"][0]["challengeFastFailTimeoutMs"] == 10
 assert diagnostic_guards["allowed_patches"][0]["challengeFastFailBudget"] == 2
 assert diagnostic_guards["allowed_patches"][0]["challengeFastFailPathPrefix"] == "/altcha/"
 assert diagnostic_guards["allowed_patches"][0]["challengeFastFailResetGetPathPrefix"] == "/subs/"

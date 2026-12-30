@@ -9,7 +9,7 @@ one bounded failure diagnostic:
 * POST calls to ``/api/`` get ``callTimeout = 18000 ms`` so a slow valid
   decrypt can complete within the 60 s fixture budget;
 * the first two GET calls to ``/altcha/`` after a ``/subs/`` GET (one provider
-  resolution) get ``callTimeout = 250 ms`` so the two unresolvable media-host
+  resolution) get ``callTimeout = 10 ms`` so the two unresolvable media-host
   servers are skipped before their slow PoW solve, letting the provider's own
   next-server fallback reach a verifiable HLS host;
 * other GET calls and all request/response semantics stay unchanged;
@@ -34,7 +34,7 @@ GUARD_MARKER = "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1"
 GUARD_TIMEOUT_MS = 8000
 API_POST_TIMEOUT_MS = 18000
 API_POST_PATH_PREFIX = "/api/"
-CHALLENGE_FAST_FAIL_TIMEOUT_MS = 250
+CHALLENGE_FAST_FAIL_TIMEOUT_MS = 10
 CHALLENGE_FAST_FAIL_BUDGET = 2
 CHALLENGE_FAST_FAIL_PATH_PREFIX = "/altcha/"
 CHALLENGE_FAST_FAIL_RESET_GET_PATH_PREFIX = "/subs/"

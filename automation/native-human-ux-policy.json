@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "mode": "human-ux-observation-only",
   "purpose": "Native labs reproduce the real Nuvio user path and observe launch, stream selection, player opening and playback failures without repairing Nuvio, the OS or the lab environment to improve outcomes.",
   "immutable_principles": [
@@ -314,13 +314,13 @@
         "failureDiagnosticAuthority": "bounded_diagnostic_only",
         "postCallTimeoutMs": 8000,
         "postApiCallTimeoutMs": 18000,
-        "challengeFastFailTimeoutMs": 250,
+        "challengeFastFailTimeoutMs": 10,
         "challengeFastFailBudget": 2,
         "challengeFastFailPathPrefix": "/altcha/",
         "challengeFastFailResetGetPathPrefix": "/subs/",
         "applies_to_method": "POST",
         "scope": "targeted meowtv TV diagnostic corpus only",
-        "purpose": "Bound hung plugin POST fetches to 8000 ms and allow /api/ POSTs 18000 ms so a slow valid decrypt can complete. Bound the first two GETs to /altcha/ after each /subs/ GET (one provider resolution) to 250 ms so the two servers whose HLS media host cannot be verified are skipped before their slow PoW solve, letting the provider's own next-server fallback reach a verifiable host within the 60 s fixture budget. Record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages. Other GETs, provider bytes and the identity gate remain unchanged."
+        "purpose": "Bound hung plugin POST fetches to 8000 ms and allow /api/ POSTs 18000 ms so a slow valid decrypt can complete. Bound the first two GETs to /altcha/ after each /subs/ GET (one provider resolution) to 10 ms so the two servers whose HLS media host cannot be verified are skipped before their slow PoW solve, letting the provider's own next-server fallback reach a verifiable host within the 60 s fixture budget. Record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages. Other GETs, provider bytes and the identity gate remain unchanged."
       }
     ]
   },

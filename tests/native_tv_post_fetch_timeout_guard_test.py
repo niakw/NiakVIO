@@ -31,7 +31,7 @@ assert PATCH["path"] == "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntim
 assert PATCH["marker"] == guard.GUARD_MARKER
 assert PATCH["postCallTimeoutMs"] == guard.GUARD_TIMEOUT_MS == 8000
 assert PATCH["postApiCallTimeoutMs"] == guard.API_POST_TIMEOUT_MS == 18000
-assert PATCH["challengeFastFailTimeoutMs"] == guard.CHALLENGE_FAST_FAIL_TIMEOUT_MS == 250
+assert PATCH["challengeFastFailTimeoutMs"] == guard.CHALLENGE_FAST_FAIL_TIMEOUT_MS == 10
 assert PATCH["challengeFastFailBudget"] == guard.CHALLENGE_FAST_FAIL_BUDGET == 2
 assert PATCH["challengeFastFailPathPrefix"] == guard.CHALLENGE_FAST_FAIL_PATH_PREFIX == "/altcha/"
 assert PATCH["challengeFastFailResetGetPathPrefix"] == guard.CHALLENGE_FAST_FAIL_RESET_GET_PATH_PREFIX == "/subs/"
@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory() as raw:
     assert "val call = client.newCall(request)" not in patched
     assert "private const val POST_FETCH_TIMEOUT_MS = 8_000L" in patched
     assert "private const val POST_API_TIMEOUT_MS = 18_000L" in patched
-    assert "private const val CHALLENGE_FAST_FAIL_TIMEOUT_MS = 250L" in patched
+    assert "private const val CHALLENGE_FAST_FAIL_TIMEOUT_MS = 10L" in patched
     assert patched.count("NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1") == 1
     assert 'method=$diagnosticMethod path_class=$diagnosticPathClass' in patched
     assert 'host_bucket=$diagnosticHostBucket elapsed_ms=$diagnosticElapsedMs' in patched
@@ -163,7 +163,7 @@ with tempfile.TemporaryDirectory() as raw:
         raise AssertionError("changed API timeout accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
-    runtime.write_text(patched.replace("250L", "9_000L"), encoding="utf-8")
+    runtime.write_text(patched.replace("10L", "9_000L"), encoding="utf-8")
     try:
         audit_checkout(repo, "tv")
     except SystemExit as error:
@@ -217,7 +217,7 @@ with tempfile.TemporaryDirectory() as raw:
 
 print(
     "native TV POST fetch timeout guard contract passed: "
-    "post_only=true timeout_ms=8000 api_timeout_ms=18000 challenge_fast_fail_timeout_ms=250 challenge_fast_fail_budget=2 "
+    "post_only=true timeout_ms=8000 api_timeout_ms=18000 challenge_fast_fail_timeout_ms=10 challenge_fast_fail_budget=2 "
     "exact_diff_required=true "
     "human_ux_proof_authority=false production_promotion_authority=false"
 )
