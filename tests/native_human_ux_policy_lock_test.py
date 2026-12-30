@@ -23,10 +23,12 @@ assert diagnostic_guards["production_promotion_authority"] is False
 assert len(diagnostic_guards["allowed_patches"]) == 1
 assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
 assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 18000
-assert diagnostic_guards["allowed_patches"][0]["challengeFastFailTimeoutMs"] == 10
-assert diagnostic_guards["allowed_patches"][0]["challengeFastFailBudget"] == 2
-assert diagnostic_guards["allowed_patches"][0]["challengeFastFailPathPrefix"] == "/altcha/"
-assert diagnostic_guards["allowed_patches"][0]["challengeFastFailResetGetPathPrefix"] == "/subs/"
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeConnectTimeoutMs"] == 4000
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeReadTimeoutMs"] == 4000
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeRangeHeader"] == "bytes=0-2047"
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeErrorKind"] == "media_probe_rejected"
+assert "challengeFastFailTimeoutMs" not in diagnostic_guards["allowed_patches"][0]
+assert "challengeFastFailBudget" not in diagnostic_guards["allowed_patches"][0]
 assert "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" in diagnostic_guards["allowed_patches"][0]["marker"]
 assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticMarker"] == "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"
 assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticAuthority"] == "bounded_diagnostic_only"

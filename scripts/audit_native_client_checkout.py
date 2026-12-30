@@ -132,18 +132,20 @@ def load_policy() -> dict:
             if (not isinstance(api_timeout, int) or isinstance(api_timeout, bool)
                     or not 1000 <= api_timeout <= 20000):
                 raise SystemExit("diagnostic runtime guard API timeout must be bounded to 1-20 seconds")
-            challenge_timeout = patch.get("challengeFastFailTimeoutMs")
-            if (not isinstance(challenge_timeout, int) or isinstance(challenge_timeout, bool)
-                    or not 1 <= challenge_timeout <= 10000):
-                raise SystemExit("diagnostic runtime guard challenge fast-fail timeout must be bounded to 1 ms-10 seconds")
-            challenge_budget = patch.get("challengeFastFailBudget")
-            if (not isinstance(challenge_budget, int) or isinstance(challenge_budget, bool)
-                    or not 1 <= challenge_budget <= 4):
-                raise SystemExit("diagnostic runtime guard challenge fast-fail budget must be bounded to 1-4")
-            for prefix_key in ("challengeFastFailPathPrefix", "challengeFastFailResetGetPathPrefix"):
-                prefix = patch.get(prefix_key)
-                if not isinstance(prefix, str) or not re.fullmatch(r"/[a-z0-9/_-]{1,32}/?", prefix):
-                    raise SystemExit(f"diagnostic runtime guard {prefix_key} is invalid")
+            probe_connect = patch.get("mediaProbeConnectTimeoutMs")
+            if (not isinstance(probe_connect, int) or isinstance(probe_connect, bool)
+                    or not 1000 <= probe_connect <= 10000):
+                raise SystemExit("diagnostic runtime guard media probe connect timeout must be bounded to 1-10 seconds")
+            probe_read = patch.get("mediaProbeReadTimeoutMs")
+            if (not isinstance(probe_read, int) or isinstance(probe_read, bool)
+                    or not 1000 <= probe_read <= 10000):
+                raise SystemExit("diagnostic runtime guard media probe read timeout must be bounded to 1-10 seconds")
+            probe_range = patch.get("mediaProbeRangeHeader")
+            if not isinstance(probe_range, str) or not re.fullmatch(r"bytes=0-\d{1,5}", probe_range):
+                raise SystemExit("diagnostic runtime guard media probe range header is invalid")
+            probe_error = patch.get("mediaProbeErrorKind")
+            if not isinstance(probe_error, str) or not re.fullmatch(r"[a-z_]{3,48}", probe_error):
+                raise SystemExit("diagnostic runtime guard media probe error kind is invalid")
     return policy
 
 
@@ -213,67 +215,179 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
             removed.append(line[1:].strip())
     timeout = int(spec["postCallTimeoutMs"])
     api_timeout = int(spec["postApiCallTimeoutMs"])
-    challenge_timeout = int(spec["challengeFastFailTimeoutMs"])
-    challenge_budget = int(spec["challengeFastFailBudget"])
-    challenge_prefix = str(spec["challengeFastFailPathPrefix"])
-    challenge_reset = str(spec["challengeFastFailResetGetPathPrefix"])
+    probe_connect = int(spec["mediaProbeConnectTimeoutMs"])
+    probe_read = int(spec["mediaProbeReadTimeoutMs"])
+    probe_range = str(spec["mediaProbeRangeHeader"])
+    probe_error = str(spec["mediaProbeErrorKind"])
+    assert probe_connect == 4000 and probe_read == 4000
+    assert probe_range == "bytes=0-2047" and probe_error == "media_probe_rejected"
+    assert timeout == 8000 and api_timeout == 18000
     marker = str(spec["marker"])
     diagnostic_marker = str(spec.get("failureDiagnosticMarker") or "")
     if diagnostic_marker != "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1":
         raise SystemExit("diagnostic runtime guard failure marker is missing or invalid")
-    expected_added = sorted([
-        f"private const val POST_FETCH_TIMEOUT_MS = {timeout:_}L",
-        f"private const val POST_API_TIMEOUT_MS = {api_timeout:_}L",
-        f"private const val CHALLENGE_FAST_FAIL_TIMEOUT_MS = {challenge_timeout:_}L",
-        f"private var tvChallengeFastFailRemaining = {challenge_budget}",
-        f"// {marker}",
-        'val fetchPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { "" }',
-        f'if (method.equals("GET", ignoreCase = true) && fetchPath.startsWith("{challenge_reset}")) {{',
-        f"tvChallengeFastFailRemaining = {challenge_budget}",
-        "}",
-        'val isBoundedPost = method.equals("POST", ignoreCase = true)',
-        f'val challengeFastFailGet = method.equals("GET", ignoreCase = true) && fetchPath.startsWith("{challenge_prefix}") && tvChallengeFastFailRemaining > 0',
-        "if (challengeFastFailGet) tvChallengeFastFailRemaining -= 1",
-        f'val postTimeoutMs = if (isBoundedPost && fetchPath.startsWith("{API_POST_PATH_PREFIX}")) POST_API_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS',
-        "val boundedClient = when {",
-        "challengeFastFailGet -> client.newBuilder()",
-        ".callTimeout(CHALLENGE_FAST_FAIL_TIMEOUT_MS, TimeUnit.MILLISECONDS)",
-        ".build()",
-        "isBoundedPost -> client.newBuilder()",
-        ".callTimeout(postTimeoutMs, TimeUnit.MILLISECONDS)",
-        ".build()",
-        "else -> client",
-        "}",
-        "val call = boundedClient.newCall(request)",
-        "var fetchStartedAtNs = System.nanoTime()",
-        'val diagnosticHost = try { java.net.URI(url).host.orEmpty().lowercase() } catch (_e: Exception) { "" }',
-        'val diagnosticPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { "" }',
-        'val diagnosticHostBucket = if (diagnosticHost.isEmpty()) "none" else "h" + Math.floorMod(diagnosticHost.hashCode(), 16)',
-        "val diagnosticPathClass = when {",
-        'diagnosticPath.endsWith(".m3u8", true) || diagnosticPath.contains("/hls", true) -> "hls_path"',
-        'diagnosticPath.endsWith(".mpd", true) -> "dash_path"',
-        'diagnosticPath.contains("/subs", true) -> "subs_path"',
-        'diagnosticPath.contains("/streams", true) -> "streams_path"',
-        'diagnosticPath.startsWith("/api/") -> "api_path"',
-        'diagnosticPath.startsWith("/altcha", true) -> "altcha_path"',
-        'else -> "other_path"',
-        "}",
-        "val diagnosticMethod = when (method.uppercase()) {",
-        '"GET" -> "GET"',
-        '"POST" -> "POST"',
-        'else -> "OTHER"',
-        "}",
-        "val diagnosticErrorKind = when {",
-        'e is java.net.SocketTimeoutException -> "socket_timeout"',
-        'e is java.io.InterruptedIOException -> "interrupted_io"',
-        'e.message?.contains("timeout", ignoreCase = true) == true -> "timeout_message"',
-        'else -> "other"',
-        "}",
-        "val diagnosticElapsedMs = ((System.nanoTime() - fetchStartedAtNs) / 1_000_000L).coerceIn(0L, 120_000L)",
-        f'Log.e(TAG, "{diagnostic_marker} method=$diagnosticMethod path_class=$diagnosticPathClass '
-        f'host_bucket=$diagnosticHostBucket elapsed_ms=$diagnosticElapsedMs error_kind=$diagnosticErrorKind")',
-    ])
-    expected_removed = ["val call = client.newCall(request)"]
+    expected_added = ['',
+ '',
+ '"GET" -> "GET"',
+ '"POST" -> "POST"',
+ '"body" to guardedResponseBody,',
+ '"bodyBase64" to base64Encode(if (guardedResponseBody == responseBody) decodedRead.bytes else '
+ 'guardedResponseBody.toByteArray(Charsets.UTF_8)),',
+ ') "{}" else responseBody',
+ '.build()',
+ '.build()',
+ '.build()',
+ '.callTimeout(0, TimeUnit.MILLISECONDS)',
+ '.callTimeout(postTimeoutMs, TimeUnit.MILLISECONDS)',
+ '.connectTimeout(MEDIA_PROBE_CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)',
+ '.followRedirects(true)',
+ '.followSslRedirects(true)',
+ '.get()',
+ '.header("Accept", "application/vnd.apple.mpegurl,application/x-mpegURL,video/*,*/*")',
+ '.header("Accept-Encoding", "identity")',
+ '.header("Range", MEDIA_PROBE_RANGE_HEADER)',
+ '.readTimeout(MEDIA_PROBE_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)',
+ '// NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1',
+ 'Log.d(TAG, "Fetch result: ${httpResponse.code} ${httpResponse.message} url=$url '
+ 'bodyLen=${guardedResponseBody.length} bodyPreview=${guardedResponseBody.take(300)}")',
+ 'Log.e(TAG, "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=$diagnosticMethod path_class=$diagnosticPathClass '
+ 'host_bucket=$diagnosticHostBucket elapsed_ms=$diagnosticElapsedMs error_kind=$diagnosticErrorKind")',
+ 'Log.e(TAG, "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=GET path_class=hls_path host_bucket=$hostBucket '
+ 'elapsed_ms=$elapsedMs error_kind=$MEDIA_PROBE_ERROR_KIND")',
+ 'builder.header(name, headerValue)',
+ 'client',
+ 'client.newBuilder()',
+ 'diagnosticPath.contains("/streams", true) -> "streams_path"',
+ 'diagnosticPath.contains("/subs", true) -> "subs_path"',
+ 'diagnosticPath.endsWith(".m3u8", true) || diagnosticPath.contains("/hls", true) -> "hls_path"',
+ 'diagnosticPath.endsWith(".mpd", true) -> "dash_path"',
+ 'diagnosticPath.startsWith("/altcha", true) -> "altcha_path"',
+ 'diagnosticPath.startsWith("/api/") -> "api_path"',
+ 'e is java.io.InterruptedIOException -> "interrupted_io"',
+ 'e is java.net.SocketTimeoutException -> "socket_timeout"',
+ 'e.message?.contains("timeout", ignoreCase = true) == true -> "timeout_message"',
+ 'else -> "OTHER"',
+ 'else -> "other"',
+ 'else -> "other_path"',
+ 'for ((_, child) in obj.entrySet()) {',
+ 'for ((name, headerValue) in headerNode.asJsonObject.entrySet()) {',
+ 'for ((name, headerValue) in target.second) {',
+ 'for (child in node.asJsonArray) {',
+ 'for (key in listOf("url", "file", "src")) {',
+ 'for (name in request.headers.names()) {',
+ 'foundHeaders[name] = headerValue.asString',
+ 'fun logRejected() {',
+ 'fun visit(node: com.google.gson.JsonElement?, depth: Int) {',
+ 'httpResponse.isSuccessful &&',
+ 'if (!node.isJsonObject) return',
+ 'if (candidate.startsWith("http://") || candidate.startsWith("https://")) {',
+ 'if (headerNode != null && headerNode.isJsonObject) {',
+ 'if (headerValue != null && headerValue.isJsonPrimitive && headerValue.asJsonPrimitive.isString) {',
+ 'if (mediaUrl.isEmpty()) return false',
+ 'if (mediaUrl.isNotEmpty()) return',
+ 'if (mediaUrl.isNotEmpty()) return',
+ 'if (name.equals("Content-Type", true) || name.equals("Content-Length", true) ||',
+ 'if (name.isNotEmpty()) builder.header(name, headerValue)',
+ 'if (node == null || depth > 4 || mediaUrl.isNotEmpty()) return',
+ 'if (node.isJsonArray) {',
+ 'if (node.isJsonPrimitive && node.asJsonPrimitive.isString) {',
+ 'if (probeResponse.isSuccessful) return false',
+ 'if (raw.startsWith("{")) {',
+ 'if (value != null && value.isJsonPrimitive && value.asJsonPrimitive.isString) {',
+ 'logRejected()',
+ 'logRejected()',
+ 'mediaHeaders = foundHeaders.toMap()',
+ 'mediaProbePath.startsWith("/api/") &&',
+ 'mediaProbeRejects(request, responseBody)',
+ 'mediaUrl = candidate',
+ 'method.equals("POST", ignoreCase = true) &&',
+ 'name.equals("X-Stream-Ticket", true) || name.equals("Accept-Encoding", true)) continue',
+ 'private const val MEDIA_PROBE_CONNECT_TIMEOUT_MS = 4_000L',
+ 'private const val MEDIA_PROBE_ERROR_KIND = "media_probe_rejected"',
+ 'private const val MEDIA_PROBE_RANGE_HEADER = "bytes=0-2047"',
+ 'private const val MEDIA_PROBE_READ_TIMEOUT_MS = 4_000L',
+ 'private const val POST_API_TIMEOUT_MS = 18_000L',
+ 'private const val POST_FETCH_TIMEOUT_MS = 8_000L',
+ 'private fun extractMediaTarget(body: String): Pair<String, Map<String, String>> {',
+ 'private fun mediaProbeRejects(request: Request, responseBody: String): Boolean {',
+ 'probeClient.newCall(probeRequest).execute().use { probeResponse ->',
+ 'return',
+ 'return',
+ 'return',
+ 'return mediaUrl to mediaHeaders',
+ 'return true',
+ 'return true',
+ 'try {',
+ 'try { visit(gson.fromJson(body, com.google.gson.JsonElement::class.java), 0) } catch (_e: Exception) {}',
+ 'try { visit(gson.fromJson(raw, com.google.gson.JsonElement::class.java), depth + 1) } catch (_e: Exception) {}',
+ 'val boundedClient = if (isBoundedPost) {',
+ 'val builder = Request.Builder().url(mediaUrl)',
+ 'val call = boundedClient.newCall(request)',
+ 'val candidate = value.asString.trim()',
+ 'val diagnosticElapsedMs = ((System.nanoTime() - fetchStartedAtNs) / 1_000_000L).coerceIn(0L, 120_000L)',
+ 'val diagnosticErrorKind = when {',
+ 'val diagnosticHost = try { java.net.URI(url).host.orEmpty().lowercase() } catch (_e: Exception) { "" }',
+ 'val diagnosticHostBucket = if (diagnosticHost.isEmpty()) "none" else "h" + Math.floorMod(diagnosticHost.hashCode(), '
+ '16)',
+ 'val diagnosticMethod = when (method.uppercase()) {',
+ 'val diagnosticPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { "" }',
+ 'val diagnosticPathClass = when {',
+ 'val elapsedMs = ((System.nanoTime() - startedAtNs) / 1_000_000L).coerceIn(0L, 120_000L)',
+ 'val fetchPath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { "" }',
+ 'val foundHeaders = mutableMapOf<String, String>()',
+ 'val guardedResponseBody = if (',
+ 'val headerNode = obj.get("headers")',
+ 'val headerValue = request.headers.get(name) ?: continue',
+ 'val host = try { java.net.URI(mediaUrl).host.orEmpty().lowercase() } catch (_e: Exception) { "" }',
+ 'val hostBucket = if (host.isEmpty()) "none" else "h" + Math.floorMod(host.hashCode(), 16)',
+ 'val isBoundedPost = method.equals("POST", ignoreCase = true)',
+ 'val mediaProbePath = try { java.net.URI(url).path.orEmpty() } catch (_e: Exception) { "" }',
+ 'val mediaUrl = target.first',
+ 'val obj = node.asJsonObject',
+ 'val postTimeoutMs = if (isBoundedPost && fetchPath.startsWith("/api/")) POST_API_TIMEOUT_MS else '
+ 'POST_FETCH_TIMEOUT_MS',
+ 'val probeClient = httpClient.newBuilder()',
+ 'val probeRequest = builder',
+ 'val raw = node.asString.trim()',
+ 'val startedAtNs = System.nanoTime()',
+ 'val target = extractMediaTarget(responseBody)',
+ 'val value = obj.get(key)',
+ 'var fetchStartedAtNs = System.nanoTime()',
+ 'var mediaHeaders = emptyMap<String, String>()',
+ 'var mediaUrl = ""',
+ 'visit(child, depth + 1)',
+ 'visit(child, depth + 1)',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '}',
+ '} catch (_e: Exception) {',
+ '} else {']
+    expected_removed = ['"body" to responseBody,',
+ '"bodyBase64" to base64Encode(decodedRead.bytes),',
+ 'Log.d(TAG, "Fetch result: ${httpResponse.code} ${httpResponse.message} url=$url bodyLen=${responseBody.length} '
+ 'bodyPreview=${responseBody.take(300)}")',
+ 'Log.e(TAG, "Fetch error: ${e.message}")',
+ 'val call = client.newCall(request)']
     if sorted(added) != expected_added or sorted(removed) != expected_removed:
         raise SystemExit(
             "native human-UX lab diagnostic runtime guard diff is not the exact policy patch: "
@@ -282,7 +396,7 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
     content = _read_changed_file(repo, relative)
     if content.count(f"// {marker}") != 1:
         raise SystemExit("diagnostic runtime guard marker missing from patched runtime")
-    if content.count(diagnostic_marker) != 1:
+    if content.count(diagnostic_marker) != 2:
         raise SystemExit("diagnostic runtime guard failure marker missing from patched runtime")
     if content.count("val call = client.newCall(request)") != 0:
         raise SystemExit("diagnostic runtime guard left the original unbounded call")

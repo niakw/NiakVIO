@@ -46,7 +46,7 @@ TV_FETCH_FAILURE_DIAGNOSTIC = re.compile(
     r"path_class=(hls_path|dash_path|subs_path|streams_path|api_path|altcha_path|other_path)\s+"
     r"host_bucket=(none|h[0-9a-f])\s+"
     r"elapsed_ms=(\d{1,6})\s+"
-    r"error_kind=(socket_timeout|interrupted_io|timeout_message|other)\b"
+    r"error_kind=(socket_timeout|interrupted_io|timeout_message|media_probe_rejected|other)\b"
 )
 RUNTIME_ERROR_KINDS = (
     # Official NuvioTV's PluginRuntime logs e.message (often *without* the

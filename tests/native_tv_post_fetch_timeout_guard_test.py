@@ -31,10 +31,14 @@ assert PATCH["path"] == "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntim
 assert PATCH["marker"] == guard.GUARD_MARKER
 assert PATCH["postCallTimeoutMs"] == guard.GUARD_TIMEOUT_MS == 8000
 assert PATCH["postApiCallTimeoutMs"] == guard.API_POST_TIMEOUT_MS == 18000
-assert PATCH["challengeFastFailTimeoutMs"] == guard.CHALLENGE_FAST_FAIL_TIMEOUT_MS == 10
-assert PATCH["challengeFastFailBudget"] == guard.CHALLENGE_FAST_FAIL_BUDGET == 2
-assert PATCH["challengeFastFailPathPrefix"] == guard.CHALLENGE_FAST_FAIL_PATH_PREFIX == "/altcha/"
-assert PATCH["challengeFastFailResetGetPathPrefix"] == guard.CHALLENGE_FAST_FAIL_RESET_GET_PATH_PREFIX == "/subs/"
+assert PATCH["mediaProbeConnectTimeoutMs"] == guard.MEDIA_PROBE_CONNECT_TIMEOUT_MS == 4000
+assert PATCH["mediaProbeReadTimeoutMs"] == guard.MEDIA_PROBE_READ_TIMEOUT_MS == 4000
+assert PATCH["mediaProbeRangeHeader"] == guard.MEDIA_PROBE_RANGE_HEADER == "bytes=0-2047"
+assert PATCH["mediaProbeErrorKind"] == guard.MEDIA_PROBE_ERROR_KIND == "media_probe_rejected"
+assert "challengeFastFailTimeoutMs" not in PATCH
+assert "challengeFastFailBudget" not in PATCH
+assert "challengeFastFailPathPrefix" not in PATCH
+assert "challengeFastFailResetGetPathPrefix" not in PATCH
 assert PATCH["failureDiagnosticMarker"] == guard.DIAGNOSTIC_MARKER
 assert PATCH["failureDiagnosticAuthority"] == "bounded_diagnostic_only"
 assert PATCH["failureDiagnosticFields"] == [
@@ -44,13 +48,16 @@ assert "meowtv" in PATCH["scope"]
 
 UPSTREAM_SNIPPET = """package com.nuvio.tv.core.plugin
 
-private const val TAG = \"PluginRuntime\"
+private const val TAG = "PluginRuntime"
 private const val MAX_FETCH_BODY_CHARS = 1024 * 1024
 
 class PluginRuntime {
     private val gson: Gson = GsonBuilder().create()
 
-    private fun performNativeFetch(method: String, followRedirects: Boolean) {
+    private fun performNativeFetch(
+        method: String,
+        followRedirects: Boolean
+    ) {
         Log.d(TAG, "Fetch: $method $url bodyKind=$bodyKind")
         return try {
             val client = if (followRedirects) {
@@ -60,6 +67,18 @@ class PluginRuntime {
             }
             val call = client.newCall(request)
             inFlightCalls.add(call)
+            val response = call.execute()
+            response.use { httpResponse ->
+                    val responseBody = decodeBodyToSafeString(decodedRead.bytes, charset)
+                    val result = mapOf(
+                        "ok" to httpResponse.isSuccessful,
+                        "body" to responseBody,
+                        "bodyBase64" to base64Encode(decodedRead.bytes),
+                        "headers" to emptyMap<String, String>()
+                    )
+                    Log.d(TAG, "Fetch result: ${httpResponse.code} ${httpResponse.message} url=$url bodyLen=${responseBody.length} bodyPreview=${responseBody.take(300)}")
+                    gson.toJson(result)
+            }
             "ok"
         } catch (e: Exception) {
             Log.e(TAG, "Fetch error: ${e.message}")
@@ -96,25 +115,44 @@ with tempfile.TemporaryDirectory() as raw:
     assert 'val isBoundedPost = method.equals("POST", ignoreCase = true)' in patched
     assert ".callTimeout(postTimeoutMs, TimeUnit.MILLISECONDS)" in patched
     assert 'fetchPath.startsWith("/api/")' in patched
-    assert 'fetchPath.startsWith("/altcha/")' in patched
-    assert 'fetchPath.startsWith("/subs/")' in patched
-    assert "private var tvChallengeFastFailRemaining = 2" in patched
-    assert "if (challengeFastFailGet) tvChallengeFastFailRemaining -= 1" in patched
-    assert "val challengeFastFailGet = method.equals(\"GET\", ignoreCase = true)" in patched
-    assert "val postTimeoutMs = if (isBoundedPost && fetchPath.startsWith(\"/api/\")) POST_API_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS" in patched
-    assert "val boundedClient = when {" in patched
-    assert "challengeFastFailGet -> client.newBuilder()" in patched
-    assert "isBoundedPost -> client.newBuilder()" in patched
-    assert ".callTimeout(CHALLENGE_FAST_FAIL_TIMEOUT_MS, TimeUnit.MILLISECONDS)" in patched
-    assert "val call = client.newCall(request)" not in patched
+    assert 'fetchPath.startsWith("/altcha/")' not in patched
+    assert 'fetchPath.startsWith("/subs/")' not in patched
+    assert "CHALLENGE_FAST_FAIL" not in patched
+    assert "tvChallengeFastFailRemaining" not in patched
+    assert "challengeFastFailGet" not in patched
+    assert 'val postTimeoutMs = if (isBoundedPost && fetchPath.startsWith("/api/")) POST_API_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS' in patched
+    assert "val boundedClient = if (isBoundedPost) {" in patched
     assert "private const val POST_FETCH_TIMEOUT_MS = 8_000L" in patched
     assert "private const val POST_API_TIMEOUT_MS = 18_000L" in patched
-    assert "private const val CHALLENGE_FAST_FAIL_TIMEOUT_MS = 10L" in patched
-    assert patched.count("NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1") == 1
+    assert "private const val MEDIA_PROBE_CONNECT_TIMEOUT_MS = 4_000L" in patched
+    assert "private const val MEDIA_PROBE_READ_TIMEOUT_MS = 4_000L" in patched
+    assert 'private const val MEDIA_PROBE_RANGE_HEADER = "bytes=0-2047"' in patched
+    assert 'private const val MEDIA_PROBE_ERROR_KIND = "media_probe_rejected"' in patched
+    assert "private fun extractMediaTarget(body: String)" in patched
+    assert "private fun mediaProbeRejects(request: Request, responseBody: String): Boolean" in patched
+    assert "val guardedResponseBody = if (" in patched
+    assert 'mediaProbePath.startsWith("/api/") &&' in patched
+    assert "mediaProbeRejects(request, responseBody)" in patched
+    assert ') "{}" else responseBody' in patched
+    assert '"body" to guardedResponseBody,' in patched
+    assert "guardedResponseBody == responseBody" in patched
+    assert "bodyPreview=${guardedResponseBody.take(300)}" in patched
+    assert ".callTimeout(0, TimeUnit.MILLISECONDS)" in patched
+    assert ".connectTimeout(MEDIA_PROBE_CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)" in patched
+    assert ".readTimeout(MEDIA_PROBE_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)" in patched
+    assert ".header(\"Range\", MEDIA_PROBE_RANGE_HEADER)" in patched
+    assert ".get()" in patched
+    assert "probeClient.newCall(probeRequest).execute().use { probeResponse ->" in patched
+    assert "if (probeResponse.isSuccessful) return false" in patched
+    assert patched.count("NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1") == 2
+    assert 'error_kind=$MEDIA_PROBE_ERROR_KIND' in patched
+    assert 'method=GET path_class=hls_path host_bucket=$hostBucket elapsed_ms=$elapsedMs' in patched
     assert 'method=$diagnosticMethod path_class=$diagnosticPathClass' in patched
     assert 'host_bucket=$diagnosticHostBucket elapsed_ms=$diagnosticElapsedMs' in patched
     assert 'error_kind=$diagnosticErrorKind' in patched
     assert "var fetchStartedAtNs = System.nanoTime()" in patched
+    assert "val probeClient = httpClient.newBuilder()" in patched
+    assert "if (name.equals(\"Content-Type\", true)" in patched
     assert guard.apply(repo) is False
 
     output = io.StringIO()
@@ -141,7 +179,7 @@ with tempfile.TemporaryDirectory() as raw:
     except SystemExit as error:
         assert "exact policy patch" in str(error), error
     else:
-        raise AssertionError("changed failure diagnostic accepted by checkout audit")
+        raise AssertionError("modified diagnostic accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
     # The audit must reject a wider timeout or non-POST guard.
@@ -163,13 +201,22 @@ with tempfile.TemporaryDirectory() as raw:
         raise AssertionError("changed API timeout accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
-    runtime.write_text(patched.replace("10L", "9_000L"), encoding="utf-8")
+    runtime.write_text(patched.replace("4_000L", "9_000L"), encoding="utf-8")
     try:
         audit_checkout(repo, "tv")
     except SystemExit as error:
         assert "exact policy patch" in str(error), error
     else:
-        raise AssertionError("changed fast-fail timeout accepted by checkout audit")
+        raise AssertionError("changed media probe timeout accepted by checkout audit")
+    runtime.write_text(patched, encoding="utf-8")
+
+    runtime.write_text(patched.replace("bytes=0-2047", "bytes=0-999999"), encoding="utf-8")
+    try:
+        audit_checkout(repo, "tv")
+    except SystemExit as error:
+        assert "exact policy patch" in str(error), error
+    else:
+        raise AssertionError("changed media probe range accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
     # A different runtime path must remain forbidden.
@@ -210,14 +257,16 @@ with tempfile.TemporaryDirectory() as raw:
     try:
         guard.apply(anchors)
     except SystemExit as error:
-        assert "call anchor" in str(error), error
+        assert "anchor" in str(error), error
     else:
         raise AssertionError("missing anchor accepted")
     assert guard.GUARD_MARKER not in (anchors / guard.RUNTIME_RELATIVE).read_text(encoding="utf-8")
 
 print(
     "native TV POST fetch timeout guard contract passed: "
-    "post_only=true timeout_ms=8000 api_timeout_ms=18000 challenge_fast_fail_timeout_ms=10 challenge_fast_fail_budget=2 "
+    "post_only=true timeout_ms=8000 api_timeout_ms=18000 "
+    "media_probe_connect_timeout_ms=4000 media_probe_read_timeout_ms=4000 "
+    "media_probe_range=bytes=0-2047 media_probe_error_kind=media_probe_rejected "
     "exact_diff_required=true "
     "human_ux_proof_authority=false production_promotion_authority=false"
 )
