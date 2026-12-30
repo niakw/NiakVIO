@@ -22,7 +22,7 @@ assert diagnostic_guards["human_ux_proof_authority"] is False
 assert diagnostic_guards["production_promotion_authority"] is False
 assert len(diagnostic_guards["allowed_patches"]) == 1
 assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
-assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 18000
+assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 9000
 assert diagnostic_guards["allowed_patches"][0]["mediaProbeConnectTimeoutMs"] == 4000
 assert diagnostic_guards["allowed_patches"][0]["mediaProbeReadTimeoutMs"] == 2500
 assert diagnostic_guards["allowed_patches"][0]["mediaProbeFallbackReadTimeoutMs"] == 1500

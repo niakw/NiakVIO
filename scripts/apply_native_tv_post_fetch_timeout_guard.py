@@ -6,8 +6,10 @@ by targeted native corpus runs. It adds one exact, audited timeout policy and
 one bounded failure diagnostic:
 
 * plugin POST calls get ``callTimeout = 8000 ms``;
-* POST calls to ``/api/`` get ``callTimeout = 18000 ms`` so a slow valid
-  decrypt can complete;
+* POST calls to ``/api/`` get ``callTimeout = 9000 ms``: above the provider's
+  own 6500 ms decrypt timeout and the slowest observed valid slow decrypt
+  (~7.7 s), but far below the 18000 ms that let one hung decrypt consume
+  almost the whole 21 s provider budget;
 * a successful ``/api/`` POST response that carries a decrypted media URL is
   checked with a bounded Range GET (``bytes=0-2047``) and no total call timeout.
   A first minimal-header probe gives a healthy media host about 2.5 s to return
@@ -38,7 +40,7 @@ RUNTIME_RELATIVE = Path(
 )
 GUARD_MARKER = "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1"
 GUARD_TIMEOUT_MS = 8000
-API_POST_TIMEOUT_MS = 18000
+API_POST_TIMEOUT_MS = 9000
 API_POST_PATH_PREFIX = "/api/"
 MEDIA_PROBE_CONNECT_TIMEOUT_MS = 4000
 MEDIA_PROBE_READ_TIMEOUT_MS = 2500

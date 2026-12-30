@@ -30,7 +30,7 @@ assert PATCH["client"] == "tv"
 assert PATCH["path"] == "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt"
 assert PATCH["marker"] == guard.GUARD_MARKER
 assert PATCH["postCallTimeoutMs"] == guard.GUARD_TIMEOUT_MS == 8000
-assert PATCH["postApiCallTimeoutMs"] == guard.API_POST_TIMEOUT_MS == 18000
+assert PATCH["postApiCallTimeoutMs"] == guard.API_POST_TIMEOUT_MS == 9000
 assert PATCH["mediaProbeConnectTimeoutMs"] == guard.MEDIA_PROBE_CONNECT_TIMEOUT_MS == 4000
 assert PATCH["mediaProbeReadTimeoutMs"] == guard.MEDIA_PROBE_READ_TIMEOUT_MS == 2500
 assert PATCH["mediaProbeFallbackReadTimeoutMs"] == guard.MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS == 1500
@@ -124,7 +124,7 @@ with tempfile.TemporaryDirectory() as raw:
     assert 'val postTimeoutMs = if (isBoundedPost && fetchPath.startsWith("/api/")) POST_API_TIMEOUT_MS else POST_FETCH_TIMEOUT_MS' in patched
     assert "val boundedClient = if (isBoundedPost) {" in patched
     assert "private const val POST_FETCH_TIMEOUT_MS = 8_000L" in patched
-    assert "private const val POST_API_TIMEOUT_MS = 18_000L" in patched
+    assert "private const val POST_API_TIMEOUT_MS = 9_000L" in patched
     assert "private const val MEDIA_PROBE_CONNECT_TIMEOUT_MS = 4_000L" in patched
     assert "private const val MEDIA_PROBE_READ_TIMEOUT_MS = 2_500L" in patched
     assert "private const val MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS = 1_500L" in patched
@@ -199,7 +199,7 @@ with tempfile.TemporaryDirectory() as raw:
         raise AssertionError("changed timeout accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
-    runtime.write_text(patched.replace("18_000L", "30_000L"), encoding="utf-8")
+    runtime.write_text(patched.replace("9_000L", "30_000L"), encoding="utf-8")
     try:
         audit_checkout(repo, "tv")
     except SystemExit as error:
@@ -289,7 +289,7 @@ with tempfile.TemporaryDirectory() as raw:
 
 print(
     "native TV POST fetch timeout guard contract passed: "
-    "post_only=true timeout_ms=8000 api_timeout_ms=18000 "
+    "post_only=true timeout_ms=8000 api_timeout_ms=9000 "
     "media_probe_connect_timeout_ms=4000 media_probe_read_timeout_ms=2500 "
     "media_probe_fallback_read_timeout_ms=1500 "
     "media_probe_range=bytes=0-2047 media_probe_error_kind=media_probe_rejected "

@@ -226,7 +226,7 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
     probe_error = str(spec["mediaProbeErrorKind"])
     assert probe_connect == 4000 and probe_read == 2500 and probe_fallback_read == 1500
     assert probe_range == "bytes=0-2047" and probe_error == "media_probe_rejected"
-    assert timeout == 8000 and api_timeout == 18000
+    assert timeout == 8000 and api_timeout == 9000
     marker = str(spec["marker"])
     diagnostic_marker = str(spec.get("failureDiagnosticMarker") or "")
     if diagnostic_marker != "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1":
@@ -317,7 +317,7 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  'private const val MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS = 1_500L',
  'private const val MEDIA_PROBE_RANGE_HEADER = "bytes=0-2047"',
  'private const val MEDIA_PROBE_READ_TIMEOUT_MS = 2_500L',
- 'private const val POST_API_TIMEOUT_MS = 18_000L',
+ 'private const val POST_API_TIMEOUT_MS = 9_000L',
  'private const val POST_FETCH_TIMEOUT_MS = 8_000L',
  'private fun extractMediaTarget(body: String): Pair<String, Map<String, String>> {',
  'private fun mediaProbeRejects(request: Request, responseBody: String): Boolean {',
