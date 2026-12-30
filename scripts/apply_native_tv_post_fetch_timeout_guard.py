@@ -9,12 +9,14 @@ one bounded failure diagnostic:
 * POST calls to ``/api/`` get ``callTimeout = 18000 ms`` so a slow valid
   decrypt can complete;
 * a successful ``/api/`` POST response that carries a decrypted media URL is
-  checked with one bounded Range GET (``bytes=0-2047``) using the same request
-  headers plus a short connect/read timeout and no total call timeout. Only the
-  response status is inspected and the response is closed before the body is
-  read, so large valid 4K playlists are not downloaded or cut by a total
-  duration. A dead media host is neutralized to an empty response so the
-  provider's own resolver continues to its next server;
+  checked with a bounded Range GET (``bytes=0-2047``) and no total call timeout.
+  A first minimal-header probe gives a healthy media host about 2.5 s to return
+  response headers; only a non-2xx result retries once with the full request and
+  decrypted headers with a 1.5 s read stall bound. Only the response status is
+  inspected and the response is closed before the body is read, so large valid
+  4K playlists are not downloaded or cut by a total duration. A dead media host
+  is neutralized to an empty response so the provider's own resolver continues
+  to its next server while staying inside the provider's 21 s server budget;
 * other GET calls and all request/response semantics stay unchanged;
 * failed plugin fetches and rejected media probes log only bounded enums
   (method, path class, host bucket, elapsed ms, error kind), never a URL,
@@ -39,7 +41,8 @@ GUARD_TIMEOUT_MS = 8000
 API_POST_TIMEOUT_MS = 18000
 API_POST_PATH_PREFIX = "/api/"
 MEDIA_PROBE_CONNECT_TIMEOUT_MS = 4000
-MEDIA_PROBE_READ_TIMEOUT_MS = 4000
+MEDIA_PROBE_READ_TIMEOUT_MS = 2500
+MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS = 1500
 MEDIA_PROBE_RANGE_HEADER = "bytes=0-2047"
 MEDIA_PROBE_ERROR_KIND = "media_probe_rejected"
 DIAGNOSTIC_MARKER = "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"
@@ -67,6 +70,7 @@ CONST_ANCHOR = "private const val MAX_FETCH_BODY_CHARS = 1024 * 1024\n"
 PROBE_CONST_LINES = (
     f"private const val MEDIA_PROBE_CONNECT_TIMEOUT_MS = {MEDIA_PROBE_CONNECT_TIMEOUT_MS:_}L\n"
     f"private const val MEDIA_PROBE_READ_TIMEOUT_MS = {MEDIA_PROBE_READ_TIMEOUT_MS:_}L\n"
+    f"private const val MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS = {MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS:_}L\n"
     f'private const val MEDIA_PROBE_RANGE_HEADER = "{MEDIA_PROBE_RANGE_HEADER}"\n'
     f'private const val MEDIA_PROBE_ERROR_KIND = "{MEDIA_PROBE_ERROR_KIND}"\n'
 )
@@ -187,35 +191,46 @@ PROBE_METHODS = """    private fun extractMediaTarget(body: String): Pair<String
             val elapsedMs = ((System.nanoTime() - startedAtNs) / 1_000_000L).coerceIn(0L, 120_000L)
             Log.e(TAG, "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=GET path_class=hls_path host_bucket=$hostBucket elapsed_ms=$elapsedMs error_kind=$MEDIA_PROBE_ERROR_KIND")
         }
-        try {
+        fun buildProbeRequest(includeRequestHeaders: Boolean): Request {
             val builder = Request.Builder().url(mediaUrl)
-            for (name in request.headers.names()) {
-                if (name.equals("Content-Type", true) || name.equals("Content-Length", true) ||
-                    name.equals("X-Stream-Ticket", true) || name.equals("Accept-Encoding", true)) continue
-                val headerValue = request.headers.get(name) ?: continue
-                builder.header(name, headerValue)
+            if (includeRequestHeaders) {
+                for (name in request.headers.names()) {
+                    if (name.equals("Content-Type", true) || name.equals("Content-Length", true) ||
+                        name.equals("X-Stream-Ticket", true) || name.equals("Accept-Encoding", true)) continue
+                    val headerValue = request.headers.get(name) ?: continue
+                    builder.header(name, headerValue)
+                }
+                for ((name, headerValue) in target.second) {
+                    if (name.isNotEmpty()) builder.header(name, headerValue)
+                }
+            } else {
+                val userAgent = request.headers.get("User-Agent")
+                if (!userAgent.isNullOrBlank()) builder.header("User-Agent", userAgent)
             }
-            for ((name, headerValue) in target.second) {
-                if (name.isNotEmpty()) builder.header(name, headerValue)
-            }
-            val probeRequest = builder
+            return builder
                 .header("Range", MEDIA_PROBE_RANGE_HEADER)
                 .header("Accept", "application/vnd.apple.mpegurl,application/x-mpegURL,video/*,*/*")
                 .header("Accept-Encoding", "identity")
                 .get()
                 .build()
+        }
+        fun probeAccepted(probeRequest: Request, readTimeoutMs: Long): Boolean {
             val probeClient = httpClient.newBuilder()
                 .connectTimeout(MEDIA_PROBE_CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-                .readTimeout(MEDIA_PROBE_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
                 .callTimeout(0, TimeUnit.MILLISECONDS)
                 .followRedirects(true)
                 .followSslRedirects(true)
                 .build()
             probeClient.newCall(probeRequest).execute().use { probeResponse ->
-                if (probeResponse.isSuccessful) return false
-                logRejected()
-                return true
+                return probeResponse.isSuccessful
             }
+        }
+        try {
+            if (probeAccepted(buildProbeRequest(false), MEDIA_PROBE_READ_TIMEOUT_MS)) return false
+            if (probeAccepted(buildProbeRequest(true), MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS)) return false
+            logRejected()
+            return true
         } catch (_e: Exception) {
             logRejected()
             return true
@@ -331,6 +346,7 @@ def main() -> int:
         f"timeout_ms={GUARD_TIMEOUT_MS} api_timeout_ms={API_POST_TIMEOUT_MS} "
         f"media_probe_connect_timeout_ms={MEDIA_PROBE_CONNECT_TIMEOUT_MS} "
         f"media_probe_read_timeout_ms={MEDIA_PROBE_READ_TIMEOUT_MS} "
+        f"media_probe_fallback_read_timeout_ms={MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS} "
         f"media_probe_range_header={MEDIA_PROBE_RANGE_HEADER} "
         f"media_probe_error_kind={MEDIA_PROBE_ERROR_KIND} "
         f"failure_diagnostic_marker={DIAGNOSTIC_MARKER} "

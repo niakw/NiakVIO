@@ -140,6 +140,10 @@ def load_policy() -> dict:
             if (not isinstance(probe_read, int) or isinstance(probe_read, bool)
                     or not 1000 <= probe_read <= 10000):
                 raise SystemExit("diagnostic runtime guard media probe read timeout must be bounded to 1-10 seconds")
+            probe_fallback_read = patch.get("mediaProbeFallbackReadTimeoutMs")
+            if (not isinstance(probe_fallback_read, int) or isinstance(probe_fallback_read, bool)
+                    or not 1000 <= probe_fallback_read <= 10000):
+                raise SystemExit("diagnostic runtime guard media probe fallback timeout must be bounded to 1-10 seconds")
             probe_range = patch.get("mediaProbeRangeHeader")
             if not isinstance(probe_range, str) or not re.fullmatch(r"bytes=0-\d{1,5}", probe_range):
                 raise SystemExit("diagnostic runtime guard media probe range header is invalid")
@@ -217,9 +221,10 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
     api_timeout = int(spec["postApiCallTimeoutMs"])
     probe_connect = int(spec["mediaProbeConnectTimeoutMs"])
     probe_read = int(spec["mediaProbeReadTimeoutMs"])
+    probe_fallback_read = int(spec["mediaProbeFallbackReadTimeoutMs"])
     probe_range = str(spec["mediaProbeRangeHeader"])
     probe_error = str(spec["mediaProbeErrorKind"])
-    assert probe_connect == 4000 and probe_read == 4000
+    assert probe_connect == 4000 and probe_read == 2500 and probe_fallback_read == 1500
     assert probe_range == "bytes=0-2047" and probe_error == "media_probe_rejected"
     assert timeout == 8000 and api_timeout == 18000
     marker = str(spec["marker"])
@@ -246,7 +251,7 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  '.header("Accept", "application/vnd.apple.mpegurl,application/x-mpegURL,video/*,*/*")',
  '.header("Accept-Encoding", "identity")',
  '.header("Range", MEDIA_PROBE_RANGE_HEADER)',
- '.readTimeout(MEDIA_PROBE_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)',
+ '.readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)',
  '// NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1',
  'Log.d(TAG, "Fetch result: ${httpResponse.code} ${httpResponse.message} url=$url '
  'bodyLen=${guardedResponseBody.length} bodyPreview=${guardedResponseBody.take(300)}")',
@@ -276,13 +281,17 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  'for (key in listOf("url", "file", "src")) {',
  'for (name in request.headers.names()) {',
  'foundHeaders[name] = headerValue.asString',
+ 'fun buildProbeRequest(includeRequestHeaders: Boolean): Request {',
  'fun logRejected() {',
+ 'fun probeAccepted(probeRequest: Request, readTimeoutMs: Long): Boolean {',
  'fun visit(node: com.google.gson.JsonElement?, depth: Int) {',
  'httpResponse.isSuccessful &&',
  'if (!node.isJsonObject) return',
+ 'if (!userAgent.isNullOrBlank()) builder.header("User-Agent", userAgent)',
  'if (candidate.startsWith("http://") || candidate.startsWith("https://")) {',
  'if (headerNode != null && headerNode.isJsonObject) {',
  'if (headerValue != null && headerValue.isJsonPrimitive && headerValue.asJsonPrimitive.isString) {',
+ 'if (includeRequestHeaders) {',
  'if (mediaUrl.isEmpty()) return false',
  'if (mediaUrl.isNotEmpty()) return',
  'if (mediaUrl.isNotEmpty()) return',
@@ -291,7 +300,8 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  'if (node == null || depth > 4 || mediaUrl.isNotEmpty()) return',
  'if (node.isJsonArray) {',
  'if (node.isJsonPrimitive && node.asJsonPrimitive.isString) {',
- 'if (probeResponse.isSuccessful) return false',
+ 'if (probeAccepted(buildProbeRequest(false), MEDIA_PROBE_READ_TIMEOUT_MS)) return false',
+ 'if (probeAccepted(buildProbeRequest(true), MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS)) return false',
  'if (raw.startsWith("{")) {',
  'if (value != null && value.isJsonPrimitive && value.asJsonPrimitive.isString) {',
  'logRejected()',
@@ -304,8 +314,9 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  'name.equals("X-Stream-Ticket", true) || name.equals("Accept-Encoding", true)) continue',
  'private const val MEDIA_PROBE_CONNECT_TIMEOUT_MS = 4_000L',
  'private const val MEDIA_PROBE_ERROR_KIND = "media_probe_rejected"',
+ 'private const val MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS = 1_500L',
  'private const val MEDIA_PROBE_RANGE_HEADER = "bytes=0-2047"',
- 'private const val MEDIA_PROBE_READ_TIMEOUT_MS = 4_000L',
+ 'private const val MEDIA_PROBE_READ_TIMEOUT_MS = 2_500L',
  'private const val POST_API_TIMEOUT_MS = 18_000L',
  'private const val POST_FETCH_TIMEOUT_MS = 8_000L',
  'private fun extractMediaTarget(body: String): Pair<String, Map<String, String>> {',
@@ -314,7 +325,9 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  'return',
  'return',
  'return',
+ 'return builder',
  'return mediaUrl to mediaHeaders',
+ 'return probeResponse.isSuccessful',
  'return true',
  'return true',
  'try {',
@@ -347,10 +360,10 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  'val postTimeoutMs = if (isBoundedPost && fetchPath.startsWith("/api/")) POST_API_TIMEOUT_MS else '
  'POST_FETCH_TIMEOUT_MS',
  'val probeClient = httpClient.newBuilder()',
- 'val probeRequest = builder',
  'val raw = node.asString.trim()',
  'val startedAtNs = System.nanoTime()',
  'val target = extractMediaTarget(responseBody)',
+ 'val userAgent = request.headers.get("User-Agent")',
  'val value = obj.get(key)',
  'var fetchStartedAtNs = System.nanoTime()',
  'var mediaHeaders = emptyMap<String, String>()',
@@ -380,7 +393,11 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  '}',
  '}',
  '}',
+ '}',
+ '}',
+ '}',
  '} catch (_e: Exception) {',
+ '} else {',
  '} else {']
     expected_removed = ['"body" to responseBody,',
  '"bodyBase64" to base64Encode(decodedRead.bytes),',

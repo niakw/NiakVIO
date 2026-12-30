@@ -32,7 +32,8 @@ assert PATCH["marker"] == guard.GUARD_MARKER
 assert PATCH["postCallTimeoutMs"] == guard.GUARD_TIMEOUT_MS == 8000
 assert PATCH["postApiCallTimeoutMs"] == guard.API_POST_TIMEOUT_MS == 18000
 assert PATCH["mediaProbeConnectTimeoutMs"] == guard.MEDIA_PROBE_CONNECT_TIMEOUT_MS == 4000
-assert PATCH["mediaProbeReadTimeoutMs"] == guard.MEDIA_PROBE_READ_TIMEOUT_MS == 4000
+assert PATCH["mediaProbeReadTimeoutMs"] == guard.MEDIA_PROBE_READ_TIMEOUT_MS == 2500
+assert PATCH["mediaProbeFallbackReadTimeoutMs"] == guard.MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS == 1500
 assert PATCH["mediaProbeRangeHeader"] == guard.MEDIA_PROBE_RANGE_HEADER == "bytes=0-2047"
 assert PATCH["mediaProbeErrorKind"] == guard.MEDIA_PROBE_ERROR_KIND == "media_probe_rejected"
 assert "challengeFastFailTimeoutMs" not in PATCH
@@ -125,7 +126,8 @@ with tempfile.TemporaryDirectory() as raw:
     assert "private const val POST_FETCH_TIMEOUT_MS = 8_000L" in patched
     assert "private const val POST_API_TIMEOUT_MS = 18_000L" in patched
     assert "private const val MEDIA_PROBE_CONNECT_TIMEOUT_MS = 4_000L" in patched
-    assert "private const val MEDIA_PROBE_READ_TIMEOUT_MS = 4_000L" in patched
+    assert "private const val MEDIA_PROBE_READ_TIMEOUT_MS = 2_500L" in patched
+    assert "private const val MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS = 1_500L" in patched
     assert 'private const val MEDIA_PROBE_RANGE_HEADER = "bytes=0-2047"' in patched
     assert 'private const val MEDIA_PROBE_ERROR_KIND = "media_probe_rejected"' in patched
     assert "private fun extractMediaTarget(body: String)" in patched
@@ -139,11 +141,16 @@ with tempfile.TemporaryDirectory() as raw:
     assert "bodyPreview=${guardedResponseBody.take(300)}" in patched
     assert ".callTimeout(0, TimeUnit.MILLISECONDS)" in patched
     assert ".connectTimeout(MEDIA_PROBE_CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)" in patched
-    assert ".readTimeout(MEDIA_PROBE_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)" in patched
+    assert ".readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)" in patched
     assert ".header(\"Range\", MEDIA_PROBE_RANGE_HEADER)" in patched
     assert ".get()" in patched
     assert "probeClient.newCall(probeRequest).execute().use { probeResponse ->" in patched
-    assert "if (probeResponse.isSuccessful) return false" in patched
+    assert "return probeResponse.isSuccessful" in patched
+    assert "buildProbeRequest(false)" in patched
+    assert "buildProbeRequest(true)" in patched
+    assert "probeAccepted(buildProbeRequest(false), MEDIA_PROBE_READ_TIMEOUT_MS)" in patched
+    assert "probeAccepted(buildProbeRequest(true), MEDIA_PROBE_FALLBACK_READ_TIMEOUT_MS)" in patched
+    assert "val userAgent = request.headers.get(\"User-Agent\")" in patched
     assert patched.count("NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1") == 2
     assert 'error_kind=$MEDIA_PROBE_ERROR_KIND' in patched
     assert 'method=GET path_class=hls_path host_bucket=$hostBucket elapsed_ms=$elapsedMs' in patched
@@ -207,7 +214,25 @@ with tempfile.TemporaryDirectory() as raw:
     except SystemExit as error:
         assert "exact policy patch" in str(error), error
     else:
+        raise AssertionError("changed media probe connect timeout accepted by checkout audit")
+    runtime.write_text(patched, encoding="utf-8")
+
+    runtime.write_text(patched.replace("2_500L", "9_000L"), encoding="utf-8")
+    try:
+        audit_checkout(repo, "tv")
+    except SystemExit as error:
+        assert "exact policy patch" in str(error), error
+    else:
         raise AssertionError("changed media probe timeout accepted by checkout audit")
+    runtime.write_text(patched, encoding="utf-8")
+
+    runtime.write_text(patched.replace("1_500L", "9_000L"), encoding="utf-8")
+    try:
+        audit_checkout(repo, "tv")
+    except SystemExit as error:
+        assert "exact policy patch" in str(error), error
+    else:
+        raise AssertionError("changed media probe fallback timeout accepted by checkout audit")
     runtime.write_text(patched, encoding="utf-8")
 
     runtime.write_text(patched.replace("bytes=0-2047", "bytes=0-999999"), encoding="utf-8")
@@ -265,7 +290,8 @@ with tempfile.TemporaryDirectory() as raw:
 print(
     "native TV POST fetch timeout guard contract passed: "
     "post_only=true timeout_ms=8000 api_timeout_ms=18000 "
-    "media_probe_connect_timeout_ms=4000 media_probe_read_timeout_ms=4000 "
+    "media_probe_connect_timeout_ms=4000 media_probe_read_timeout_ms=2500 "
+    "media_probe_fallback_read_timeout_ms=1500 "
     "media_probe_range=bytes=0-2047 media_probe_error_kind=media_probe_rejected "
     "exact_diff_required=true "
     "human_ux_proof_authority=false production_promotion_authority=false"

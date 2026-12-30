@@ -24,7 +24,8 @@ assert len(diagnostic_guards["allowed_patches"]) == 1
 assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
 assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 18000
 assert diagnostic_guards["allowed_patches"][0]["mediaProbeConnectTimeoutMs"] == 4000
-assert diagnostic_guards["allowed_patches"][0]["mediaProbeReadTimeoutMs"] == 4000
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeReadTimeoutMs"] == 2500
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeFallbackReadTimeoutMs"] == 1500
 assert diagnostic_guards["allowed_patches"][0]["mediaProbeRangeHeader"] == "bytes=0-2047"
 assert diagnostic_guards["allowed_patches"][0]["mediaProbeErrorKind"] == "media_probe_rejected"
 assert "challengeFastFailTimeoutMs" not in diagnostic_guards["allowed_patches"][0]

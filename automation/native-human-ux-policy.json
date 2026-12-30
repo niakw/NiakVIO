@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "mode": "human-ux-observation-only",
   "purpose": "Native labs reproduce the real Nuvio user path and observe launch, stream selection, player opening and playback failures without repairing Nuvio, the OS or the lab environment to improve outcomes.",
   "immutable_principles": [
@@ -296,7 +296,7 @@
     "human_ux_proof_authority": false,
     "production_promotion_authority": false,
     "scope": "isolated official NuvioTV lab checkout only; discard after the diagnostic run",
-    "rule": "Only the exact policy-listed bounded POST fetch timeout guard, bounded decrypted-media Range probe and bounded failure diagnostic may be applied by the dedicated script and validated by the exact-diff checkout audit. It is diagnostic runtime evidence only: never human-UX acceptance, playback proof, production promotion or provider mutation authority.",
+    "rule": "Only the exact policy-listed bounded POST fetch timeout guard, bounded two-stage decrypted-media Range probe and bounded failure diagnostic may be applied by the dedicated script and validated by the exact-diff checkout audit. It is diagnostic runtime evidence only: never human-UX acceptance, playback proof, production promotion or provider mutation authority.",
     "allowed_patches": [
       {
         "id": "tv-post-fetch-bounded-timeout-v1",
@@ -316,9 +316,10 @@
         "postApiCallTimeoutMs": 18000,
         "applies_to_method": "POST plus bounded GET media-host check",
         "scope": "targeted meowtv TV diagnostic corpus only",
-        "purpose": "Bound hung plugin POST fetches to 8000 ms and allow /api/ POSTs 18000 ms so a slow valid decrypt can complete. When a successful /api/ POST response carries a decrypted media URL, check it with one Range GET (bytes=0-2047) using the request headers, 4000 ms connect/read stall timeouts and no total call timeout, then close the response before reading its body; a dead host is neutralized to an empty response so the provider's own resolver continues to the next server, while valid or large 4K playlists are never fully downloaded or cut by total duration. Record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages. Other GETs, provider bytes and the identity gate remain unchanged.",
+        "purpose": "Bound hung plugin POST fetches to 8000 ms and allow /api/ POSTs 18000 ms so a slow valid decrypt can complete. When a successful /api/ POST response carries a decrypted media URL, check it with a Range GET (bytes=0-2047) and no total call timeout, closing the response before reading its body: first with minimal headers and a 2500 ms read stall timeout, then, only on non-2xx, once with the full request and decrypted headers and a 1500 ms read stall timeout. The connect timeout stays 4000 ms. A healthy host passes the first probe in normal time; a dead host that rejects minimal headers quickly is bounded near 1.7 s, preserving room in the provider's 21 s server budget for the next server, while valid or large 4K playlists are never fully downloaded or cut by total duration. A dead host is neutralized to an empty response so the provider's own resolver continues to its next server. Record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages. Other GETs, provider bytes and the identity gate remain unchanged.",
         "mediaProbeConnectTimeoutMs": 4000,
-        "mediaProbeReadTimeoutMs": 4000,
+        "mediaProbeReadTimeoutMs": 2500,
+        "mediaProbeFallbackReadTimeoutMs": 1500,
         "mediaProbeRangeHeader": "bytes=0-2047",
         "mediaProbeErrorKind": "media_probe_rejected"
       }
