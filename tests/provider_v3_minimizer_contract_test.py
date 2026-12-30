@@ -31,6 +31,7 @@ assert module.TRANSFORMATIONS_ENABLED == [
     "unmanaged-comment-removal",
     "untagged-template-linebreak-escape",
     "asi-restricted-linebreak-to-semicolon",
+    "optional-whitespace-removal",
 ]
 
 EXPECTED = len(module.provider_files())
@@ -70,8 +71,28 @@ assert "license payload" in result.text
 assert "sourceURL=provider-demo.js" in result.text
 assert module.minimize_text(result.text).text == result.text
 
+# Optional whitespace removal must keep token boundaries and operator merges safe.
+spacing_sample = (
+    "const plus = a + +b; const minus = a - -b; const q = flag ? .5 : 1; "
+    "const t = typeof value; const s = 'x' in map; const n = 1 .toString(); "
+    "const r = text / /re/.source; const NIAKVIO_PROVIDER_MODEL = Object.freeze({}); "
+    "function f(){ return /* NIAKVIO_KEEP */ 1; }"
+)
+spacing = module.minimize_text(spacing_sample)
+module._node_check(spacing.text, "spacing-sample.js")
+assert "a+ +b" in spacing.text, spacing.text
+assert "a- -b" in spacing.text, spacing.text
+assert "flag? .5:1" in spacing.text, spacing.text
+assert "typeof value" in spacing.text, spacing.text
+assert "'x'in map" in spacing.text, spacing.text
+assert "1 .toString" in spacing.text, spacing.text
+assert "/ /re/" in spacing.text, spacing.text
+assert "NIAKVIO_KEEP" in spacing.text, spacing.text
+assert "const NIAKVIO_PROVIDER_MODEL = Object.freeze(" in spacing.text, spacing.text
+assert module.minimize_text(spacing.text).text == spacing.text
+
 # Regex literals may contain quote/backtick-looking bytes and must remain opaque.
-regex_sample = r'''const r=/["'`/]+\/x/gi; const ok=r.test("x");'''
+regex_sample = r'''const r=/["'`/]+\/x/gi;const ok=r.test("x");'''
 regex_result = module.minimize_text(regex_sample).text
 assert regex_result == regex_sample
 module._node_check(regex_result, "regex-sample.js")
