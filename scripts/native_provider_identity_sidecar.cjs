@@ -381,9 +381,13 @@ function findFirstAcceptedHlsStream(streams,observations){
   }
   return null;
 }
-function isRetryableMediaObservation(row){
-  if(!row||row.infrastructure===true||row.synthetic_fixture_fallback===true)return false;
-  if(diagnosticPhase(row)!=='media'&&!isHlsObservation(row))return false;
+function isRetryableTransportObservation(row){
+  // A transport-zero outcome can fail before any media URL is reached, for
+  // example the decrypt endpoint answering 5xx or timing out. Retry only
+  // transport-shaped failures (5xx or no HTTP response), never 3xx/4xx or an
+  // invalid-request marker.
+  if(!row||typeof row!=='object'||row.infrastructure===true||row.synthetic_fixture_fallback===true)
+    return false;
   if(Number.isInteger(row.status))return row.status>=500&&row.status<600;
   if(row.status!==null&&row.status!==undefined)return false;
   const code=String(row.error_code||'').trim().toUpperCase();
@@ -396,13 +400,12 @@ function classifyProviderAttempt(worker){
     ?worker.network_observations.slice(0,80):[];
   const acceptedHlsStream=findFirstAcceptedHlsStream(streams,observations);
   const hlsStreamCount=streams.filter(stream=>isHlsStreamUrl(stream?.url)).length;
-  const mediaObservations=observations.filter(row=>row&&row.infrastructure!==true
-    &&row.synthetic_fixture_fallback!==true
-    &&(diagnosticPhase(row)==='media'||isHlsObservation(row)));
-  const failedObservations=mediaObservations.filter(isRetryableMediaObservation);
+  const sourceObservations=observations.filter(row=>row&&typeof row==='object'
+    &&row.infrastructure!==true&&row.synthetic_fixture_fallback!==true);
+  const failedObservations=sourceObservations.filter(isRetryableTransportObservation);
   const failedHostKeys=[...new Set(failedObservations.map(row=>hostHash(row.host)).filter(Boolean))];
   const observedHostKeys=[...new Set([
-    ...mediaObservations.map(row=>hostHash(row.host)),
+    ...sourceObservations.map(row=>hostHash(row.host)),
     ...streams.map(stream=>hostHash(stream?.url)),
   ].filter(Boolean))];
   const workerTimedOut=worker?.timed_out===true;
@@ -415,8 +418,8 @@ function classifyProviderAttempt(worker){
     acceptedHlsStream:acceptedHlsStream||null,
     acceptedHls2xx:Boolean(acceptedHlsStream),
     hlsStreamCount,
-    mediaObservationCount:mediaObservations.length,
-    failedObservationCount:failedObservations.length,
+    transportObservationCount:sourceObservations.length,
+    transportFailureCount:failedObservations.length,
     failedHostKeys,
     observedHostKeys,
     workerTimedOut,
@@ -437,9 +440,10 @@ function resolveRetryBudget(providerBudgetMs){
 }
 function runProviderAttempts(runAttempt,options={}){
   // Retry the exact same provider snapshot/context under a bounded attempt and
-  // wall-clock cap. Retry only transport-shaped zero-stream outcomes (media
-  // timeout/5xx) and stop early when a retry lands on an already unhealthy
-  // hashed host. The accepted outcome is the first provider-ordered HLS 2xx.
+  // wall-clock cap. Retry only transport-shaped zero-stream outcomes (any
+  // provider phase timeout/5xx, including decrypt) and stop early when a retry
+  // lands on an already unhealthy hashed host. The accepted outcome is the
+  // first provider-ordered HLS 2xx.
   const providerBudgetMs=Number.isInteger(options.providerBudgetMs)
     ?options.providerBudgetMs:PROVIDER_BUDGET_DEFAULT_MS;
   const retryBudget=resolveRetryBudget(providerBudgetMs);
@@ -480,7 +484,7 @@ function runProviderAttempts(runAttempt,options={}){
       streamCount:analysis.streams.length,
       hlsStreamCount:analysis.hlsStreamCount,
       acceptedHls2xx:analysis.acceptedHls2xx,
-      mediaFailureCount:analysis.failedObservationCount,
+      transportFailureCount:analysis.transportFailureCount,
       previouslyUnhealthyHost,
     });
     if(analysis.acceptedHls2xx){stopReason='accepted_hls_2xx';break;}

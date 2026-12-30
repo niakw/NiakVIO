@@ -226,6 +226,22 @@ console.log('Native identity sidecar exact source FD and snapshot race contract 
   assert.equal(failedAttempt.acceptedHls2xx,false);
   assert.deepEqual(failedAttempt.failedHostKeys,[hostHash('bad.example.test')]);
   assert.equal(classifyProviderAttempt({ok:true,streams:[],network_observations:[]}).retryable,false);
+  const decryptFailure=classifyProviderAttempt({ok:true,streams:[],network_observations:[{
+    stage:'player',status:null,host:'decrypt.example.test',
+    path_pattern:'/api/dec-meowtv',infrastructure:false,
+  }]});
+  assert.equal(decryptFailure.retryable,true);
+  assert.deepEqual(decryptFailure.failedHostKeys,[hostHash('decrypt.example.test')]);
+  const decryptHttp5xx=classifyProviderAttempt({ok:true,streams:[],network_observations:[{
+    stage:'player',status:503,host:'decrypt.example.test',
+    path_pattern:'/api/dec-meowtv',infrastructure:false,
+  }]});
+  assert.equal(decryptHttp5xx.retryable,true);
+  const decrypt4xx=classifyProviderAttempt({ok:true,streams:[],network_observations:[{
+    stage:'player',status:403,host:'decrypt.example.test',
+    path_pattern:'/api/dec-meowtv',infrastructure:false,
+  }]});
+  assert.equal(decrypt4xx.retryable,false);
   const acceptedAttempt=classifyProviderAttempt({ok:true,streams:[streams[1]],network_observations:[hlsObs]});
   assert.equal(acceptedAttempt.acceptedHls2xx,true);
   assert.equal(acceptedAttempt.retryable,false);
