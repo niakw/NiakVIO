@@ -9,8 +9,9 @@ one bounded failure diagnostic:
 * the first four POST calls to ``/api/`` after a ``/subs/`` GET (one provider
   resolution: two server attempts) get ``callTimeout = 250 ms`` so the two
   unverifiable media-host servers are skipped without consuming the budget;
-* later POST calls to ``/api/`` get ``callTimeout = 15000 ms`` so a slow but
-  valid decrypt response on the next server can complete;
+* later POST calls to ``/api/`` get ``callTimeout = 6500 ms``, matching the
+  provider's own decrypt timeout so another server fallback can run within
+  the provider budget;
 * GET/other calls and all request/response semantics stay unchanged;
 * failed plugin fetches log only bounded enums (method, path class, host
   bucket, elapsed ms, error kind), never a URL, host, path, body or message;
@@ -31,7 +32,7 @@ RUNTIME_RELATIVE = Path(
 )
 GUARD_MARKER = "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1"
 GUARD_TIMEOUT_MS = 8000
-API_POST_TIMEOUT_MS = 15000
+API_POST_TIMEOUT_MS = 6500
 FAST_FAIL_TIMEOUT_MS = 250
 FAST_FAIL_BUDGET = 4
 FAST_FAIL_PATH_PREFIX = "/api/"
