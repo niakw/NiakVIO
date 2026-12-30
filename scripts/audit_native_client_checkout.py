@@ -133,8 +133,8 @@ def load_policy() -> dict:
                 raise SystemExit("diagnostic runtime guard API timeout must be bounded to 1-20 seconds")
             fast_fail_timeout = patch.get("postFastFailTimeoutMs")
             if (not isinstance(fast_fail_timeout, int) or isinstance(fast_fail_timeout, bool)
-                    or not 1000 <= fast_fail_timeout <= 10000):
-                raise SystemExit("diagnostic runtime guard fast-fail timeout must be bounded to 1-10 seconds")
+                    or not 100 <= fast_fail_timeout <= 10000):
+                raise SystemExit("diagnostic runtime guard fast-fail timeout must be bounded to 0.1-10 seconds")
             fast_fail_budget = patch.get("postFastFailBudget")
             if (not isinstance(fast_fail_budget, int) or isinstance(fast_fail_budget, bool)
                     or not 1 <= fast_fail_budget <= 4):

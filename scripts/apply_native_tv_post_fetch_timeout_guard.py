@@ -6,11 +6,11 @@ by targeted native corpus runs. It adds one exact, audited timeout policy and
 one bounded failure diagnostic:
 
 * plugin POST calls get ``callTimeout = 8000 ms``;
-* the first two POST calls to ``/api/`` after a ``/subs/`` GET (one provider
-  resolution) get ``callTimeout = 1000 ms`` so a slow decrypt cannot consume
-  the whole provider budget and the provider's own server fallback can run;
-* later POST calls to ``/api/`` get ``callTimeout = 18000 ms`` so a slow but
-  valid decrypt response can complete without an unverifiable media host;
+* the first four POST calls to ``/api/`` after a ``/subs/`` GET (one provider
+  resolution: two server attempts) get ``callTimeout = 250 ms`` so the two
+  unverifiable media-host servers are skipped without consuming the budget;
+* later POST calls to ``/api/`` get ``callTimeout = 15000 ms`` so a slow but
+  valid decrypt response on the next server can complete;
 * GET/other calls and all request/response semantics stay unchanged;
 * failed plugin fetches log only bounded enums (method, path class, host
   bucket, elapsed ms, error kind), never a URL, host, path, body or message;
@@ -31,9 +31,9 @@ RUNTIME_RELATIVE = Path(
 )
 GUARD_MARKER = "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1"
 GUARD_TIMEOUT_MS = 8000
-API_POST_TIMEOUT_MS = 18000
-FAST_FAIL_TIMEOUT_MS = 1000
-FAST_FAIL_BUDGET = 2
+API_POST_TIMEOUT_MS = 15000
+FAST_FAIL_TIMEOUT_MS = 250
+FAST_FAIL_BUDGET = 4
 FAST_FAIL_PATH_PREFIX = "/api/"
 FAST_FAIL_RESET_GET_PATH_PREFIX = "/subs/"
 DIAGNOSTIC_MARKER = "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"

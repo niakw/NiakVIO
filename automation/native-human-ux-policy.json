@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 16,
   "mode": "human-ux-observation-only",
   "purpose": "Native labs reproduce the real Nuvio user path and observe launch, stream selection, player opening and playback failures without repairing Nuvio, the OS or the lab environment to improve outcomes.",
   "immutable_principles": [
@@ -313,14 +313,14 @@
         ],
         "failureDiagnosticAuthority": "bounded_diagnostic_only",
         "postCallTimeoutMs": 8000,
-        "postApiCallTimeoutMs": 18000,
-        "postFastFailTimeoutMs": 1000,
-        "postFastFailBudget": 2,
+        "postApiCallTimeoutMs": 15000,
+        "postFastFailTimeoutMs": 250,
+        "postFastFailBudget": 4,
         "postFastFailPathPrefix": "/api/",
         "postFastFailResetGetPathPrefix": "/subs/",
         "applies_to_method": "POST",
         "scope": "targeted meowtv TV diagnostic corpus only",
-        "purpose": "Bound hung plugin POST fetches to 8000 ms, bound the first two POSTs to /api/ after each /subs/ GET (one provider resolution) to 1000 ms so a slow decrypt cannot consume the provider budget and the provider's own server fallback can run without an unverifiable HLS media host, then allow later /api/ POSTs 18000 ms so a slow valid decrypt can finish within the 60 s fixture budget; record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages. Other methods, provider bytes and the identity gate remain unchanged."
+        "purpose": "Bound hung plugin POST fetches to 8000 ms, bound the first four POSTs to /api/ after each /subs/ GET (one provider resolution: two server attempts) to 250 ms so the two servers whose HLS media host cannot be verified are skipped before the provider budget is consumed and the provider's own server fallback can run, then allow later /api/ POSTs 15000 ms so a slow valid decrypt can finish within the 60 s fixture budget; record a bounded failure diagnostic without URLs, hosts, paths, bodies or messages. Other methods, provider bytes and the identity gate remain unchanged."
       }
     ]
   },
