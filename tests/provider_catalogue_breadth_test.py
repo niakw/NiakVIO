@@ -40,9 +40,34 @@ def main() -> int:
     assert "Mushoku Tensei: Jobless Reincarnation" in titles, titles
     assert "Interstellar" in titles, titles
 
-    tasks, planned_fixtures, _vf_ids = module.build_plan()
+    tasks, planned_fixtures, vf_ids = module.build_plan()
     assert len(planned_fixtures) == len(fixtures)
     providers = {task["identity"]["provider_id"] for task in tasks}
+    # The general and VF manifests are disjoint projections. Breadth must include
+    # both, otherwise VF-only providers like StreamZo are never measured.
+    general_manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    vf_manifest = json.loads((ROOT / "vf" / "manifest.json").read_text(encoding="utf-8"))
+    general_ids = {
+        str(row.get("id") or "").strip().casefold()
+        for row in general_manifest.get("scrapers") or []
+        if isinstance(row, dict) and str(row.get("id") or "").strip()
+    }
+    declared_vf_ids = {
+        str(row.get("id") or "").strip().casefold()
+        for row in vf_manifest.get("scrapers") or []
+        if isinstance(row, dict) and str(row.get("id") or "").strip()
+    }
+    assert declared_vf_ids == vf_ids
+    for provider_id in ("streamzo", "anime-sama"):
+        assert provider_id in declared_vf_ids, provider_id
+        assert provider_id not in general_ids, provider_id
+        assert provider_id in providers, provider_id
+        assert any(
+            task["identity"]["provider_id"] == provider_id and task["identity"]["vf_declared"] is True
+            for task in tasks
+        ), provider_id
+    assert general_ids <= providers, sorted(general_ids - providers)
+    assert declared_vf_ids <= providers, sorted(declared_vf_ids - providers)
     assert "streamzo" in providers, providers
     assert "anime-sama" in providers, providers
     assert any(
