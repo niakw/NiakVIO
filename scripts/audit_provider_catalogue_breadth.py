@@ -133,13 +133,27 @@ def build_plan() -> tuple[list[dict[str, Any]], list[dict[str, Any]], set[str]]:
         if isinstance(row, dict) and str(row.get("id") or "").strip()
     }
     tasks: list[dict[str, Any]] = []
-    for row in manifest.get("scrapers") or []:
-        if not isinstance(row, dict):
-            continue
+    entries: list[tuple[dict[str, Any], str]] = []
+    seen: set[str] = set()
+    for manifest_path, payload in ((MANIFEST, manifest), (VF_MANIFEST, vf_manifest)):
+        for row in payload.get("scrapers") or []:
+            if not isinstance(row, dict):
+                continue
+            provider_id = str(row.get("id") or "").strip().casefold()
+            filename = str(row.get("filename") or "").strip()
+            if not provider_id or not filename or provider_id in seen:
+                continue
+            resolved = (manifest_path.parent / filename).resolve()
+            try:
+                relative_filename = str(resolved.relative_to(ROOT))
+            except ValueError:
+                continue
+            if not resolved.is_file():
+                continue
+            seen.add(provider_id)
+            entries.append((row, relative_filename))
+    for row, filename in entries:
         provider_id = str(row.get("id") or "").strip().casefold()
-        filename = str(row.get("filename") or "").strip()
-        if not provider_id or not filename or not (ROOT / filename).is_file():
-            continue
         types = canonical_types(row)
         identity = {
             "provider_id": provider_id,
