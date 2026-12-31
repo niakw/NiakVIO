@@ -2,17 +2,12 @@
   "acceptanceBasis": "aggregate-operational-state-including-carried-evidence",
   "acceptanceReached": true,
   "acceptanceTarget": 50,
-  "acceptedPlayableProviderCount": 5,
+  "acceptedPlayableProviderCount": 1,
   "acceptedPlayableProviders": [
-    "1jour1film0626",
-    "aniflix-uno",
-    "french-anime",
-    "vidnest",
-    "watchott"
+    "hexa"
   ],
   "brainQueue": [
     "animejlprovider",
-    "hexa",
     "hollymoviehd",
     "ihavenotv",
     "moiflix",
@@ -21,10 +16,12 @@
     "watch-cartoon-online",
     "yeshd"
   ],
-  "carriedOperationalProviderCount": 51,
+  "carriedOperationalProviderCount": 56,
   "carriedOperationalProviders": [
+    "1jour1film0626",
     "67movies",
     "anidb",
+    "aniflix-uno",
     "anikototv",
     "anime-sama",
     "animesama-co",
@@ -41,6 +38,7 @@
     "fexini",
     "flixhq",
     "frembed",
+    "french-anime",
     "french-manga",
     "frenchstream",
     "fsharetv",
@@ -72,35 +70,36 @@
     "stigstream",
     "streamzo",
     "vidlink",
+    "vidnest",
     "vuflix",
+    "watchott",
     "webflix"
   ],
   "debugStageCounts": {
-    "provider_network_exception": 5,
-    "provider_network_http_error": 3,
-    "provider_returned_streams": 9,
-    "provider_waf_challenge": 7,
+    "provider_network_exception": 2,
+    "provider_network_http_error": 5,
+    "provider_network_zero_result": 2,
+    "provider_returned_streams": 1,
+    "provider_waf_challenge": 5,
     "provider_zero_before_provider_network": 1,
-    "timeout": 6
+    "timeout": 5
   },
   "debugStageProviders": {
     "provider_network_exception": [
-      "hexa",
       "videasy"
     ],
     "provider_network_http_error": [
       "hollymoviehd",
-      "moiflix"
+      "moiflix",
+      "voirserie"
+    ],
+    "provider_network_zero_result": [
+      "hexa"
     ],
     "provider_returned_streams": [
-      "1jour1film0626",
-      "aniflix-uno",
-      "french-anime",
-      "vidnest",
-      "watchott"
+      "hexa"
     ],
     "provider_waf_challenge": [
-      "hollymoviehd",
       "nmovies",
       "voirserie",
       "yeshd"
@@ -109,18 +108,15 @@
       "ihavenotv"
     ],
     "timeout": [
-      "1jour1film0626",
       "animejlprovider",
       "ihavenotv",
       "watch-cartoon-online"
     ]
   },
   "freshOperationalAcceptanceReached": false,
-  "freshOperationalProviderCount": 1,
-  "freshOperationalProviders": [
-    "watchott"
-  ],
-  "fullOkCount": 56,
+  "freshOperationalProviderCount": 0,
+  "freshOperationalProviders": [],
+  "fullOkCount": 57,
   "fullOkProviders": [
     "1jour1film0626",
     "67movies",
@@ -146,6 +142,7 @@
     "french-manga",
     "frenchstream",
     "fsharetv",
+    "hexa",
     "hianime",
     "hindmoviez",
     "kidraz",
@@ -179,7 +176,7 @@
     "watchott",
     "webflix"
   ],
-  "operationalOkCount": 56,
+  "operationalOkCount": 57,
   "operationalOkProviders": [
     "1jour1film0626",
     "67movies",
@@ -205,6 +202,7 @@
     "french-manga",
     "frenchstream",
     "fsharetv",
+    "hexa",
     "hianime",
     "hindmoviez",
     "kidraz",
@@ -238,7 +236,7 @@
     "watchott",
     "webflix"
   ],
-  "operationalWithoutCurrentVerifiedCount": 55,
+  "operationalWithoutCurrentVerifiedCount": 57,
   "operationalWithoutCurrentVerifiedProviders": [
     "1jour1film0626",
     "67movies",
@@ -264,6 +262,7 @@
     "french-manga",
     "frenchstream",
     "fsharetv",
+    "hexa",
     "hianime",
     "hindmoviez",
     "kidraz",
@@ -294,31 +293,30 @@
     "vidlink",
     "vidnest",
     "vuflix",
+    "watchott",
     "webflix"
   ],
   "partialOkCount": 0,
   "partialOkProviders": [],
   "providerCount": 66,
   "rawMinusStateTestedCount": 0,
-  "runId": 52566924541,
+  "runId": 52877632542,
   "schemaVersion": 3,
   "scope": "unresolved",
-  "stateTestedProviderCount": 15,
+  "stateTestedProviderCount": 10,
   "statusCounts": {
-    "CHAIN REACHED": 5,
+    "CHAIN REACHED": 4,
     "DISABLED": 1,
-    "FULL OK": 56,
+    "FULL OK": 57,
     "HARNESS/ENV BLOCKED": 1,
     "PROVIDER JS BROKEN": 1,
     "PROVIDER NETWORK BLOCKED": 2
   },
-  "testedProviderCount": 15,
-  "triggerSha": "69aa3b7266ffb8f52ecc0eb0e7401654e81fb258",
+  "testedProviderCount": 10,
+  "triggerSha": "2c950c1d424c58c524c25f01a500e33e5354d91c",
   "verifiedOutsideStateProviders": [],
-  "verifiedProviderCount": 1,
-  "verifiedProviders": [
-    "watchott"
-  ],
+  "verifiedProviderCount": 0,
+  "verifiedProviders": [],
   "verifiedWithoutStateTestMarkerProviders": [],
   "wrongContentProviderCount": 0,
   "wrongContentProviders": []

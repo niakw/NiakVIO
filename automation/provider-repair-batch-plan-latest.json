@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "52566924541",
-  "sourceTriggerSha": "69aa3b7266ffb8f52ecc0eb0e7401654e81fb258",
-  "unresolvedProviderCount": 14,
+  "sourceRunId": "52877632542",
+  "sourceTriggerSha": "2c950c1d424c58c524c25f01a500e33e5354d91c",
+  "unresolvedProviderCount": 13,
   "identityProofProviderCount": 0,
   "identityProofLaneCount": 0,
   "identityProofFamilyCount": 0,
@@ -81,7 +81,7 @@
     "webflix"
   ],
   "dynamicVariantFallbackUsed": false,
-  "groupCount": 10,
+  "groupCount": 9,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -106,6 +106,7 @@
         "lookup"
       ],
       "dominantIssues": [
+        "network_http_error",
         "waf_challenge"
       ],
       "harnessTransportClasses": [
@@ -165,40 +166,6 @@
         "fsharetv",
         "papadustream"
       ],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "client-runtime-adapter|mixed_embed_resolver|blocker:client-js-wasm",
-      "repairScope": "client-runtime-adapter",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "network_exception"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "blockerClass": "client-js-wasm",
-      "blockerHandler": "client-runtime-adapter",
-      "providerCount": 1,
-      "providers": [
-        "hexa"
-      ],
-      "freshMediaProtection": {},
-      "action": "Client JS/WASM encryption: extract the client runtime contract and build a provider-owned request recipe; Cloudflare clearance alone does not unlock playback",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
       "sourcePinnedDecoderWitnesses": {},
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
