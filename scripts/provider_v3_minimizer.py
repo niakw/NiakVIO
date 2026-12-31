@@ -35,7 +35,21 @@ TRANSFORMATIONS_ENABLED = [
     "unmanaged-comment-removal",
     "untagged-template-linebreak-escape",
     "asi-restricted-linebreak-to-semicolon",
+    "optional-whitespace-removal",
 ]
+
+# Conservative separator policy for optional-whitespace-removal. A space is
+# dropped only when joining the neighboring characters cannot merge two tokens
+# or change a punctuator. Word characters stay separated, operator prefixes
+# keep their boundary, and numeric/member access keeps its space.
+_WORD_CHAR_RE = re.compile(r"[A-Za-z0-9_$\u0080-\uffff]")
+_OPERATOR_MERGE_PREFIXES = frozenset(
+    {
+        ">>", "==", "!=", "<<", "**", "&&", "||", "??", "..", "=>",
+        "<=", ">=", "?.", "++", "--", "+=", "-=", "*=", "/=", "%=",
+        "&=", "|=", "^=", "//", "/*", "*/", "<!",
+    }
+)
 
 MARKERS = (
     "BEGIN NIAKVIO_PROVIDER",
@@ -84,6 +98,39 @@ def _protected_comment(text: str) -> bool:
 def _append_space(out: list[str]) -> None:
     if out and not out[-1].isspace():
         out.append(" ")
+
+
+def _space_required(left: str, right: str) -> bool:
+    if not left or not right:
+        return False
+    if _WORD_CHAR_RE.match(left) and _WORD_CHAR_RE.match(right):
+        return True
+    if _WORD_CHAR_RE.match(left) and right == ".":
+        return True
+    if left + right in _OPERATOR_MERGE_PREFIXES:
+        return True
+    if left == "\\" or right == "\\":
+        return True
+    return False
+
+
+def _emit_compact_space(out: list[str], next_char: str) -> None:
+    left = out[-1][-1] if out and out[-1] else ""
+    if _space_required(left, next_char):
+        _append_space(out)
+
+
+def _preserve_model_declaration_space(out: list[str], source: str, next_index: int) -> bool:
+    """Keep the published CONFIG declaration text that static validators anchor on."""
+    left = _tail(out) if out else ""
+    if left.endswith("NIAKVIO_PROVIDER_MODEL") and source.startswith("=", next_index):
+        probe = next_index + 1
+        while probe < len(source) and source[probe] in " \t\f\v\r\n":
+            probe += 1
+        return source.startswith("Object.freeze(", probe)
+    if left.endswith(("NIAKVIO_PROVIDER_MODEL=", "NIAKVIO_PROVIDER_MODEL =")):
+        return source.startswith("Object.freeze(", next_index)
+    return False
 
 
 def _rstrip_horizontal(out: list[str]) -> None:
@@ -294,6 +341,24 @@ def minimize_text(text: str) -> MinimizeResult:
                 state["depth"] = depth
             continue
 
+        if ch in " \t\f\v\r\n":
+            j = i
+            has_linebreak = False
+            while j < len(source) and source[j] in " \t\f\v\r\n":
+                if source[j] in "\r\n":
+                    has_linebreak = True
+                j += 1
+            if has_linebreak:
+                _rstrip_horizontal(out)
+                _linebreak_guard(out)
+            if _preserve_model_declaration_space(out, source, j):
+                _append_space(out)
+            else:
+                _emit_compact_space(out, source[j] if j < len(source) else "")
+            transformed += 1
+            i = j
+            continue
+
         if ch in {"'", '"'}:
             i, count = _consume_string(source, i, ch, out)
             transformed += count
@@ -315,22 +380,9 @@ def minimize_text(text: str) -> MinimizeResult:
             comment = source[start:i]
             if _protected_comment(comment):
                 out.append(f"/* {comment[2:].strip()} */")
-            else:
-                _append_space(out)
             transformed += 1
-            if i < len(source):
-                _rstrip_horizontal(out)
-                _linebreak_guard(out)
-                _append_space(out)
-                if source[i] == "\r":
-                    i += 1
-                    if i < len(source) and source[i] == "\n":
-                        i += 1
-                else:
-                    i += 1
-                while i < len(source) and source[i] in " \t\f\v":
-                    i += 1
-                transformed += 1
+            # Leave any following line terminator to the compact whitespace
+            # branch so ASI guards and token separation stay authoritative.
             continue
 
         if ch == "/" and nxt == "*":
@@ -343,28 +395,17 @@ def minimize_text(text: str) -> MinimizeResult:
                 transformed += int(flattened != comment)
                 out.append(flattened)
             else:
-                _append_space(out)
+                after = end + 2
+                if after >= len(source) or source[after] not in " \t\f\v\r\n":
+                    left = out[-1][-1] if out and out[-1] else ""
+                    if _space_required(left, source[after] if after < len(source) else ""):
+                        _append_space(out)
                 transformed += 1
             i = end + 2
             continue
 
         if ch == "/" and _regex_allowed(out):
             i = _consume_regex(source, i, out)
-            continue
-
-        if ch in "\r\n":
-            _rstrip_horizontal(out)
-            _linebreak_guard(out)
-            _append_space(out)
-            if ch == "\r":
-                i += 1
-                if i < len(source) and source[i] == "\n":
-                    i += 1
-            else:
-                i += 1
-            while i < len(source) and source[i] in " \t\f\v":
-                i += 1
-            transformed += 1
             continue
 
         out.append(ch)

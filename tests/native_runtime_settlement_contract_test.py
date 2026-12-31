@@ -42,6 +42,16 @@ def main() -> int:
         "mobile",
     )
     assert "provider_hard_timeout_ms=25000" in generated
+    assert '"provider_budget"' in generated
+    assert '"provider_timeout"' in generated
+    assert '"provider_error"' in generated
+    assert '"provider_returned_zero"' in generated
+    assert '"none"' in generated
+    assert "blocking_stage=$blockingStage" in generated
+    assert "timeout_origin=$timeoutOrigin" in generated
+    assert "FIELD_NATIVE_PHASE_DIAGNOSTIC" in generated
+    assert "phase=provider_execution" in generated
+    assert "budget_ms=25000" in generated
     # Independent TV field run: a 522 embed fallback took ~20s and HLS 200
     # arrived just after 25s. The official client permits a longer search.
     # Do not turn a test-owned timeout into a provider failure.

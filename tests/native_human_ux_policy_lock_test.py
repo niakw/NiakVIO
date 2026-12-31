@@ -10,8 +10,32 @@ TV_WORKFLOW = ANDROID_WORKFLOW.split("\n  tv-route-reader:", 1)[1].split("\n  mo
 MOBILE_ANDROID_WORKFLOW = ANDROID_WORKFLOW.split("\n  mobile-android-reader:", 1)[1]
 ANDROID_WORKFLOWS = (TV_WORKFLOW, MOBILE_ANDROID_WORKFLOW)
 
-assert POLICY["version"] >= 6
+assert POLICY["version"] >= 19
 assert POLICY["mode"] == "human-ux-observation-only"
+
+# The bounded diagnostic runtime guard is explicitly separated from human-UX
+# acceptance and cannot authorize runtime patches for human-UX proof.
+diagnostic_guards = POLICY.get("diagnostic_runtime_guards") or {}
+assert diagnostic_guards["schema_version"] == 1
+assert diagnostic_guards["authority"] == "component_probe_diagnostic_only"
+assert diagnostic_guards["human_ux_proof_authority"] is False
+assert diagnostic_guards["production_promotion_authority"] is False
+assert len(diagnostic_guards["allowed_patches"]) == 1
+assert diagnostic_guards["allowed_patches"][0]["postCallTimeoutMs"] == 8000
+assert diagnostic_guards["allowed_patches"][0]["postApiCallTimeoutMs"] == 9000
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeConnectTimeoutMs"] == 4000
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeReadTimeoutMs"] == 2500
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeFallbackReadTimeoutMs"] == 1500
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeRangeHeader"] == "bytes=0-2047"
+assert diagnostic_guards["allowed_patches"][0]["mediaProbeErrorKind"] == "media_probe_rejected"
+assert "challengeFastFailTimeoutMs" not in diagnostic_guards["allowed_patches"][0]
+assert "challengeFastFailBudget" not in diagnostic_guards["allowed_patches"][0]
+assert "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" in diagnostic_guards["allowed_patches"][0]["marker"]
+assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticMarker"] == "NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1"
+assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticAuthority"] == "bounded_diagnostic_only"
+assert diagnostic_guards["allowed_patches"][0]["failureDiagnosticFields"] == [
+    "method", "path_class", "host_bucket", "elapsed_ms", "error_kind"
+]
 
 harness = POLICY["harness_change_control"]
 assert harness["default"] == "locked-do-not-modify"
