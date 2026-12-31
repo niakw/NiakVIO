@@ -33,6 +33,30 @@ function fakeGuard(map) {
   assert.deepEqual(parsed.audio, [audioUrl]);
   assert.equal(parseHls(video, videoUrl).durationSeconds, 6);
 
+  // Large VOD playlists repeat segment and rendition URLs; parsing must drop
+  // duplicates without quadratic membership scans and preserve order.
+  const repeatedVideo = [
+    '#EXTM3U',
+    '#EXT-X-TARGETDURATION:6',
+    ...Array.from({ length: 2500 }, (_, index) => `#EXTINF:6,\n${index % 50 === 0 ? 'video.ts' : `seg-${index}.ts`}`),
+    '#EXT-X-ENDLIST',
+  ].join('\n');
+  const repeatedParsed = parseHls(repeatedVideo, videoUrl);
+  assert.equal(repeatedParsed.segments.length, 2451);
+  assert.equal(repeatedParsed.segments[0], videoSeg);
+  assert.equal(repeatedParsed.segments[1], 'https://media.test/seg-1.ts');
+  assert.equal(repeatedParsed.durationSeconds, 15000);
+  assert.equal(repeatedParsed.complete, true);
+  const repeatedMaster = parseHls(
+    '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",URI="audio.m3u8"\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",URI="audio.m3u8"\n'
+    + '#EXT-X-STREAM-INF:BANDWIDTH=2000000,AUDIO="aud"\nvideo.m3u8\n'
+    + '#EXT-X-STREAM-INF:BANDWIDTH=2000000,AUDIO="aud"\nvideo.m3u8\n',
+    masterUrl,
+  );
+  assert.deepEqual(repeatedMaster.variants, [videoUrl]);
+  assert.deepEqual(repeatedMaster.variantRows, [{ url: videoUrl, audioGroup: 'aud' }]);
+  assert.deepEqual(repeatedMaster.audio, [audioUrl]);
+
   const guard = fakeGuard({
     [masterUrl]: { body: master },
     [videoUrl]: { body: video },

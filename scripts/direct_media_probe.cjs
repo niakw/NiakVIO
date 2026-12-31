@@ -54,6 +54,10 @@ function parseHls(text, baseUrl) {
   const audio = [];
   const audioRows = [];
   const segments = [];
+  const variantSet = new Set();
+  const variantRowSet = new Set();
+  const audioSet = new Set();
+  const segmentSet = new Set();
   let mediaTags = 0;
   let durationSeconds = 0;
   let durationEntries = 0;
@@ -66,9 +70,10 @@ function parseHls(text, baseUrl) {
         if (lines[next].startsWith('#')) continue;
         const url = absolute(lines[next], baseUrl);
         if (url) {
-          if (!variants.includes(url)) variants.push(url);
+          if (!variantSet.has(url)) { variantSet.add(url); variants.push(url); }
           const audioGroup = attrs.AUDIO || null;
-          if (!variantRows.some(row => row.url === url && row.audioGroup === audioGroup)) variantRows.push({url, audioGroup});
+          const rowKey = `${url}\u0000${audioGroup ?? ''}`;
+          if (!variantRowSet.has(rowKey)) { variantRowSet.add(rowKey); variantRows.push({url, audioGroup}); }
         }
         break;
       }
@@ -78,7 +83,7 @@ function parseHls(text, baseUrl) {
       const attrs = parseAttributes(line.slice(line.indexOf(':') + 1));
       if (String(attrs.TYPE || '').toUpperCase() === 'AUDIO') {
         const url = attrs.URI ? absolute(attrs.URI, baseUrl) : null;
-        if (url && !audio.includes(url)) audio.push(url);
+        if (url && !audioSet.has(url)) { audioSet.add(url); audio.push(url); }
         // Missing URI is a declared in-band rendition, not a failed fetch.
         if (attrs['GROUP-ID'] && (!attrs.URI || url)) audioRows.push({
           group: attrs['GROUP-ID'], url, default: attrs.DEFAULT === 'YES',
@@ -96,7 +101,7 @@ function parseHls(text, baseUrl) {
     } else if (/^#EXT-X-PART\s*:/i.test(line)) mediaTags += 1;
     if (line && !line.startsWith('#') && index > 0 && /^#EXTINF\s*:/i.test(lines[index - 1])) {
       const url = absolute(line, baseUrl);
-      if (url && !segments.includes(url)) segments.push(url);
+      if (url && !segmentSet.has(url)) { segmentSet.add(url); segments.push(url); }
     }
   }
   // An initialization MAP is not a media segment. LL-HLS PART is.
@@ -105,7 +110,7 @@ function parseHls(text, baseUrl) {
     const attrs = parseAttributes(line.slice(line.indexOf(':') + 1));
     if (attrs.URI) {
       const url = absolute(attrs.URI, baseUrl);
-      if (url && !segments.includes(url)) segments.push(url);
+      if (url && !segmentSet.has(url)) { segmentSet.add(url); segments.push(url); }
     }
   }
   return {

@@ -3448,6 +3448,7 @@ def run_lab(
         "all_streams_safety_cap": stream_probe_cap if probe_all_streams else 40,
         "playback_timeout_ms": 5000,
         "stream_sampling": "spread",
+        "probe_concurrency": 4,
         "provider_concurrency": 1,
         "max_fetches": 18,
         "max_distinct_hosts": 12,

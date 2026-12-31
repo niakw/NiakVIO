@@ -1352,6 +1352,7 @@ def stage(request_path: Path, *, bulk: bool = False) -> dict[str, Any]:
         "all_streams_safety_cap": 40,
         "playback_timeout_ms": 5000,
         "stream_sampling": "spread",
+        "probe_concurrency": 4,
         "provider_concurrency": 1,
         "max_fetches": 18,
         "max_distinct_hosts": 12,

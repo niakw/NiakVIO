@@ -572,10 +572,50 @@ function buildWorkerContext(runtimeGroup, fixture, config) {
 }
 
 function parseWorkerOutput(stdout) {
-  const lines = String(stdout || '').split(/\r?\n/).filter(Boolean);
-  const line = [...lines].reverse().find((value) => value.startsWith(HEALTH_PREFIX));
-  if (!line) throw new Error('provider worker did not emit a health result');
-  return JSON.parse(line.slice(HEALTH_PREFIX.length));
+  const text = String(stdout || '');
+  let end = text.length;
+  while (end > 0) {
+    const start = text.lastIndexOf('\n', end - 1);
+    let lineEnd = end;
+    if (lineEnd > 0 && text[lineEnd - 1] === '\r') lineEnd -= 1;
+    const line = text.slice(start + 1, lineEnd);
+    if (line.startsWith(HEALTH_PREFIX)) return JSON.parse(line.slice(HEALTH_PREFIX.length));
+    if (start < 0) break;
+    end = start;
+  }
+  throw new Error('provider worker did not emit a health result');
+}
+
+function boundedTail(limit) {
+  let chunks = [];
+  let head = 0;
+  let length = 0;
+  return {
+    push(chunk) {
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+      if (!buffer.length) return;
+      chunks.push(buffer);
+      length += buffer.length;
+      while (length > limit && head < chunks.length) {
+        const first = chunks[head];
+        const overflow = length - limit;
+        if (first.length <= overflow) {
+          head += 1;
+          length -= first.length;
+        } else {
+          chunks[head] = first.subarray(overflow);
+          length -= overflow;
+        }
+      }
+      if (head > 64 && head * 2 > chunks.length) {
+        chunks = chunks.slice(head);
+        head = 0;
+      }
+    },
+    text() {
+      return Buffer.concat(chunks.slice(head), length).toString('utf8');
+    },
+  };
 }
 
 function runProviderWorker(root, providerPath, fixture, context, timeoutMs = DEFAULT_TIMEOUT_MS) {
@@ -590,16 +630,17 @@ function runProviderWorker(root, providerPath, fixture, context, timeoutMs = DEF
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env },
     });
-    let stdout = '';
-    let stderr = '';
+    const stdout = boundedTail(8 * 1024 * 1024);
+    const stderr = boundedTail(512 * 1024);
     const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
-    child.stdout.on('data', (chunk) => { stdout = tailText(stdout, chunk.toString(), 8 * 1024 * 1024); });
-    child.stderr.on('data', (chunk) => { stderr = tailText(stderr, chunk.toString(), 512 * 1024); });
+    child.stdout.on('data', (chunk) => { stdout.push(chunk); });
+    child.stderr.on('data', (chunk) => { stderr.push(chunk); });
     child.on('close', (code, signal) => {
       clearTimeout(timer);
+      const stderrText = stderr.text();
       try {
-        const result = parseWorkerOutput(stdout);
-        resolve({ result, code, signal, stderr: sanitizeText(stderr, 1000) || null });
+        const result = parseWorkerOutput(stdout.text());
+        resolve({ result, code, signal, stderr: sanitizeText(stderrText, 1000) || null });
       } catch (error) {
         const timedOut = signal === 'SIGKILL';
         resolve({
@@ -616,7 +657,7 @@ function runProviderWorker(root, providerPath, fixture, context, timeoutMs = DEF
           },
           code,
           signal,
-          stderr: sanitizeText(stderr, 1000) || null,
+          stderr: sanitizeText(stderrText, 1000) || null,
         });
       }
     });
@@ -641,15 +682,18 @@ function selectStreamsForProbe(streams, maxStreams, mode = 'head') {
   return [...indexes].sort((a, b) => a - b).map((index) => rows[index]);
 }
 
+function probeConcurrencyFor(config = {}) {
+  const requested = Number(config.probe_concurrency);
+  return Number.isFinite(requested) ? Math.max(1, Math.min(Math.floor(requested), 8)) : 1;
+}
+
 async function probeStreams(root, streams, fixture, config) {
   const { guardedFetch } = require(path.join(root, 'scripts/network_guard.cjs'));
   const { probeDirectMedia } = require(path.join(root, 'scripts/direct_media_probe.cjs'));
   const maxStreams = maxStreamsForProbe(config);
   const timeoutMs = Math.max(3000, Math.min(Number(config.playback_timeout_ms || DEFAULT_PLAYBACK_TIMEOUT_MS), 30_000));
   const selected = selectStreamsForProbe(streams, maxStreams, config.stream_sampling || 'head');
-  const results = [];
-  for (let index = 0; index < selected.length; index += 1) {
-    const stream = selected[index];
+  return mapLimit(selected, probeConcurrencyFor(config), async (stream, index) => {
     const started = Date.now();
     let probe;
     try {
@@ -678,7 +722,7 @@ async function probeStreams(root, streams, fixture, config) {
     // Never upgrade an unknown media identity from the duration ALONE.
     // Two different works or adjacent episodes can share a runtime.
     const transportPlayable = Boolean(probe?.playable);
-    results.push({
+    return {
       ...summarizeStream(stream, index),
       identity,
       transport_playable: transportPlayable,
@@ -696,9 +740,8 @@ async function probeStreams(root, streams, fixture, config) {
       expected_duration_seconds: expectedDurationSeconds,
       duration_ratio: durationRatio,
       duration_identity_mismatch: durationMismatch,
-    });
-  }
-  return results;
+    };
+  });
 }
 
 function classify(runtime, probes) {
@@ -808,6 +851,7 @@ function markdown(report) {
     const c = report.client_contracts[clientName];
     lines.push(`- ${clientName}: ${c.ok ? 'OK' : 'DRIFT'}${c.head ? ` @ ${c.head.slice(0, 12)}` : ''}`);
   }
+  lines.push(`- Stream probe concurrency: ${report.probe_concurrency}`);
   lines.push('', '> Stream URLs and header values are intentionally not written to the report; only hosts, URL fingerprints, status codes and media proof are retained.');
   return `${lines.join('\n')}\n`;
 }
@@ -963,6 +1007,7 @@ async function runLab(root, config, options = {}) {
     host: { platform: os.platform(), node: process.version },
     fixture,
     clients,
+    probe_concurrency: probeConcurrencyFor(config),
     client_contracts: clientContracts,
     policy,
     providers,
@@ -990,6 +1035,7 @@ async function main() {
       clients: args.clients ? normalizeProviderIds(args.clients) : ['tv', 'desktop', 'mobile'],
       max_streams_per_runtime: args.max_streams ? Number(args.max_streams) : undefined,
       stream_sampling: args.stream_sampling || 'head',
+      probe_concurrency: args.probe_concurrency ? Number(args.probe_concurrency) : undefined,
       probe_all_streams: Boolean(args.all_streams),
       all_streams_safety_cap: args.stream_safety_cap ? Number(args.stream_safety_cap) : undefined,
       playback_timeout_ms: args.playback_timeout_ms ? Number(args.playback_timeout_ms) : undefined,
@@ -1013,6 +1059,7 @@ module.exports = {
   CLIENTS,
   WINDOWS_UA,
   MACOS_UA,
+  boundedTail,
   buildWorkerContext,
   classify,
   executionGroups,
@@ -1022,6 +1069,8 @@ module.exports = {
   normalizeProviderIds,
   parseArgs,
   parseWorkerOutput,
+  probeConcurrencyFor,
+  probeStreams,
   resolveProvider,
   selectStreamsForProbe,
   safeHost,
