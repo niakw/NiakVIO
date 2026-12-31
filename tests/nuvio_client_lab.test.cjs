@@ -8,12 +8,15 @@ const path = require('node:path');
 const {
   WINDOWS_UA,
   MACOS_UA,
+  boundedTail,
   buildWorkerContext,
   classify,
   executionGroups,
   mapLimit,
   maxStreamsForProbe,
   parseWorkerOutput,
+  probeConcurrencyFor,
+  probeStreams,
   resolveProvider,
   selectStreamsForProbe,
   summarizeStream,
@@ -100,7 +103,20 @@ assert.equal(desktopContext.userAgent, MACOS_UA);
 const parsed = parseWorkerOutput('noise\nNUVIO_HEALTH_RESULT={"ok":true,"stream_count":1,"streams":[]}\n');
 assert.equal(parsed.ok, true);
 assert.equal(parsed.stream_count, 1);
+assert.equal(parseWorkerOutput('NUVIO_HEALTH_RESULT={"ok":true}\r\n').ok, true);
 assert.equal(tailText('abcdefgh', 'ijkl', 6), 'ghijkl');
+const tinyTail = boundedTail(5);
+tinyTail.push('abc');
+tinyTail.push(Buffer.from('defg'));
+assert.equal(tinyTail.text(), 'cdefg');
+const longTail = boundedTail(4);
+for (let index = 0; index < 200; index += 1) longTail.push('ab');
+assert.equal(longTail.text(), 'abab');
+const utf8Tail = boundedTail(2);
+const utf8Bytes = Buffer.from('é');
+utf8Tail.push(utf8Bytes.subarray(0, 1));
+utf8Tail.push(utf8Bytes.subarray(1));
+assert.equal(utf8Tail.text(), 'é');
 
 const summary = summarizeStream({
   url: 'https://cdn.example/video.m3u8?token=secret',
@@ -124,6 +140,15 @@ assert.equal(classify({ ok: true, stream_count: 1 }, [{ playable: false, transpo
 assert.equal(classify({ ok: true, stream_count: 1 }, [{ playable: false, inconclusive: true }]), 'playback_inconclusive');
 assert.equal(classify({ ok: true, stream_count: 1 }, [{ playable: false, inconclusive: false }]), 'media_unplayable');
 
+assert.equal(probeConcurrencyFor({}), 1);
+assert.equal(probeConcurrencyFor({ probe_concurrency: 1 }), 1);
+assert.equal(probeConcurrencyFor({ probe_concurrency: 4 }), 4);
+assert.equal(probeConcurrencyFor({ probe_concurrency: 99 }), 8);
+assert.equal(probeConcurrencyFor({ probe_concurrency: 'invalid' }), 1);
+for (const configFile of ['scripts/run_brain_learning_queue.py', 'scripts/add_provider.py']) {
+  const configSource = fs.readFileSync(path.join(repositoryRoot, configFile), 'utf8');
+  assert.match(configSource, /"probe_concurrency":\s*4\b/, configFile);
+}
 assert.equal(maxStreamsForProbe({}), 3);
 assert.equal(maxStreamsForProbe({ max_streams_per_runtime: 1 }), 1);
 assert.equal(maxStreamsForProbe({ probe_all_streams: true, all_streams_safety_cap: 40 }), 40);
@@ -371,6 +396,61 @@ assert.deepEqual(unsafePolicy.identity_contradiction_provider_ids, ['disabled-bu
   });
   assert.deepEqual(mapped, [2, 4, 6, 8]);
   assert.equal(maximum, 2);
+
+  const probeModulePath = require.resolve('../scripts/direct_media_probe.cjs');
+  const guardModulePath = require.resolve('../scripts/network_guard.cjs');
+  const savedProbe = require.cache[probeModulePath];
+  const savedGuard = require.cache[guardModulePath];
+  try {
+    const streamFixture = { title: 'Example Show', mediaType: 'movie' };
+    const fixtureStreams = Array.from({ length: 8 }, (_, index) => ({
+      url: `https://cdn.example/${index}.mp4`,
+      title: `Example Show ${index} 1080p`,
+    }));
+    require.cache[guardModulePath] = { exports: { guardedFetch: async () => { throw new Error('unused'); } } };
+    require.cache[probeModulePath] = { exports: { probeDirectMedia: async () => {
+      running += 1;
+      maximum = Math.max(maximum, running);
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      running -= 1;
+      return { playable: true, kind: 'mp4', status: 200 };
+    } } };
+
+    running = 0;
+    maximum = 0;
+    const parallelProbes = await probeStreams(repositoryRoot, fixtureStreams.slice(0, 5), streamFixture, {
+      probe_concurrency: 3,
+      max_streams_per_runtime: 5,
+    });
+    assert.equal(maximum, 3);
+    assert.deepEqual(parallelProbes.map((row) => row.index), [0, 1, 2, 3, 4]);
+    assert.deepEqual(parallelProbes.map((row) => row.title), fixtureStreams.slice(0, 5).map((row) => row.title));
+    assert.equal(parallelProbes.every((row) => row.transport_playable), true);
+
+    running = 0;
+    maximum = 0;
+    const defaultProbes = await probeStreams(repositoryRoot, fixtureStreams, streamFixture, {
+      max_streams_per_runtime: 8,
+      probe_all_streams: true,
+      all_streams_safety_cap: 8,
+    });
+    assert.equal(maximum, 1);
+    assert.equal(defaultProbes.length, 8);
+
+    running = 0;
+    maximum = 0;
+    const sequentialProbes = await probeStreams(repositoryRoot, fixtureStreams.slice(0, 2), streamFixture, {
+      probe_concurrency: 1,
+      max_streams_per_runtime: 2,
+    });
+    assert.equal(maximum, 1);
+    assert.equal(sequentialProbes.length, 2);
+  } finally {
+    if (savedProbe) require.cache[probeModulePath] = savedProbe;
+    else delete require.cache[probeModulePath];
+    if (savedGuard) require.cache[guardModulePath] = savedGuard;
+    else delete require.cache[guardModulePath];
+  }
 })().catch((error) => {
   process.stderr.write(`${error.stack || error}\n`);
   process.exitCode = 1;
