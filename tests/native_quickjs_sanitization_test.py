@@ -57,6 +57,10 @@ def run(payload: str) -> str:
 wire = run("\n".join(lines) + "\n")
 assert wire.count("FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv") == 4
 assert "events=4 raw_content_logged=false proof_authority=false" in wire
+assert "FIELD_NATIVE_QUICKJS_PHASE_DIAGNOSTIC client=tv" in wire
+assert "phase=call events=1" in wire and "phase=error events=2" in wire
+assert "blocking_stage=provider_error" in wire
+assert "phases=call:1,result:1,error:2,missing_export:0" in wire
 # The official console emits the media type only on the preceding call.
 # This is an observed invocation join, never an identity inferred from title.
 assert "phase=call category=none request_type=anime count=0" in wire
@@ -104,6 +108,24 @@ assert "phase=result_parse_error category=runtime_error" in runtime_wire
 assert "owner=client_runtime_unattributed provider_mutation_allowed=false" in runtime_wire
 for forbidden in ("https://", "SECRET", "token=", "Authorization", "private.example", "bodyPreview"):
     assert forbidden not in runtime_wire, forbidden
+
+# Bounded runtime failure diagnostics keep only enums, duration and a
+# non-reversible host bucket. Raw URLs/hosts/messages must never survive.
+fetch_diag_lines = [
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=POST path_class=api_path host_bucket=h3 elapsed_ms=8004 error_kind=interrupted_io https://private.example/api/dec?token=SECRET",
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=GET path_class=hls_path host_bucket=h7 elapsed_ms=30002 error_kind=socket_timeout https://cdn.private.example/live/master.m3u8?key=SECRET",
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=POST path_class=api_path host_bucket=h3 elapsed_ms=120001 error_kind=other",
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=POST path_class=../secret host_bucket=h3 elapsed_ms=10 error_kind=other",
+    "E/PluginRuntime( 5294): NIAKVIO_TV_FETCH_FAILURE_DIAGNOSTIC_V1 method=GET path_class=hls_path host_bucket=h6 elapsed_ms=4004 error_kind=media_probe_rejected https://cdn.private.example/live/master.m3u8?key=SECRET",
+]
+fetch_diag_wire = run("\n".join(fetch_diag_lines) + "\n")
+assert fetch_diag_wire.count("FIELD_NATIVE_RUNTIME_FETCH_FAILURE_DIAGNOSTIC client=tv") == 3, fetch_diag_wire
+assert "method=POST path_class=api_path host_bucket=h3 elapsed_ms=8004 error_kind=interrupted_io" in fetch_diag_wire
+assert "method=GET path_class=hls_path host_bucket=h7 elapsed_ms=30002 error_kind=socket_timeout" in fetch_diag_wire
+assert "method=GET path_class=hls_path host_bucket=h6 elapsed_ms=4004 error_kind=media_probe_rejected" in fetch_diag_wire
+assert "owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false" in fetch_diag_wire
+for forbidden in ("https://", "private.example", "cdn.private.example", "/api/dec", "/live/master.m3u8", "token=", "SECRET", "120001", "../secret"):
+    assert forbidden not in fetch_diag_wire, (forbidden, fetch_diag_wire)
 
 # Actual official PluginRuntime has both bodyLen and a 300-character
 # bodyPreview. Only bounded *enums* may leave the transient logcat stream.
@@ -229,6 +251,7 @@ for forbidden in ("private.example", "https://", "token=", "SECRET", "bodyPrevie
 
 empty = run("")
 assert "events=0" in empty and "FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv" not in empty
+assert "blocking_stage=not_observed" in empty
 limit = run((lines[1] + "\n") * 105)
 assert limit.count("FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv") == 100
 runner = (ROOT / "scripts/run_native_corpus_tv_suite.sh").read_text()

@@ -88,6 +88,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert providers[ACTIVE_PROVIDER]["recommendation"] == "active_core", providers[ACTIVE_PROVIDER]
     assert providers[ACTIVE_PROVIDER]["catalogueCoverageRate"] == 1, providers[ACTIVE_PROVIDER]
     assert providers[ACTIVE_PROVIDER]["crossPlatformFixtureRate"] == 1, providers[ACTIVE_PROVIDER]
+    assert providers[ACTIVE_PROVIDER]["streamRowCount"] > 0, providers[ACTIVE_PROVIDER]
+    assert 85 <= providers[ACTIVE_PROVIDER]["meanStreamScore"] <= 90, providers[ACTIVE_PROVIDER]["meanStreamScore"]
+    assert POLICY["score_weights"]["catalogue_coverage"] == 50
+    assert POLICY["score_weights"]["mean_stream_score"] == 20
+    assert sum(int(value) for value in POLICY["score_weights"].values()) == 100
 
     assert providers["1shows"]["identityContradictions"] > 0, providers["1shows"]
     assert providers["1shows"]["contentSafetyEligible"] is False, providers["1shows"]

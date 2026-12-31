@@ -194,6 +194,14 @@ fi
 python3 "$LAB_TRANSPORT" "$TV_ROOT/app/src/androidTest/AndroidManifest.xml" || exit $?
 python3 "$INSTRUMENTER" tv "$TV_ROOT" || exit $?
 python3 "$REPOSITORY_HTTP_INSTRUMENTER" tv "$TV_ROOT" || exit $?
+python3 "$NIAKVIO/scripts/instrument_native_tv_phase_timing.py" "$TV_ROOT" || {
+  echo "FIELD_NATIVE_TV_PHASE_TIMING_INSTRUMENTATION status=failed proof_authority=false" >&2
+  exit 2
+}
+python3 "$NIAKVIO/scripts/apply_native_tv_tls_session_reuse.py" "$TV_ROOT" || {
+  echo "FIELD_NATIVE_TV_TLS_REUSE status=failed proof_authority=false" >&2
+  exit 2
+}
 if [[ -n "${GITHUB_ENV:-}" ]]; then echo "NIAKVIO_BRAIN_NONBLOCKING=1" >> "$GITHUB_ENV"; fi
 
 echo "FIELD_NATIVE_CORPUS_TV_PROFILE fixtures=${#FIXTURES[@]} tv_priority_fixtures=${#TV_PRIORITY_FIXTURES[@]} provider=${TARGET_PROVIDER:-all} configured_acceptance_provider_scope=$CONFIGURED_ACCEPTANCE_PROVIDER_SCOPE manifest=$TARGET_MANIFEST player_probes=$PLAYER_PROBES reader_outcome=observational reader_acceptance=$READER_ACCEPTANCE primary_stream_scope=$PRIMARY_STREAM_SCOPE regression_stream_scope=$REGRESSION_STREAM_SCOPE reuse_avd=true reuse_gradle_daemon=true live_logcat=true full_backend_evidence=true repository_http_evidence=true frontend_timeline=true official_repository_loading=true local_manifest=$ALLOW_LOCAL_MANIFEST smoke_gate=player_reached pr_provider_limit=${NIAKVIO_PR_PROVIDER_LIMIT:-default}"
@@ -233,15 +241,16 @@ for fixture in "${FIXTURES[@]}"; do
   rm -f "$FRONT_LOG" "$GRADLE_LOG" "$LOG"
   IDENTITY_SIDECAR_FILE="$FRONT_DIR/provider-identity.json"
   IDENTITY_SIDECAR_STATUS=0
+  # Compile the exact fixture-instrumented test APK before the Node provider
+  # probe. Cold Gradle packaging must not sit between the sidecar observation
+  # and the native playback attempt it is compared against.
   if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then
-    node "$IDENTITY_SIDECAR" \
-      --root "$NIAKVIO" --manifest "$TARGET_MANIFEST" \
-      --provider "$TARGET_PROVIDER" --fixture "$fixture" \
-      --source-sha "$SOURCE_SHA" --output "$IDENTITY_SIDECAR_FILE" \
-      || IDENTITY_SIDECAR_STATUS=$?
-    if [[ "$IDENTITY_SIDECAR_STATUS" -ne 0 ]]; then
-      echo "FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider=$TARGET_PROVIDER fixture=$fixture status=unavailable playback_authority=false"
-    fi
+    GRADLE_PREBUILD_LOG="$FRONT_DIR/gradle-prebuild.log"
+    rm -f "$GRADLE_PREBUILD_LOG"
+    PREBUILD_STATUS=0
+    timeout --signal=TERM --kill-after=2m "${ROUTE_TIMEOUT_MINUTES}m" "$TV_ROOT/gradlew" -p "$TV_ROOT" :app:assembleFullDebug :app:assembleFullDebugAndroidTest --console=plain --max-workers=1 2>&1 | tee "$GRADLE_PREBUILD_LOG"
+    PREBUILD_STATUS=${PIPESTATUS[0]}
+    echo "FIELD_NATIVE_ANDROID_PREBUILD client=tv fixture=$fixture provider=$TARGET_PROVIDER status=$([[ "$PREBUILD_STATUS" -eq 0 ]] && echo ready || echo failed) exit_code=$PREBUILD_STATUS proof_authority=false"
   else
     rm -f "$IDENTITY_SIDECAR_FILE"
   fi
@@ -277,7 +286,24 @@ for fixture in "${FIXTURES[@]}"; do
     LIVE_EXPORT_PID=$!
   fi
 
+  # Run the bounded same-provider Node identity probe immediately before the
+  # native instrumentation task, with the test APK already packaged.
+  if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then
+    node "$IDENTITY_SIDECAR" \
+      --root "$NIAKVIO" --manifest "$TARGET_MANIFEST" \
+      --provider "$TARGET_PROVIDER" --fixture "$fixture" \
+      --source-sha "$SOURCE_SHA" --output "$IDENTITY_SIDECAR_FILE" \
+      || IDENTITY_SIDECAR_STATUS=$?
+    if [[ "$IDENTITY_SIDECAR_STATUS" -ne 0 ]]; then
+      echo "FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider=$TARGET_PROVIDER fixture=$fixture status=unavailable playback_authority=false"
+    fi
+  fi
+
   RUNTIME_STATUS=0
+  RUNTIME_GUARD_ACTIVE=false
+  if grep -Fq "NIAKVIO_TV_POST_FETCH_TIMEOUT_GUARD_V1" "${TV_ROOT:-}/app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt" 2>/dev/null; then
+    RUNTIME_GUARD_ACTIVE=true
+  fi
   # NiakVIO targeted corpus runs must execute ONLY the generated instrumentation
   # class. The official upstream APK also ships unrelated stress/network tests;
   # running all tests can consume the whole route budget before our evidence.
@@ -286,7 +312,7 @@ for fixture in "${FIXTURES[@]}"; do
   if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" && "$TARGET_PROVIDER" != "declared-type" ]]; then
     GRADLE_TEST_CLASS_ARGS=("-Pandroid.testInstrumentationRunnerArguments.class=com.nuvio.tv.core.plugin.NiakvioNativeCorpusTvTest")
   fi
-  echo "FIELD_NATIVE_TV_INSTRUMENTATION_SCOPE class_only=$([[ ${#GRADLE_TEST_CLASS_ARGS[@]} -gt 0 ]] && echo true || echo false) official_client_unmodified=true full_niakvio_test_class=true"
+  echo "FIELD_NATIVE_TV_INSTRUMENTATION_SCOPE class_only=$([[ ${#GRADLE_TEST_CLASS_ARGS[@]} -gt 0 ]] && echo true || echo false) official_client_unmodified=$([[ "${RUNTIME_GUARD_ACTIVE:-false}" = true ]] && echo false || echo true) diagnostic_post_fetch_timeout_guard=${RUNTIME_GUARD_ACTIVE:-false} full_niakvio_test_class=true"
   timeout --signal=TERM --kill-after=2m "${ROUTE_TIMEOUT_MINUTES}m" "$TV_ROOT/gradlew" -p "$TV_ROOT" :app:connectedFullDebugAndroidTest "${GRADLE_TEST_CLASS_ARGS[@]}" --console=plain --max-workers=1 2>&1 | tee "$GRADLE_LOG"
   RUNTIME_STATUS=${PIPESTATUS[0]}
   if [[ "$RUNTIME_STATUS" -eq 124 || "$RUNTIME_STATUS" -eq 137 ]]; then
@@ -365,7 +391,7 @@ PY
     timeout --signal=TERM --kill-after=3s 15s adb logcat -d -v brief 2>/dev/null \
       | python3 -u "${NIAKVIO}/scripts/sanitize_native_plugin_console.py" \
           --client tv --provider "$TARGET_PROVIDER" --fixture "$fixture" >> "$LOG" \
-      || echo "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY client=tv fixture=$fixture events=0 status=collector_failed raw_content_logged=false" >> "$LOG"
+      || echo "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY client=tv fixture=$fixture events=0 status=collector_failed raw_content_logged=false phases=call:0,result:0,error:0,missing_export:0 blocking_stage=collector_failed timeout_origin=none" >> "$LOG"
   fi
 
   echo "FIELD_NATIVE_EVIDENCE_INSTRUMENTED client=tv" | tee -a "$LOG"

@@ -153,6 +153,19 @@ assert "native-hub46/manifest.json" not in workflow
 assert workflow.count('--manifest "$NIAKVIO_TARGET_MANIFEST"') == 6  # Four canonical stage calls + two isolated candidate byte checks
 assert 'prepare_native_tv_tmdb_contract.py --repo-root niakvio --client-root nuvio-tv' in workflow
 assert "matrix.manifest" in workflow and "matrix.projection" in workflow
+# Bounded TV-only diagnostic runtime guard for meowtv targeted runs. It is
+# exact-diff audited, never applies to candidate rematerialization, and is not
+# a human-UX/playback/production authority.
+apply_guard = workflow.index("Apply bounded native TV POST fetch timeout guard")
+set_up_gradle = workflow.index("Set up Gradle runtime")
+assert prepare < apply_guard < set_up_gradle
+assert workflow.index("Apply bounded native TV POST fetch timeout guard") < tv_runtime
+guard_block = workflow[apply_guard:set_up_gradle]
+assert "matrix.device == 'tv' && matrix.provider == 'meowtv'" in guard_block
+assert "matrix.candidateRematerialize != true" in guard_block
+assert "python3 niakvio/scripts/apply_native_tv_post_fetch_timeout_guard.py nuvio-tv" in guard_block
+assert "python3 niakvio/tests/native_tv_post_fetch_timeout_guard_test.py" in workflow
+assert "python3 niakvio/tests/native_tv_post_fetch_timeout_guard_test.py" in workflow[workflow.index("Fail fast on native TV sidecar and generated Kotlin contracts"):apply_guard]
 assert "Prime Android adb server" in workflow
 assert "prime_android_lab_adb.sh" in workflow
 # A cached guest's adb authorized key must match the already-running host

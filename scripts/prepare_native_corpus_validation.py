@@ -532,7 +532,11 @@ class NiakvioNativeCorpusDesktopTest {{
                         scraperId = provider.id,
                     )
                 }}
-                emit("FIELD_NATIVE_RESULT client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} enabled=${{provider.enabled}} duration_ms=${{System.currentTimeMillis()-started}} count=${{rows.size}}")
+                val elapsedMs = System.currentTimeMillis() - started
+                val blockingStage = if (rows.isEmpty()) "provider_returned_zero" else "none"
+                val phaseState = if (rows.isEmpty()) "empty" else "completed"
+                emit("FIELD_NATIVE_RESULT client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} enabled=${{provider.enabled}} duration_ms=$elapsedMs count=${{rows.size}} budget_ms={f['provider_timeout_ms']} timeout_origin=none blocking_stage=$blockingStage")
+                emit("FIELD_NATIVE_PHASE_DIAGNOSTIC client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} phase=provider_execution state=$phaseState duration_ms=$elapsedMs budget_ms={f['provider_timeout_ms']} timeout_origin=none blocking_stage=$blockingStage returned_count=${{rows.size}} proof_authority=false raw_content_logged=false")
                 rows.take(3).forEachIndexed {{ index, row ->
                     val hint = humanMediaHint(row.url)
                     emit("FIELD_NATIVE_ROW client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index title64=${{b64(row.title)}} name64=${{b64(row.name)}} logical_provider64=${{b64(row.provider)}} quality64=${{b64(row.quality)}} language64=${{b64(row.language)}} type64=${{b64(row.type)}} host64=${{b64(hostOnly(row.url))}} media_hint64=${{b64(hint)}} stream_sha256=${{sha256(row.url)}}")
@@ -542,8 +546,14 @@ class NiakvioNativeCorpusDesktopTest {{
                     emit("FIELD_NATIVE_TRANSPORT client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} state=${{probe.state}} kind=${{probe.kind}} status=${{probe.status}} content_type64=${{b64(probe.contentType)}} extm3u=${{probe.extm3u}} audio_track_count=${{probe.audioTrackCount}} audio_track_languages64=${{b64(probe.audioTrackLanguages)}} subtitle_track_count=${{probe.subtitleTrackCount}} subtitle_track_languages64=${{b64(probe.subtitleTrackLanguages)}} audio_variant_matrix64=${{b64(probe.audioVariantMatrix)}} subtitle_variant_matrix64=${{b64(probe.subtitleVariantMatrix)}} variant_heights64=${{b64(probe.variantHeights)}} variant_codecs64=${{b64(probe.variantCodecs)}} duration_seconds=${{probe.durationSeconds ?: 0.0}} host64=${{b64(probe.host)}} media_hint64=${{b64(probe.mediaHint)}}")
                 }}
             }} catch (error: Throwable) {{
+                val elapsedMs = System.currentTimeMillis() - started
+                val timedOut = error is kotlinx.coroutines.TimeoutCancellationException
+                val timeoutOrigin = if (timedOut) "provider_budget" else "none"
+                val blockingStage = if (timedOut) "provider_timeout" else "provider_error"
+                val phaseState = if (timedOut) "timeout" else "error"
                 errors += provider.id + ":" + (error.message ?: error::class.simpleName.orEmpty())
-                emit("FIELD_NATIVE_ERROR client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} duration_ms=${{System.currentTimeMillis()-started}} error64=${{b64(error.message ?: error.toString())}}")
+                emit("FIELD_NATIVE_ERROR client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} duration_ms=$elapsedMs error64=${{b64(error.message ?: error.toString())}} budget_ms={f['provider_timeout_ms']} timeout_origin=$timeoutOrigin blocking_stage=$blockingStage")
+                emit("FIELD_NATIVE_PHASE_DIAGNOSTIC client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} phase=provider_execution state=$phaseState duration_ms=$elapsedMs budget_ms={f['provider_timeout_ms']} timeout_origin=$timeoutOrigin blocking_stage=$blockingStage returned_count=0 proof_authority=false raw_content_logged=false")
             }}
                 }}
             }}
@@ -642,6 +652,7 @@ class {klass} {{
             val providerJobs = providerBatch.map {{ provider ->
                 async(Dispatchers.IO) {{
                     val started = System.currentTimeMillis()
+                    var providerTimedOut = false
             try {{
                 val providerExecutor = java.util.concurrent.Executors.newSingleThreadExecutor {{ runnable ->
                     Thread(runnable, "niakvio-provider-" + provider.id).apply {{ isDaemon = true }}
@@ -658,7 +669,6 @@ class {klass} {{
                         )
                     }}
                 }})
-                var providerTimedOut = false
                 val rows = try {{
                     providerFuture.get({f['provider_timeout_ms']}L, java.util.concurrent.TimeUnit.MILLISECONDS)
                 }} catch (timeout: java.util.concurrent.TimeoutException) {{
@@ -672,7 +682,11 @@ class {klass} {{
                         providerExecutor.shutdown()
                     }}
                 }}
-                emit("FIELD_NATIVE_RESULT client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} enabled=${{provider.enabled}} duration_ms=${{System.currentTimeMillis()-started}} count=${{rows.size}}")
+                val elapsedMs = System.currentTimeMillis() - started
+                val blockingStage = if (rows.isEmpty()) "provider_returned_zero" else "none"
+                val phaseState = if (rows.isEmpty()) "empty" else "completed"
+                emit("FIELD_NATIVE_RESULT client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} enabled=${{provider.enabled}} duration_ms=$elapsedMs count=${{rows.size}} budget_ms={f['provider_timeout_ms']} timeout_origin=none blocking_stage=$blockingStage")
+                emit("FIELD_NATIVE_PHASE_DIAGNOSTIC client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} phase=provider_execution state=$phaseState duration_ms=$elapsedMs budget_ms={f['provider_timeout_ms']} timeout_origin=none blocking_stage=$blockingStage returned_count=${{rows.size}} proof_authority=false raw_content_logged=false")
                 rows.take(3).forEachIndexed {{ index, row ->
                     val hint = humanMediaHint(row.url)
                     emit("FIELD_NATIVE_ROW client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index title64=${{b64(row.title)}} name64=${{b64(row.name)}} logical_provider64=${{b64(row.provider)}} quality64=${{b64(row.quality)}} language64=${{b64(row.language)}} type64=${{b64(row.type)}} host64=${{b64(hostOnly(row.url))}} media_hint64=${{b64(hint)}} stream_sha256=${{sha256(row.url)}}")
@@ -682,8 +696,14 @@ class {klass} {{
                     emit("FIELD_NATIVE_TRANSPORT client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} state=${{probe.state}} kind=${{probe.kind}} status=${{probe.status}} content_type64=${{b64(probe.contentType)}} extm3u=${{probe.extm3u}} audio_track_count=${{probe.audioTrackCount}} audio_track_languages64=${{b64(probe.audioTrackLanguages)}} subtitle_track_count=${{probe.subtitleTrackCount}} subtitle_track_languages64=${{b64(probe.subtitleTrackLanguages)}} audio_variant_matrix64=${{b64(probe.audioVariantMatrix)}} subtitle_variant_matrix64=${{b64(probe.subtitleVariantMatrix)}} variant_heights64=${{b64(probe.variantHeights)}} variant_codecs64=${{b64(probe.variantCodecs)}} duration_seconds=${{probe.durationSeconds ?: 0.0}} host64=${{b64(probe.host)}} media_hint64=${{b64(probe.mediaHint)}}")
                 }}
             }} catch (error: Throwable) {{
+                val elapsedMs = System.currentTimeMillis() - started
+                val timedOut = providerTimedOut || error.message?.startsWith("provider_hard_timeout_ms={f['provider_timeout_ms']}") == true
+                val timeoutOrigin = if (timedOut) "provider_budget" else "none"
+                val blockingStage = if (timedOut) "provider_timeout" else "provider_error"
+                val phaseState = if (timedOut) "timeout" else "error"
                 errors += provider.id + ":" + (error.message ?: error::class.simpleName.orEmpty())
-                emit("FIELD_NATIVE_ERROR client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} duration_ms=${{System.currentTimeMillis()-started}} error64=${{b64(error.message ?: error.toString())}}")
+                emit("FIELD_NATIVE_ERROR client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} duration_ms=$elapsedMs error64=${{b64(error.message ?: error.toString())}} budget_ms={f['provider_timeout_ms']} timeout_origin=$timeoutOrigin blocking_stage=$blockingStage")
+                emit("FIELD_NATIVE_PHASE_DIAGNOSTIC client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} phase=provider_execution state=$phaseState duration_ms=$elapsedMs budget_ms={f['provider_timeout_ms']} timeout_origin=$timeoutOrigin blocking_stage=$blockingStage returned_count=0 proof_authority=false raw_content_logged=false")
             }}
                 }}
             }}
