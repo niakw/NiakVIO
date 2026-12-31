@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """HLS master qualities become individual fixed-quality streams.
 
-A master with separate audio renditions keeps its audio/subtitle EXT-X-MEDIA
-lines in a single-variant HLS playlist so the selected quality does not lose
-sound. Masters without external renditions use their child media playlist URL.
+A master with separate audio renditions stays one original master stream so
+Nuvio's player can enumerate every audio rendition and keep the 4K quality
+visible. Masters without external renditions use their child media playlist
+URLs split by quality.
 """
 from __future__ import annotations
 
@@ -100,20 +101,12 @@ assert not any("Adaptive" in row["title"] for row in plain_rows), plain_rows
 assert not any(row.get("adaptive") for row in plain_rows), plain_rows
 
 audio_rows = run("audio")
-assert len(audio_rows) == 2, audio_rows
-assert {row["quality"] for row in audio_rows} == {"1080p", "2160p"}, audio_rows
-assert not any("Adaptive" in row["title"] for row in audio_rows), audio_rows
-for row in audio_rows:
-    assert row["url"].startswith("data:application/vnd.apple.mpegurl;charset=utf-8,%23EXTM3U"), row
-    assert row["marker"] is True, row
-    playlist = __import__("urllib.parse").parse.unquote(row["url"].split(",", 1)[1])
-    assert playlist.count("#EXT-X-STREAM-INF") == 1, playlist
-    assert "#EXT-X-MEDIA:TYPE=AUDIO" in playlist, playlist
-    assert "URI=\"https://media.example/audio/audio-fr.m3u8\"" in playlist, playlist
-    assert "URI=\"https://media.example/audio/audio-en.m3u8\"" in playlist, playlist
-    expected = "https://media.example/audio/video-1080.m3u8" if row["quality"] == "1080p" else "https://media.example/audio/video-2160.m3u8"
-    assert expected in playlist, playlist
-    other = "video-2160.m3u8" if row["quality"] == "1080p" else "video-1080.m3u8"
-    assert other not in playlist, playlist
+assert len(audio_rows) == 1, audio_rows
+row = audio_rows[0]
+assert row["quality"] == "2160p", audio_rows
+assert "4K" in row["title"], audio_rows
+assert row["url"] == "https://media.example/audio/master.m3u8", audio_rows
+assert not row["url"].startswith("data:"), audio_rows
+assert row["marker"] is False, audio_rows
 
-print("HLS quality split passed: plain child URLs + audio-preserving single-variant masters")
+print("HLS quality split passed: plain child URLs + audio-preserving original masters")
