@@ -1,15 +1,22 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T21:56:09.324019+00:00",
+  "generatedAt": "2026-12-31T00:40:51.745942+00:00",
   "policy": ".github/provider-portfolio-policy.json",
   "weights": {
     "catalogue_coverage": 50,
     "mean_stream_score": 20,
-    "cross_platform_consistency": 10,
-    "transport_success": 10,
-    "latency": 5,
+    "cross_platform_consistency": 5,
+    "transport_success": 5,
+    "response_time": 15,
     "vf_value": 3,
     "specialist_value": 2
+  },
+  "responseTimePolicy": {
+    "source": "averageDurationMs from native TV portfolio or census",
+    "fastMs": 4000,
+    "slowMs": 12000,
+    "slowProvidersLast": true,
+    "rule": "score decreases linearly from fast_ms to slow_ms; providers at or above slow_ms are ordered after normal providers when slow_providers_last is true"
   },
   "evidence": {
     "portfolio": "portfolio-vf.json",
@@ -37,27 +44,14 @@
       "movy",
       "corsflix",
       "neonflix",
-      "kurage",
       "flixhq",
-      "vidnest",
-      "overlook",
-      "boredflix",
-      "movieshunt",
-      "fsharetv",
-      "rivestream-ru",
-      "rivestream-app",
       "arrowtv",
       "movish",
-      "moviebite",
       "anidb",
-      "aniflix-uno",
+      "moviebite",
       "emnexmovies",
-      "hindmoviez",
+      "aniflix-uno",
       "cinemabz",
-      "primewire",
-      "meowtv",
-      "vidlink",
-      "vuflix",
       "animejlprovider",
       "fawesome",
       "rarefilmm",
@@ -68,6 +62,19 @@
       "hollymoviehd",
       "yeshd",
       "latestmovies",
+      "kurage",
+      "vidnest",
+      "overlook",
+      "boredflix",
+      "movieshunt",
+      "fsharetv",
+      "rivestream-ru",
+      "rivestream-app",
+      "hindmoviez",
+      "primewire",
+      "meowtv",
+      "vidlink",
+      "vuflix",
       "pstream",
       "67movies",
       "shuttletv",
@@ -75,28 +82,28 @@
       "videasy"
     ],
     "vf": [
+      "purstream",
       "mugiwarastream",
       "webflix",
-      "animesama-co",
-      "purstream",
-      "streamzo",
       "neko-sama",
+      "streamzo",
       "anime-sama",
-      "fexini",
-      "frembed",
-      "anisama",
-      "skstream",
       "hianime",
-      "1jour1film0626",
-      "frenchstream",
+      "skstream",
+      "anisama",
       "voirserie",
       "movix-fr",
-      "french-manga",
-      "french-anime",
+      "frenchstream",
       "papadustream",
       "kidraz",
       "moiflix",
-      "nakios"
+      "french-manga",
+      "nakios",
+      "french-anime",
+      "animesama-co",
+      "fexini",
+      "frembed",
+      "1jour1film0626"
     ]
   },
   "providers": [
@@ -108,7 +115,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 83.34,
+      "priorityScore": 84.0,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -117,6 +124,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 3931,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": true,
       "evidence": {
@@ -132,6 +141,39 @@
       "generalPriorityRank": 1
     },
     {
+      "provider": "purstream",
+      "scraperId": "purstream",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 89.06,
+      "coverageRate": 1.0,
+      "meanStreamScore": 66.2,
+      "meanStreamScoreSource": "native_tv",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 5165,
+      "responseTimeRate": 0.8544,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 2,
+        "nativeMeanStreamScore": 66.2,
+        "nativeStreamRows": 2,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 2,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 1.0
+      },
+      "vfPriorityRank": 1
+    },
+    {
       "provider": "mugiwarastream",
       "scraperId": "mugiwarastream",
       "projections": {
@@ -139,7 +181,7 @@
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 92.58,
+      "priorityScore": 87.96,
       "coverageRate": 1.0,
       "meanStreamScore": 68.8,
       "meanStreamScoreSource": "native_tv",
@@ -148,6 +190,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 7095,
+      "responseTimeRate": 0.6131,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": true,
       "evidence": {
@@ -160,7 +204,7 @@
         "censusPositiveSamples": 1,
         "censusLaneConsistency": 1.0
       },
-      "vfPriorityRank": 1
+      "vfPriorityRank": 2
     },
     {
       "provider": "watchott",
@@ -170,7 +214,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 81.74,
+      "priorityScore": 82.0,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -179,6 +223,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 1567,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -194,68 +240,6 @@
       "generalPriorityRank": 2
     },
     {
-      "provider": "webflix",
-      "scraperId": "WEBFLIX",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 91.84,
-      "coverageRate": 1.0,
-      "meanStreamScore": 65.3,
-      "meanStreamScoreSource": "native_tv",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 7326,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 2,
-        "nativeMeanStreamScore": 65.3,
-        "nativeStreamRows": 3,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 2,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 1.0
-      },
-      "vfPriorityRank": 2
-    },
-    {
-      "provider": "animesama-co",
-      "scraperId": "ANIMESAMA-CO",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 91.25,
-      "coverageRate": 1.0,
-      "meanStreamScore": 68.8,
-      "meanStreamScoreSource": "native_tv",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 15087,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 1,
-        "nativeMeanStreamScore": 68.8,
-        "nativeStreamRows": 2,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 1,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 1.0
-      },
-      "vfPriorityRank": 3
-    },
-    {
       "provider": "castle",
       "scraperId": "castle",
       "projections": {
@@ -263,7 +247,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 81.55,
+      "priorityScore": 82.0,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -272,6 +256,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 2726,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -287,32 +273,67 @@
       "generalPriorityRank": 3
     },
     {
-      "provider": "purstream",
-      "scraperId": "purstream",
+      "provider": "webflix",
+      "scraperId": "WEBFLIX",
       "projections": {
         "general": false,
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 90.38,
+      "priorityScore": 86.82,
       "coverageRate": 1.0,
-      "meanStreamScore": 66.2,
+      "meanStreamScore": 65.3,
       "meanStreamScoreSource": "native_tv",
       "meanStreamScoreProvisional": false,
       "meanStreamScoreFallbackValue": null,
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
-      "averageDurationMs": 5165,
+      "averageDurationMs": 7326,
+      "responseTimeRate": 0.5843,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
-      "animeSpecialist": false,
+      "animeSpecialist": true,
       "evidence": {
         "nativeTv": true,
         "nativeOpportunities": 2,
-        "nativeMeanStreamScore": 66.2,
-        "nativeStreamRows": 2,
+        "nativeMeanStreamScore": 65.3,
+        "nativeStreamRows": 3,
         "nativeCrossPlatformFixtures": 0,
         "censusSamples": 2,
         "censusPositiveSamples": 2,
+        "censusLaneConsistency": 1.0
+      },
+      "vfPriorityRank": 3
+    },
+    {
+      "provider": "neko-sama",
+      "scraperId": "neko-sama",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 75.56,
+      "coverageRate": 0.75,
+      "meanStreamScore": 68.8,
+      "meanStreamScoreSource": "native_tv",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 7041,
+      "responseTimeRate": 0.6199,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": true,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 1,
+        "nativeMeanStreamScore": 68.8,
+        "nativeStreamRows": 2,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 2,
+        "censusPositiveSamples": 1,
         "censusLaneConsistency": 1.0
       },
       "vfPriorityRank": 4
@@ -325,7 +346,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 81.51,
+      "priorityScore": 82.0,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -334,6 +355,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 2951,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -356,7 +379,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 81.37,
+      "priorityScore": 82.0,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -365,6 +388,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 3796,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -387,7 +412,7 @@
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 83.59,
+      "priorityScore": 74.93,
       "coverageRate": 0.875,
       "meanStreamScore": 67.1,
       "meanStreamScoreSource": "native_tv",
@@ -396,6 +421,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 9461,
+      "responseTimeRate": 0.3174,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -411,45 +438,14 @@
       "vfPriorityRank": 5
     },
     {
-      "provider": "movy",
-      "scraperId": "MOVY",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 81.28,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 4305,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 3,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 6
-    },
-    {
-      "provider": "neko-sama",
-      "scraperId": "neko-sama",
+      "provider": "anime-sama",
+      "scraperId": "anime-sama",
       "projections": {
         "general": false,
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 80.09,
+      "priorityScore": 69.06,
       "coverageRate": 0.75,
       "meanStreamScore": 68.8,
       "meanStreamScoreSource": "native_tv",
@@ -457,7 +453,9 @@
       "meanStreamScoreFallbackValue": null,
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
-      "averageDurationMs": 7041,
+      "averageDurationMs": 10506,
+      "responseTimeRate": 0.1867,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": true,
       "evidence": {
@@ -473,35 +471,37 @@
       "vfPriorityRank": 6
     },
     {
-      "provider": "anime-sama",
-      "scraperId": "anime-sama",
+      "provider": "movy",
+      "scraperId": "MOVY",
       "projections": {
-        "general": false,
-        "vf": true
+        "general": true,
+        "vf": false
       },
       "enabled": true,
-      "priorityScore": 79.51,
-      "coverageRate": 0.75,
-      "meanStreamScore": 68.8,
-      "meanStreamScoreSource": "native_tv",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
+      "priorityScore": 81.43,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
-      "averageDurationMs": 10506,
+      "averageDurationMs": 4305,
+      "responseTimeRate": 0.9619,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
-      "animeSpecialist": true,
+      "animeSpecialist": false,
       "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 1,
-        "nativeMeanStreamScore": 68.8,
-        "nativeStreamRows": 2,
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
         "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 2,
-        "censusPositiveSamples": 1,
+        "censusSamples": 3,
+        "censusPositiveSamples": 3,
         "censusLaneConsistency": 1.0
       },
-      "vfPriorityRank": 7
+      "generalPriorityRank": 6
     },
     {
       "provider": "corsflix",
@@ -511,7 +511,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 81.12,
+      "priorityScore": 79.6,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -520,6 +520,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 5280,
+      "responseTimeRate": 0.84,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -535,35 +537,37 @@
       "generalPriorityRank": 7
     },
     {
-      "provider": "fexini",
-      "scraperId": "FEXINI",
+      "provider": "hianime",
+      "scraperId": "HIANIME",
       "projections": {
         "general": false,
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 74.51,
-      "coverageRate": 0.8334,
-      "meanStreamScore": 56.8,
-      "meanStreamScoreSource": "native_tv",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
+      "priorityScore": 57.0,
+      "coverageRate": 0.5,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
       "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 0.6667,
-      "averageDurationMs": 19111,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 2741,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
-      "animeSpecialist": false,
+      "animeSpecialist": true,
       "evidence": {
         "nativeTv": true,
-        "nativeOpportunities": 3,
-        "nativeMeanStreamScore": 56.8,
-        "nativeStreamRows": 7,
+        "nativeOpportunities": 13,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
         "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 3,
-        "censusPositiveSamples": 3,
+        "censusSamples": 1,
+        "censusPositiveSamples": 1,
         "censusLaneConsistency": 1.0
       },
-      "vfPriorityRank": 8
+      "vfPriorityRank": 7
     },
     {
       "provider": "neonflix",
@@ -573,7 +577,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 80.98,
+      "priorityScore": 77.99,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -582,6 +586,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 6137,
+      "responseTimeRate": 0.7329,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -597,130 +603,6 @@
       "generalPriorityRank": 8
     },
     {
-      "provider": "frembed",
-      "scraperId": "FREMBED",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 70.6,
-      "coverageRate": 0.7084,
-      "meanStreamScore": 46.0,
-      "meanStreamScoreSource": "native_tv",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 12087,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 3,
-        "nativeMeanStreamScore": 46.0,
-        "nativeStreamRows": 1,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 4,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "vfPriorityRank": 9
-    },
-    {
-      "provider": "kurage",
-      "scraperId": "KURAGE",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 80.94,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 18333,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 1,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 9
-    },
-    {
-      "provider": "anisama",
-      "scraperId": "ANISAMA",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 60.21,
-      "coverageRate": 0.5,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 10756,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 2,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 1.0
-      },
-      "vfPriorityRank": 10
-    },
-    {
-      "provider": "flixhq",
-      "scraperId": "FLIXHQ",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 80.88,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 6738,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 3,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 10
-    },
-    {
       "provider": "skstream",
       "scraperId": "SKSTREAM",
       "projections": {
@@ -728,7 +610,7 @@
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 53.35,
+      "priorityScore": 49.53,
       "coverageRate": 0.45,
       "meanStreamScore": 46.0,
       "meanStreamScoreSource": "native_tv",
@@ -737,6 +619,8 @@
       "crossPlatformConsistency": 0.5,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 8089,
+      "responseTimeRate": 0.4889,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -749,27 +633,29 @@
         "censusPositiveSamples": 1,
         "censusLaneConsistency": 0.5
       },
-      "vfPriorityRank": 11
+      "vfPriorityRank": 8
     },
     {
-      "provider": "vidnest",
-      "scraperId": "VIDNEST",
+      "provider": "anisama",
+      "scraperId": "ANISAMA",
       "projections": {
-        "general": true,
-        "vf": false
+        "general": false,
+        "vf": true
       },
       "enabled": true,
-      "priorityScore": 79.97,
-      "coverageRate": 1.0,
+      "priorityScore": 49.33,
+      "coverageRate": 0.5,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
       "meanStreamScoreProvisional": true,
       "meanStreamScoreFallbackValue": 35.0,
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
-      "averageDurationMs": 12189,
+      "averageDurationMs": 10756,
+      "responseTimeRate": 0.1554,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
-      "animeSpecialist": false,
+      "animeSpecialist": true,
       "evidence": {
         "nativeTv": false,
         "nativeOpportunities": 0,
@@ -777,51 +663,20 @@
         "nativeStreamRows": 0,
         "nativeCrossPlatformFixtures": 0,
         "censusSamples": 2,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 11
-    },
-    {
-      "provider": "hianime",
-      "scraperId": "HIANIME",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 51.54,
-      "coverageRate": 0.5,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 2741,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 13,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 1,
         "censusPositiveSamples": 1,
         "censusLaneConsistency": 1.0
       },
-      "vfPriorityRank": 12
+      "vfPriorityRank": 9
     },
     {
-      "provider": "overlook",
-      "scraperId": "OVERLOOK",
+      "provider": "flixhq",
+      "scraperId": "FLIXHQ",
       "projections": {
         "general": true,
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 79.73,
+      "priorityScore": 76.87,
       "coverageRate": 1.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -829,7 +684,9 @@
       "meanStreamScoreFallbackValue": 35.0,
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
-      "averageDurationMs": 13591,
+      "averageDurationMs": 6738,
+      "responseTimeRate": 0.6577,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -842,317 +699,7 @@
         "censusPositiveSamples": 3,
         "censusLaneConsistency": 1.0
       },
-      "generalPriorityRank": 12
-    },
-    {
-      "provider": "1jour1film0626",
-      "scraperId": "1JOUR1FILM0626",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 46.41,
-      "coverageRate": 0.35,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 16538,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 2,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 10,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "vfPriorityRank": 13
-    },
-    {
-      "provider": "boredflix",
-      "scraperId": "BOREDFLIX",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 79.6,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 14424,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 3,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 13
-    },
-    {
-      "provider": "frenchstream",
-      "scraperId": "FRENCHSTREAM",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 43.79,
-      "coverageRate": 0.25,
-      "meanStreamScore": 42.9,
-      "meanStreamScoreSource": "native_tv",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 11742,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 6,
-        "nativeMeanStreamScore": 42.9,
-        "nativeStreamRows": 2,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 6,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "vfPriorityRank": 14
-    },
-    {
-      "provider": "movieshunt",
-      "scraperId": "MOVIESHUNT",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 79.57,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 14592,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 1,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 14
-    },
-    {
-      "provider": "fsharetv",
-      "scraperId": "FSHARETV",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 79.2,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 16784,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 1,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 15
-    },
-    {
-      "provider": "voirserie",
-      "scraperId": "VOIRSERIE",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 30.73,
-      "coverageRate": 0.0312,
-      "meanStreamScore": 82.0,
-      "meanStreamScoreSource": "native_tv",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.5,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 1398,
-      "censusStatus": "HARNESS MISMATCH",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 14,
-        "nativeMeanStreamScore": 82.0,
-        "nativeStreamRows": 1,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 16,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 0.5
-      },
-      "vfPriorityRank": 15
-    },
-    {
-      "provider": "movix-fr",
-      "scraperId": "MOVIX-FR",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 26.39,
-      "coverageRate": 0.1,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 1663,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 39,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 10,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "vfPriorityRank": 16
-    },
-    {
-      "provider": "rivestream-ru",
-      "scraperId": "RIVESTREAM-RU",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 78.34,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 21950,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 3,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 16
-    },
-    {
-      "provider": "french-manga",
-      "scraperId": "FRENCH-MANGA",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 9.03,
-      "coverageRate": 0.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "unavailable",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 5808,
-      "censusStatus": "CANDIDATE OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 13,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 16,
-        "censusPositiveSamples": 0,
-        "censusLaneConsistency": 0.0
-      },
-      "vfPriorityRank": 17
-    },
-    {
-      "provider": "rivestream-app",
-      "scraperId": "RIVESTREAM-APP",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 77.3,
-      "coverageRate": 1.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 28194,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 3,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 17
+      "generalPriorityRank": 9
     },
     {
       "provider": "arrowtv",
@@ -1162,7 +709,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 68.91,
+      "priorityScore": 69.5,
       "coverageRate": 0.75,
       "meanStreamScore": null,
       "meanStreamScoreSource": "provisional_fallback",
@@ -1171,6 +718,8 @@
       "crossPlatformConsistency": 1.0,
       "transportSuccessRate": 1.0,
       "averageDurationMs": 3527,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "FULL OK",
       "animeSpecialist": false,
       "evidence": {
@@ -1183,6 +732,534 @@
         "censusPositiveSamples": 3,
         "censusLaneConsistency": 1.0
       },
+      "generalPriorityRank": 10
+    },
+    {
+      "provider": "voirserie",
+      "scraperId": "VOIRSERIE",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 38.46,
+      "coverageRate": 0.0312,
+      "meanStreamScore": 82.0,
+      "meanStreamScoreSource": "native_tv",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.5,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 1398,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "HARNESS MISMATCH",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 14,
+        "nativeMeanStreamScore": 82.0,
+        "nativeStreamRows": 1,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 16,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 0.5
+      },
+      "vfPriorityRank": 10
+    },
+    {
+      "provider": "movish",
+      "scraperId": "MOVISH",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 62.0,
+      "coverageRate": 0.6,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 2779,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 5,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 11
+    },
+    {
+      "provider": "movix-fr",
+      "scraperId": "MOVIX-FR",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 33.33,
+      "coverageRate": 0.1,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 1663,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 39,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 10,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
+      "vfPriorityRank": 11
+    },
+    {
+      "provider": "anidb",
+      "scraperId": "ANIDB",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 59.0,
+      "coverageRate": 0.5,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 3610,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": true,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 2,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 12
+    },
+    {
+      "provider": "frenchstream",
+      "scraperId": "FRENCHSTREAM",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 32.9,
+      "coverageRate": 0.25,
+      "meanStreamScore": 42.9,
+      "meanStreamScoreSource": "native_tv",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 11742,
+      "responseTimeRate": 0.0323,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 6,
+        "nativeMeanStreamScore": 42.9,
+        "nativeStreamRows": 2,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 6,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
+      "vfPriorityRank": 12
+    },
+    {
+      "provider": "moviebite",
+      "scraperId": "MOVIEBITE",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 55.61,
+      "coverageRate": 0.6667,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 8297,
+      "responseTimeRate": 0.4628,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 3,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
+      "generalPriorityRank": 13
+    },
+    {
+      "provider": "papadustream",
+      "scraperId": "papadustream",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 18.0,
+      "coverageRate": 0.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "unavailable",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.0,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 2069,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "REGRESSION PROVIDER",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 39,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 44,
+        "censusPositiveSamples": 0,
+        "censusLaneConsistency": 0.0
+      },
+      "vfPriorityRank": 13
+    },
+    {
+      "provider": "emnexmovies",
+      "scraperId": "EMNEXMOVIES",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 55.39,
+      "coverageRate": 0.5,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 4860,
+      "responseTimeRate": 0.8924,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 6,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 14
+    },
+    {
+      "provider": "kidraz",
+      "scraperId": "KIDRAZ",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 18.0,
+      "coverageRate": 0.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "unavailable",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.0,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 3136,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "ROUTE PROVEN",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 39,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 6,
+        "censusPositiveSamples": 0,
+        "censusLaneConsistency": 0.0
+      },
+      "vfPriorityRank": 14
+    },
+    {
+      "provider": "aniflix-uno",
+      "scraperId": "ANIFLIX-UNO",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 50.04,
+      "coverageRate": 0.5,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 8781,
+      "responseTimeRate": 0.4024,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": true,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 2,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 15
+    },
+    {
+      "provider": "moiflix",
+      "scraperId": "MOIFLIX",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 16.94,
+      "coverageRate": 0.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "unavailable",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.0,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 4568,
+      "responseTimeRate": 0.929,
+      "responseTimeSlow": false,
+      "censusStatus": "CHAIN REACHED",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 26,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 16,
+        "censusPositiveSamples": 0,
+        "censusLaneConsistency": 0.0
+      },
+      "vfPriorityRank": 15
+    },
+    {
+      "provider": "cinemabz",
+      "scraperId": "CINEMABZ",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 35.2,
+      "coverageRate": 0.2,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 6739,
+      "responseTimeRate": 0.6576,
+      "responseTimeSlow": false,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 10,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
+      "generalPriorityRank": 16
+    },
+    {
+      "provider": "french-manga",
+      "scraperId": "FRENCH-MANGA",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 16.61,
+      "coverageRate": 0.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "unavailable",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.0,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 5808,
+      "responseTimeRate": 0.774,
+      "responseTimeSlow": false,
+      "censusStatus": "CANDIDATE OK",
+      "animeSpecialist": true,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 13,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 16,
+        "censusPositiveSamples": 0,
+        "censusLaneConsistency": 0.0
+      },
+      "vfPriorityRank": 16
+    },
+    {
+      "provider": "animejlprovider",
+      "scraperId": "ANIMEJLPROVIDER",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 17.0,
+      "coverageRate": 0.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "unavailable",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.0,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 711,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "NO PROOF",
+      "animeSpecialist": true,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 8,
+        "censusPositiveSamples": 0,
+        "censusLaneConsistency": 0.0
+      },
+      "generalPriorityRank": 17
+    },
+    {
+      "provider": "nakios",
+      "scraperId": "NAKIOS",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 14.3,
+      "coverageRate": 0.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "unavailable",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.0,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 5973,
+      "responseTimeRate": 0.7534,
+      "responseTimeSlow": false,
+      "censusStatus": "CHAIN REACHED",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 39,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 36,
+        "censusPositiveSamples": 0,
+        "censusLaneConsistency": 0.0
+      },
+      "vfPriorityRank": 17
+    },
+    {
+      "provider": "fawesome",
+      "scraperId": "FAWESOME",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 15.0,
+      "coverageRate": 0.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "unavailable",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 0.0,
+      "transportSuccessRate": 0.0,
+      "averageDurationMs": 916,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
+      "censusStatus": "NO PROOF",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 4,
+        "censusPositiveSamples": 0,
+        "censusLaneConsistency": 0.0
+      },
       "generalPriorityRank": 18
     },
     {
@@ -1193,7 +1270,7 @@
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 8.34,
+      "priorityScore": 8.83,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1202,6 +1279,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 9957,
+      "responseTimeRate": 0.2554,
+      "responseTimeSlow": false,
       "censusStatus": "PROVIDER NETWORK BLOCKED",
       "animeSpecialist": true,
       "evidence": {
@@ -1217,531 +1296,37 @@
       "vfPriorityRank": 18
     },
     {
-      "provider": "movish",
-      "scraperId": "MOVISH",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 61.54,
-      "coverageRate": 0.6,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 2779,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 5,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 19
-    },
-    {
-      "provider": "papadustream",
-      "scraperId": "papadustream",
+      "provider": "animesama-co",
+      "scraperId": "ANIMESAMA-CO",
       "projections": {
         "general": false,
         "vf": true
       },
       "enabled": true,
-      "priorityScore": 7.66,
-      "coverageRate": 0.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "unavailable",
+      "priorityScore": 78.76,
+      "coverageRate": 1.0,
+      "meanStreamScore": 68.8,
+      "meanStreamScoreSource": "native_tv",
       "meanStreamScoreProvisional": false,
       "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 2069,
-      "censusStatus": "REGRESSION PROVIDER",
-      "animeSpecialist": false,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 15087,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": true,
       "evidence": {
         "nativeTv": true,
-        "nativeOpportunities": 39,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
+        "nativeOpportunities": 1,
+        "nativeMeanStreamScore": 68.8,
+        "nativeStreamRows": 2,
         "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 44,
-        "censusPositiveSamples": 0,
-        "censusLaneConsistency": 0.0
+        "censusSamples": 1,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 1.0
       },
       "vfPriorityRank": 19
-    },
-    {
-      "provider": "kidraz",
-      "scraperId": "KIDRAZ",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 7.48,
-      "coverageRate": 0.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "unavailable",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 3136,
-      "censusStatus": "ROUTE PROVEN",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 39,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 6,
-        "censusPositiveSamples": 0,
-        "censusLaneConsistency": 0.0
-      },
-      "vfPriorityRank": 20
-    },
-    {
-      "provider": "moviebite",
-      "scraperId": "MOVIEBITE",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 60.62,
-      "coverageRate": 0.6667,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 8297,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 3,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "generalPriorityRank": 20
-    },
-    {
-      "provider": "anidb",
-      "scraperId": "ANIDB",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 58.4,
-      "coverageRate": 0.5,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 3610,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 2,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 21
-    },
-    {
-      "provider": "moiflix",
-      "scraperId": "MOIFLIX",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 7.24,
-      "coverageRate": 0.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "unavailable",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 4568,
-      "censusStatus": "CHAIN REACHED",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 26,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 16,
-        "censusPositiveSamples": 0,
-        "censusLaneConsistency": 0.0
-      },
-      "vfPriorityRank": 21
-    },
-    {
-      "provider": "aniflix-uno",
-      "scraperId": "ANIFLIX-UNO",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 57.54,
-      "coverageRate": 0.5,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 8781,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 2,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 22
-    },
-    {
-      "provider": "nakios",
-      "scraperId": "NAKIOS",
-      "projections": {
-        "general": false,
-        "vf": true
-      },
-      "enabled": true,
-      "priorityScore": 7.0,
-      "coverageRate": 0.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "unavailable",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 5973,
-      "censusStatus": "CHAIN REACHED",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": true,
-        "nativeOpportunities": 39,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 36,
-        "censusPositiveSamples": 0,
-        "censusLaneConsistency": 0.0
-      },
-      "vfPriorityRank": 22
-    },
-    {
-      "provider": "emnexmovies",
-      "scraperId": "EMNEXMOVIES",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 56.19,
-      "coverageRate": 0.5,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 4860,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 6,
-        "censusPositiveSamples": 3,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 23
-    },
-    {
-      "provider": "hindmoviez",
-      "scraperId": "HINDMOVIEZ",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 45.58,
-      "coverageRate": 0.3333,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 1.0,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 18530,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 6,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 1.0
-      },
-      "generalPriorityRank": 24
-    },
-    {
-      "provider": "cinemabz",
-      "scraperId": "CINEMABZ",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 37.54,
-      "coverageRate": 0.2,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 6739,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 10,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "generalPriorityRank": 25
-    },
-    {
-      "provider": "primewire",
-      "scraperId": "PRIMEWIRE",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 36.5,
-      "coverageRate": 0.2,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 13007,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 10,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "generalPriorityRank": 26
-    },
-    {
-      "provider": "meowtv",
-      "scraperId": "MEOWTV",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 34.93,
-      "coverageRate": 0.2,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 22391,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 10,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "generalPriorityRank": 27
-    },
-    {
-      "provider": "vidlink",
-      "scraperId": "VIDLINK",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 31.29,
-      "coverageRate": 0.1429,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.5,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 17110,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 7,
-        "censusPositiveSamples": 1,
-        "censusLaneConsistency": 0.5
-      },
-      "generalPriorityRank": 28
-    },
-    {
-      "provider": "vuflix",
-      "scraperId": "VUFLIX",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 29.51,
-      "coverageRate": 0.0645,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "provisional_fallback",
-      "meanStreamScoreProvisional": true,
-      "meanStreamScoreFallbackValue": 35.0,
-      "crossPlatformConsistency": 0.6667,
-      "transportSuccessRate": 1.0,
-      "averageDurationMs": 14299,
-      "censusStatus": "FULL OK",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 31,
-        "censusPositiveSamples": 2,
-        "censusLaneConsistency": 0.6667
-      },
-      "generalPriorityRank": 29
-    },
-    {
-      "provider": "animejlprovider",
-      "scraperId": "ANIMEJLPROVIDER",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 6.88,
-      "coverageRate": 0.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "unavailable",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 711,
-      "censusStatus": "NO PROOF",
-      "animeSpecialist": true,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 8,
-        "censusPositiveSamples": 0,
-        "censusLaneConsistency": 0.0
-      },
-      "generalPriorityRank": 30
-    },
-    {
-      "provider": "fawesome",
-      "scraperId": "FAWESOME",
-      "projections": {
-        "general": true,
-        "vf": false
-      },
-      "enabled": true,
-      "priorityScore": 4.85,
-      "coverageRate": 0.0,
-      "meanStreamScore": null,
-      "meanStreamScoreSource": "unavailable",
-      "meanStreamScoreProvisional": false,
-      "meanStreamScoreFallbackValue": null,
-      "crossPlatformConsistency": 0.0,
-      "transportSuccessRate": 0.0,
-      "averageDurationMs": 916,
-      "censusStatus": "NO PROOF",
-      "animeSpecialist": false,
-      "evidence": {
-        "nativeTv": false,
-        "nativeOpportunities": 0,
-        "nativeMeanStreamScore": null,
-        "nativeStreamRows": 0,
-        "nativeCrossPlatformFixtures": 0,
-        "censusSamples": 4,
-        "censusPositiveSamples": 0,
-        "censusLaneConsistency": 0.0
-      },
-      "generalPriorityRank": 31
     },
     {
       "provider": "rarefilmm",
@@ -1751,7 +1336,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.84,
+      "priorityScore": 15.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1760,6 +1345,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 978,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "NO PROOF",
       "animeSpecialist": false,
       "evidence": {
@@ -1772,7 +1359,40 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
-      "generalPriorityRank": 32
+      "generalPriorityRank": 19
+    },
+    {
+      "provider": "fexini",
+      "scraperId": "FEXINI",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 64.36,
+      "coverageRate": 0.8334,
+      "meanStreamScore": 56.8,
+      "meanStreamScoreSource": "native_tv",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 0.6667,
+      "averageDurationMs": 19111,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 3,
+        "nativeMeanStreamScore": 56.8,
+        "nativeStreamRows": 7,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 3,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "vfPriorityRank": 20
     },
     {
       "provider": "ihavenotv",
@@ -1782,7 +1402,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.81,
+      "priorityScore": 15.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1791,6 +1411,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 1146,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "NO PROOF",
       "animeSpecialist": false,
       "evidence": {
@@ -1803,7 +1425,7 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
-      "generalPriorityRank": 33
+      "generalPriorityRank": 20
     },
     {
       "provider": "documentary-area",
@@ -1813,7 +1435,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.78,
+      "priorityScore": 15.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1822,6 +1444,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 1343,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "NO PROOF",
       "animeSpecialist": false,
       "evidence": {
@@ -1834,7 +1458,73 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
-      "generalPriorityRank": 34
+      "generalPriorityRank": 21
+    },
+    {
+      "provider": "frembed",
+      "scraperId": "FREMBED",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 57.62,
+      "coverageRate": 0.7084,
+      "meanStreamScore": 46.0,
+      "meanStreamScoreSource": "native_tv",
+      "meanStreamScoreProvisional": false,
+      "meanStreamScoreFallbackValue": null,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 12087,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 3,
+        "nativeMeanStreamScore": 46.0,
+        "nativeStreamRows": 1,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 4,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "vfPriorityRank": 21
+    },
+    {
+      "provider": "1jour1film0626",
+      "scraperId": "1JOUR1FILM0626",
+      "projections": {
+        "general": false,
+        "vf": true
+      },
+      "enabled": true,
+      "priorityScore": 35.83,
+      "coverageRate": 0.35,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 16538,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": true,
+        "nativeOpportunities": 2,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 10,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
+      "vfPriorityRank": 22
     },
     {
       "provider": "watch-cartoon-online",
@@ -1844,7 +1534,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.71,
+      "priorityScore": 15.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1853,6 +1543,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 1753,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "NO PROOF",
       "animeSpecialist": false,
       "evidence": {
@@ -1865,7 +1557,7 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
-      "generalPriorityRank": 35
+      "generalPriorityRank": 22
     },
     {
       "provider": "nmovies",
@@ -1875,7 +1567,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.61,
+      "priorityScore": 15.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1884,6 +1576,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 2323,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "CHAIN REACHED",
       "animeSpecialist": false,
       "evidence": {
@@ -1896,7 +1590,7 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
-      "generalPriorityRank": 36
+      "generalPriorityRank": 23
     },
     {
       "provider": "hollymoviehd",
@@ -1906,7 +1600,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.6,
+      "priorityScore": 15.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1915,6 +1609,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 2406,
+      "responseTimeRate": 1.0,
+      "responseTimeSlow": false,
       "censusStatus": "CHAIN REACHED",
       "animeSpecialist": false,
       "evidence": {
@@ -1927,7 +1623,7 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
-      "generalPriorityRank": 37
+      "generalPriorityRank": 24
     },
     {
       "provider": "yeshd",
@@ -1937,7 +1633,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.29,
+      "priorityScore": 14.52,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1946,6 +1642,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 4257,
+      "responseTimeRate": 0.9679,
+      "responseTimeSlow": false,
       "censusStatus": "CHAIN REACHED",
       "animeSpecialist": false,
       "evidence": {
@@ -1958,7 +1656,7 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
-      "generalPriorityRank": 38
+      "generalPriorityRank": 25
     },
     {
       "provider": "latestmovies",
@@ -1968,7 +1666,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 4.1,
+      "priorityScore": 12.41,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -1977,6 +1675,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 5379,
+      "responseTimeRate": 0.8277,
+      "responseTimeSlow": false,
       "censusStatus": "CHAIN REACHED",
       "animeSpecialist": false,
       "evidence": {
@@ -1989,6 +1689,435 @@
         "censusPositiveSamples": 0,
         "censusLaneConsistency": 0.0
       },
+      "generalPriorityRank": 26
+    },
+    {
+      "provider": "kurage",
+      "scraperId": "KURAGE",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 69.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 18333,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": true,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 1,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 27
+    },
+    {
+      "provider": "vidnest",
+      "scraperId": "VIDNEST",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 67.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 12189,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 2,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 28
+    },
+    {
+      "provider": "overlook",
+      "scraperId": "OVERLOOK",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 67.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 13591,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 3,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 29
+    },
+    {
+      "provider": "boredflix",
+      "scraperId": "BOREDFLIX",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 67.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 14424,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 3,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 30
+    },
+    {
+      "provider": "movieshunt",
+      "scraperId": "MOVIESHUNT",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 67.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 14592,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 1,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 31
+    },
+    {
+      "provider": "fsharetv",
+      "scraperId": "FSHARETV",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 67.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 16784,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 1,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 32
+    },
+    {
+      "provider": "rivestream-ru",
+      "scraperId": "RIVESTREAM-RU",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 67.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 21950,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 3,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 33
+    },
+    {
+      "provider": "rivestream-app",
+      "scraperId": "RIVESTREAM-APP",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 67.0,
+      "coverageRate": 1.0,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 28194,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 3,
+        "censusPositiveSamples": 3,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 34
+    },
+    {
+      "provider": "hindmoviez",
+      "scraperId": "HINDMOVIEZ",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 33.67,
+      "coverageRate": 0.3333,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 1.0,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 18530,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 6,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 1.0
+      },
+      "generalPriorityRank": 35
+    },
+    {
+      "provider": "primewire",
+      "scraperId": "PRIMEWIRE",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 25.33,
+      "coverageRate": 0.2,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 13007,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 10,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
+      "generalPriorityRank": 36
+    },
+    {
+      "provider": "meowtv",
+      "scraperId": "MEOWTV",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 25.33,
+      "coverageRate": 0.2,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 22391,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 10,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
+      "generalPriorityRank": 37
+    },
+    {
+      "provider": "vidlink",
+      "scraperId": "VIDLINK",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 21.64,
+      "coverageRate": 0.1429,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.5,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 17110,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 7,
+        "censusPositiveSamples": 1,
+        "censusLaneConsistency": 0.5
+      },
+      "generalPriorityRank": 38
+    },
+    {
+      "provider": "vuflix",
+      "scraperId": "VUFLIX",
+      "projections": {
+        "general": true,
+        "vf": false
+      },
+      "enabled": true,
+      "priorityScore": 18.56,
+      "coverageRate": 0.0645,
+      "meanStreamScore": null,
+      "meanStreamScoreSource": "provisional_fallback",
+      "meanStreamScoreProvisional": true,
+      "meanStreamScoreFallbackValue": 35.0,
+      "crossPlatformConsistency": 0.6667,
+      "transportSuccessRate": 1.0,
+      "averageDurationMs": 14299,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
+      "censusStatus": "FULL OK",
+      "animeSpecialist": false,
+      "evidence": {
+        "nativeTv": false,
+        "nativeOpportunities": 0,
+        "nativeMeanStreamScore": null,
+        "nativeStreamRows": 0,
+        "nativeCrossPlatformFixtures": 0,
+        "censusSamples": 31,
+        "censusPositiveSamples": 2,
+        "censusLaneConsistency": 0.6667
+      },
       "generalPriorityRank": 39
     },
     {
@@ -1999,7 +2128,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 2.93,
+      "priorityScore": 0.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -2008,6 +2137,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 12418,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
       "censusStatus": "PROVIDER NETWORK BLOCKED",
       "animeSpecialist": false,
       "evidence": {
@@ -2030,7 +2161,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 2.47,
+      "priorityScore": 0.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -2039,6 +2170,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 15194,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
       "censusStatus": "CHAIN REACHED",
       "animeSpecialist": false,
       "evidence": {
@@ -2061,7 +2194,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 1.61,
+      "priorityScore": 0.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -2070,6 +2203,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 20314,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
       "censusStatus": "CHAIN REACHED",
       "animeSpecialist": false,
       "evidence": {
@@ -2092,7 +2227,7 @@
         "vf": false
       },
       "enabled": true,
-      "priorityScore": 0.83,
+      "priorityScore": 0.0,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -2101,6 +2236,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 25012,
+      "responseTimeRate": 0.0,
+      "responseTimeSlow": true,
       "censusStatus": "CHAIN REACHED",
       "animeSpecialist": false,
       "evidence": {
@@ -2123,7 +2260,7 @@
         "vf": false
       },
       "enabled": false,
-      "priorityScore": 3.17,
+      "priorityScore": 1.88,
       "coverageRate": 0.0,
       "meanStreamScore": null,
       "meanStreamScoreSource": "unavailable",
@@ -2132,6 +2269,8 @@
       "crossPlatformConsistency": 0.0,
       "transportSuccessRate": 0.0,
       "averageDurationMs": 11000,
+      "responseTimeRate": 0.125,
+      "responseTimeSlow": false,
       "censusStatus": "DISABLED",
       "animeSpecialist": false,
       "evidence": {

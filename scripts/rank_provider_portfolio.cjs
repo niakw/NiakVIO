@@ -30,6 +30,10 @@ const minRatio = Number(corpus.policy?.minimum_duration_ratio || 0.55);
 const maxRatio = Number(corpus.policy?.maximum_duration_ratio || 1.8);
 const cfg = policy.eligibility || {};
 const weights = policy.score_weights || {};
+const responseCfg = policy.response_time || {};
+const responseFastMs = Math.max(1, Number(responseCfg.fast_ms || 4000));
+const responseSlowMs = Math.max(responseFastMs + 1, Number(responseCfg.slow_ms || 12000));
+const slowProvidersLast = responseCfg.slow_providers_last !== false;
 
 function decode(value) {
   if (!value) return '';
@@ -211,7 +215,12 @@ for (const [id, values] of byProvider) {
   const slowThreshold = Number(cfg.slow_execution_ms || 30000);
   const slowCount = values.filter((v) => v.durationMs >= slowThreshold).length;
   const slowRate = opportunities ? slowCount / opportunities : 1;
-  const latencyRate = clamp01(1 - avgMs / slowThreshold);
+  const responseTimeRate = !avgMs || avgMs <= 0 ? 0
+    : avgMs <= responseFastMs ? 1
+    : avgMs >= responseSlowMs ? 0
+    : (responseSlowMs - avgMs) / (responseSlowMs - responseFastMs);
+  const responseTimeSlow = slowProvidersLast && avgMs > 0 && avgMs >= responseSlowMs;
+  const responseTimeWeight = Number(weights.response_time ?? weights.latency ?? 15);
   const contradictionCount = values.filter((v) => contradictions.has(v.k)).length;
   const transportFailureCount = values.filter((v) => transportFailures.has(v.k)).length;
   const runtimeErrorCount = values.filter((v) => runtimeErrors.has(v.k)).length;
@@ -223,8 +232,8 @@ for (const [id, values] of byProvider) {
     clamp01(coverageRate) * Number(weights.catalogue_coverage || 50) +
     clamp01((meanStreamScore || 0) / 100) * Number(weights.mean_stream_score || 0) +
     clamp01(crossRate) * Number(weights.cross_platform_consistency || 10) +
-    clamp01(transportRate) * Number(weights.transport_success || 10) +
-    latencyRate * Number(weights.latency || 5) +
+    clamp01(transportRate) * Number(weights.transport_success || 5) +
+    responseTimeRate * responseTimeWeight +
     (vf ? Number(weights.vf_value || 3) : 0) +
     (animeSpecialist ? Number(weights.specialist_value || 2) : 0);
 
@@ -254,6 +263,8 @@ for (const [id, values] of byProvider) {
     crossPlatformFixtureRate: round(crossRate),
     transportSuccessRate: round(transportRate),
     averageDurationMs: Math.round(avgMs),
+    responseTimeRate: round(responseTimeRate),
+    responseTimeSlow,
     slowExecutionRate: round(slowRate),
     identityContradictions: contradictionCount,
     transportFailures: transportFailureCount,
@@ -267,7 +278,7 @@ for (const [id, values] of byProvider) {
   });
 }
 
-rows.sort((a, b) => b.score - a.score || b.catalogueCoverageRate - a.catalogueCoverageRate || a.averageDurationMs - b.averageDurationMs || a.provider.localeCompare(b.provider));
+rows.sort((a, b) => Number(a.responseTimeSlow) - Number(b.responseTimeSlow) || b.score - a.score || b.catalogueCoverageRate - a.catalogueCoverageRate || a.averageDurationMs - b.averageDurationMs || a.provider.localeCompare(b.provider));
 const targetGlobal = Number(policy.portfolio?.target_global_active || 60);
 const targetFrance = Number(policy.portfolio?.target_france_active || 60);
 // 60 Global + 60 France is a projection contract, not a demand for 120 unique
@@ -327,6 +338,12 @@ const output = {
   recommendedFrance: selected.filter((r) => r.vf).length,
   targetGlobal,
   targetFrance,
+  responseTimePolicy: {
+    fastMs: responseFastMs,
+    slowMs: responseSlowMs,
+    slowProvidersLast,
+    rule: 'score decreases linearly from fast_ms to slow_ms; providers at or above slow_ms are ordered after normal providers when slow_providers_last is true',
+  },
   recommendedReductionObserved: Math.max(0, currentActive - selected.length),
   recommendedVf: selected.filter((r) => r.vf).length,
   recommendedAnimeSpecialists: selected.filter((r) => r.animeSpecialist).length,

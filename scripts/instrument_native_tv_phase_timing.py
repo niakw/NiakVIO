@@ -40,6 +40,9 @@ private class PhaseTiming(val scraperId: String) {
     private var lastFetchEndNs = 0L
     private var activeFetchStartNs = 0L
     private var betweenFetchNs = 0L
+    private var httpRequestCount = 0
+    private var tcpConnectCount = 0
+    private var tlsHandshakeCount = 0
 
     @Synchronized fun addBootstrapEvalNs(value: Long) { if (value > 0L) bootstrapEvalNs += value }
     @Synchronized fun addBundleEvalNs(value: Long) { if (value > 0L) bundleEvalNs += value }
@@ -50,6 +53,9 @@ private class PhaseTiming(val scraperId: String) {
     @Synchronized fun addTcpNs(value: Long) { if (value > 0L) tcpNs += value }
     @Synchronized fun addTlsNs(value: Long) { if (value > 0L) tlsNs += value }
     @Synchronized fun addServerWaitNs(value: Long) { if (value > 0L) serverWaitNs += value }
+    @Synchronized fun noteHttpRequest() { httpRequestCount += 1 }
+    @Synchronized fun noteTcpConnect() { tcpConnectCount += 1 }
+    @Synchronized fun noteTlsHandshake() { tlsHandshakeCount += 1 }
 
     @Synchronized fun noteFetchStart(now: Long) {
         if (fetchCount > 0 && lastFetchEndNs > 0L) {
@@ -92,6 +98,9 @@ private class PhaseTiming(val scraperId: String) {
         out.append(" eval_bundle_ms=").append(phaseNsToMs(bundleEvalNs))
         out.append(" call_eval_ms=").append(phaseNsToMs(callEvalNs))
         out.append(" fetch_count=").append(fetchCount)
+        out.append(" http_requests=").append(httpRequestCount)
+        out.append(" tcp_connects=").append(tcpConnectCount)
+        out.append(" tls_handshakes=").append(tlsHandshakeCount)
         out.append(" fetch_wall_ms=").append(phaseNsToMs(fetchWallNs))
         out.append(" dns_ms=").append(phaseNsToMs(dnsNs))
         out.append(" tcp_ms=").append(phaseNsToMs(tcpNs))
@@ -125,12 +134,14 @@ private class PhaseTimingListener(private val timing: PhaseTiming) : EventListen
     }
 
     override fun connectStart(call: Call, inetSocketAddress: InetSocketAddress, proxy: java.net.Proxy) {
+        timing.noteTcpConnect()
         connectStartedNs = System.nanoTime()
         tlsStartedNs = 0L
         sawTls = false
     }
 
     override fun secureConnectStart(call: Call) {
+        timing.noteTlsHandshake()
         val now = System.nanoTime()
         if (connectStartedNs > 0L) timing.addTcpNs(maxOf(0L, now - connectStartedNs))
         tlsStartedNs = now
@@ -147,6 +158,10 @@ private class PhaseTimingListener(private val timing: PhaseTiming) : EventListen
             timing.addTcpNs(maxOf(0L, System.nanoTime() - connectStartedNs))
         }
         connectStartedNs = 0L
+    }
+
+    override fun requestHeadersStart(call: Call) {
+        timing.noteHttpRequest()
     }
 
     override fun requestHeadersEnd(call: Call, request: Request) {

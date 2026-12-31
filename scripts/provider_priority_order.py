@@ -9,8 +9,12 @@ Evidence comes from two real measurement labs:
 * the latest full provider census (per-sample coverage and duration fallback).
 
 The resulting order drives ``provider_catalog.json`` ``manifestOrder`` and the
-published projections. It is advisory for retirement (never disables a provider);
-only provider lifecycle owns activation.
+published projections. Response time is an explicit automatic criterion: fast
+providers keep more points and providers at or above ``response_time.slow_ms``
+are placed in a lower order band. Both the weight and the thresholds live in
+``.github/provider-portfolio-policy.json`` so they can evolve with the other
+criteria. It is advisory for retirement (never disables a provider); only
+provider lifecycle owns activation.
 """
 from __future__ import annotations
 
@@ -32,11 +36,17 @@ from generate_language_manifests import build_no_anime_manifest, nested_entry  #
 FALLBACK_WEIGHTS = {
     "catalogue_coverage": 50,
     "mean_stream_score": 20,
-    "cross_platform_consistency": 10,
-    "transport_success": 10,
-    "latency": 5,
+    "cross_platform_consistency": 5,
+    "transport_success": 5,
+    "response_time": 15,
     "vf_value": 3,
     "specialist_value": 2,
+}
+
+FALLBACK_RESPONSE_TIME = {
+    "fast_ms": 4000,
+    "slow_ms": 12000,
+    "slow_providers_last": True,
 }
 
 # Scoring placeholder only. This value must never be reported as a measured
@@ -138,7 +148,19 @@ def score_providers(
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     weights = {**FALLBACK_WEIGHTS, **((policy or {}).get("score_weights") or {})}
     eligibility = (policy or {}).get("eligibility") or {}
-    slow_ms = max(1.0, float(eligibility.get("slow_execution_ms") or 30000))
+    response_time = {**FALLBACK_RESPONSE_TIME, **((policy or {}).get("response_time") or {})}
+    fast_ms = max(1.0, float(response_time.get("fast_ms") or 4000))
+    slow_ms = max(fast_ms + 1.0, float(response_time.get("slow_ms") or 12000))
+    slow_providers_last = bool(response_time.get("slow_providers_last", True))
+
+    def response_time_rate(duration: float | None) -> float:
+        if duration is None or duration <= 0:
+            return 0.0
+        if duration <= fast_ms:
+            return 1.0
+        if duration >= slow_ms:
+            return 0.0
+        return (slow_ms - duration) / (slow_ms - fast_ms)
     portfolio_rows = {
         canonical(row.get("provider")): row
         for row in (portfolio or {}).get("providers") or []
@@ -209,7 +231,11 @@ def score_providers(
             duration_ms = census_duration
         else:
             duration_ms = None
-        latency_rate = clamp01(1.0 - (duration_ms or slow_ms) / slow_ms)
+        response_rate = response_time_rate(duration_ms)
+        response_time_slow = bool(
+            slow_providers_last and duration_ms is not None and duration_ms >= slow_ms
+        )
+        response_weight = float(weights.get("response_time", weights.get("latency", 15)))
         types = announced_types(scraper)
         anime_specialist = bool(types) and "anime" in types and set(types) <= {"anime", "tv"}
         vf = projections.get("vf") is True
@@ -218,7 +244,7 @@ def score_providers(
             + (mean_score / 100.0) * float(weights["mean_stream_score"])
             + cross * float(weights["cross_platform_consistency"])
             + transport * float(weights["transport_success"])
-            + latency_rate * float(weights["latency"])
+            + response_rate * response_weight
             + (float(weights["vf_value"]) if vf else 0.0)
             + (float(weights["specialist_value"]) if anime_specialist else 0.0)
         )
@@ -236,6 +262,8 @@ def score_providers(
             "crossPlatformConsistency": round(cross, 4),
             "transportSuccessRate": round(transport, 4),
             "averageDurationMs": None if duration_ms is None else round(duration_ms),
+            "responseTimeRate": round(response_rate, 4),
+            "responseTimeSlow": response_time_slow,
             "censusStatus": statuses.get(pid, "unknown"),
             "animeSpecialist": anime_specialist,
             "evidence": {
@@ -265,6 +293,7 @@ def order_projection(
         duration = row.get("averageDurationMs")
         return (
             0 if enabled_map.get(pid, True) else 1,
+            1 if row.get("responseTimeSlow") is True else 0,
             -float(row.get("priorityScore") or 0.0),
             -float(row.get("coverageRate") or 0.0),
             float("inf") if duration is None else float(duration),
@@ -378,6 +407,13 @@ def main(argv: list[str] | None = None) -> int:
         "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
         "policy": ".github/provider-portfolio-policy.json",
         "weights": {**FALLBACK_WEIGHTS, **((policy or {}).get("score_weights") or {})},
+        "responseTimePolicy": {
+            "source": "averageDurationMs from native TV portfolio or census",
+            "fastMs": round(max(1.0, float(((policy or {}).get("response_time") or {}).get("fast_ms") or 4000))),
+            "slowMs": round(max(2.0, float(((policy or {}).get("response_time") or {}).get("slow_ms") or 12000))),
+            "slowProvidersLast": bool(((policy or {}).get("response_time") or {}).get("slow_providers_last", True)),
+            "rule": "score decreases linearly from fast_ms to slow_ms; providers at or above slow_ms are ordered after normal providers when slow_providers_last is true",
+        },
         "evidence": {
             "portfolio": args.portfolio.name if args.portfolio else None,
             "censusMerged": args.census_merged.name if args.census_merged else None,

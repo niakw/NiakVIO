@@ -14,13 +14,14 @@ POLICY = {
     "score_weights": {
         "catalogue_coverage": 50,
         "mean_stream_score": 20,
-        "cross_platform_consistency": 10,
-        "transport_success": 10,
-        "latency": 5,
+        "cross_platform_consistency": 5,
+        "transport_success": 5,
+        "response_time": 15,
         "vf_value": 3,
         "specialist_value": 2,
     },
     "eligibility": {"slow_execution_ms": 30000},
+    "response_time": {"fast_ms": 4000, "slow_ms": 12000, "slow_providers_last": True},
 }
 
 
@@ -146,6 +147,46 @@ assert by_id["alpha"]["crossPlatformConsistency"] == 1.0, by_id["alpha"]
 # Disabled providers stay after enabled providers even with a higher score.
 enabled_order = order.order_projection(["disabled", "enabled"], by_id, {"disabled": False, "enabled": True})
 assert enabled_order == ["enabled", "disabled"], enabled_order
+
+# Response time is an automatic criterion: a slow provider goes below a fast one
+# even when coverage and stream quality are better, and the thresholds/weight
+# come from policy so they can evolve like the other criteria.
+slow_fast_ranked, slow_fast_by_id = order.score_providers(
+    {"providers": [provider("fast"), provider("slow")]},
+    {
+        "providers": [
+            portfolio_row("fast", coverage=1.0, mean_score=70, duration=6000),
+            portfolio_row("slow", coverage=1.0, mean_score=95, duration=15000),
+        ]
+    },
+    status,
+    None,
+    POLICY,
+)
+assert slow_fast_by_id["fast"]["responseTimeSlow"] is False, slow_fast_by_id["fast"]
+assert slow_fast_by_id["slow"]["responseTimeSlow"] is True, slow_fast_by_id["slow"]
+assert slow_fast_by_id["fast"]["responseTimeRate"] > slow_fast_by_id["slow"]["responseTimeRate"]
+assert order.order_projection(["slow", "fast"], slow_fast_by_id) == ["fast", "slow"], slow_fast_by_id
+slow_fast_by_id["slow"]["priorityScore"] = 99.0
+assert slow_fast_by_id["slow"]["responseTimeSlow"] is True
+assert order.order_projection(["slow", "fast"], slow_fast_by_id) == ["fast", "slow"], slow_fast_by_id
+
+# Raising the configurable threshold moves the same provider back into the normal band.
+relaxed = {**POLICY, "response_time": {"fast_ms": 4000, "slow_ms": 20000, "slow_providers_last": True}}
+_, relaxed_by_id = order.score_providers(
+    {"providers": [provider("fast"), provider("slow")]},
+    {
+        "providers": [
+            portfolio_row("fast", coverage=1.0, mean_score=50, duration=6000),
+            portfolio_row("slow", coverage=1.0, mean_score=95, duration=15000),
+        ]
+    },
+    status,
+    None,
+    relaxed,
+)
+assert relaxed_by_id["slow"]["responseTimeSlow"] is False, relaxed_by_id["slow"]
+assert relaxed_by_id["slow"]["priorityScore"] > relaxed_by_id["fast"]["priorityScore"], relaxed_by_id
 
 # Apply updates catalog order, manifests and no-anime projections consistently.
 manifest = {

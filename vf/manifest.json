@@ -3,6 +3,30 @@
   "version": "5.21.251",
   "scrapers": [
     {
+      "id": "purstream",
+      "name": "💧 Purstream",
+      "description": "Films and series in French (VF) / subtitled French (VOSTFR) / multi-language (MULTI) from purstream.art.",
+      "version": "3.0.204",
+      "author": "wooodyhood",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "../providers/purstream--nuvio--26f649e50bb27afe.js",
+      "enabled": true,
+      "hasSettings": true,
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/purstream.webp",
+      "contentLanguage": [
+        "en",
+        "fr"
+      ],
+      "disabledPlatforms": []
+    },
+    {
       "id": "mugiwarastream",
       "name": "👒 Mugiwara-no-Streaming",
       "description": "Streaming gratuit d'animes et scans en bonne qualite via API Next.js.",
@@ -54,81 +78,6 @@
       "disabledPlatforms": []
     },
     {
-      "id": "ANIMESAMA-CO",
-      "name": "🐍 AnimeSama.co (DLE Mirror)",
-      "description": "Animes VF et VOSTFR en streaming sur AnimeSama.co (miroir DLE).",
-      "version": "1.0.138",
-      "author": "Gowaru",
-      "supportedTypes": [
-        "anime",
-        "tv"
-      ],
-      "filename": "../providers/animesama-co--nuvio--169fb8c8db20f79d.js",
-      "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/animesama-co.webp",
-      "contentLanguage": [
-        "fr"
-      ],
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "limited": false,
-      "disabledPlatforms": [],
-      "supportsExternalPlayer": false,
-      "canonicalSupportedTypes": [
-        "anime"
-      ]
-    },
-    {
-      "id": "purstream",
-      "name": "💧 Purstream",
-      "description": "Films and series in French (VF) / subtitled French (VOSTFR) / multi-language (MULTI) from purstream.art.",
-      "version": "3.0.204",
-      "author": "wooodyhood",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "../providers/purstream--nuvio--26f649e50bb27afe.js",
-      "enabled": true,
-      "hasSettings": true,
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/purstream.webp",
-      "contentLanguage": [
-        "en",
-        "fr"
-      ],
-      "disabledPlatforms": []
-    },
-    {
-      "id": "STREAMZO",
-      "name": "🌊 StreamZo",
-      "description": "Films et séries en streaming VF/VOSTFR sur Streamzo.fr (SPA, iframe injecté, multi-serveurs).",
-      "version": "1.0.194",
-      "author": "Gowaru",
-      "supportedTypes": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "filename": "../providers/streamzo--nuvio--9e90221bd4bfb232.js",
-      "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/streamzo.webp",
-      "contentLanguage": [
-        "fr"
-      ],
-      "formats": [
-        "m3u8"
-      ],
-      "limited": false,
-      "disabledPlatforms": [],
-      "supportsExternalPlayer": true
-    },
-    {
       "id": "neko-sama",
       "name": "🐱 Neko-Sama",
       "description": "Anime VF et VOSTFR en streaming sur animes-sama.su (via neko-sama.lol).",
@@ -154,6 +103,30 @@
       "canonicalSupportedTypes": [
         "anime"
       ]
+    },
+    {
+      "id": "STREAMZO",
+      "name": "🌊 StreamZo",
+      "description": "Films et séries en streaming VF/VOSTFR sur Streamzo.fr (SPA, iframe injecté, multi-serveurs).",
+      "version": "1.0.194",
+      "author": "Gowaru",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "filename": "../providers/streamzo--nuvio--9e90221bd4bfb232.js",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/streamzo.webp",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": true
     },
     {
       "id": "anime-sama",
@@ -183,61 +156,13 @@
       ]
     },
     {
-      "id": "FEXINI",
-      "name": "🔗 Fexini",
-      "description": "Fexini provider managed by NiakVIO.",
-      "version": "1.0.13",
+      "id": "HIANIME",
+      "name": "🌸 HiAnime",
+      "description": "HiAnime provider managed by NiakVIO.",
+      "version": "1.0.51",
       "author": "NiakVIO",
       "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/fexini.webp",
-      "contentLanguage": [
-        "fr"
-      ],
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "hasSettings": false,
-      "supportedTypes": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "filename": "../providers/fexini--nuvio--f8cba8f9c5615b3b.js",
-      "disabledPlatforms": []
-    },
-    {
-      "id": "FREMBED",
-      "name": "🔗 Frembed",
-      "description": "Candidate from user-supplied NiakVIO inventory; score 86, priority A-.",
-      "version": "1.0.14",
-      "author": "NiakVIO",
-      "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/frembed.webp",
-      "contentLanguage": [
-        "fr"
-      ],
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "hasSettings": false,
-      "supportedTypes": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "filename": "../providers/frembed--nuvio--b7a7dcbb4572b812.js",
-      "disabledPlatforms": []
-    },
-    {
-      "id": "ANISAMA",
-      "name": "🔗 Anisama",
-      "description": "Anisama provider managed by NiakVIO.",
-      "version": "1.0.11",
-      "author": "NiakVIO",
-      "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anisama.webp",
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/hianime.webp",
       "contentLanguage": [
         "fr"
       ],
@@ -250,7 +175,7 @@
         "anime",
         "tv"
       ],
-      "filename": "../providers/anisama--nuvio--89639b1bea33c315.js",
+      "filename": "../providers/hianime--nuvio--64ec123f1fff1b27.js",
       "disabledPlatforms": [],
       "canonicalSupportedTypes": [
         "anime"
@@ -280,13 +205,13 @@
       "disabledPlatforms": []
     },
     {
-      "id": "HIANIME",
-      "name": "🌸 HiAnime",
-      "description": "HiAnime provider managed by NiakVIO.",
-      "version": "1.0.51",
+      "id": "ANISAMA",
+      "name": "🔗 Anisama",
+      "description": "Anisama provider managed by NiakVIO.",
+      "version": "1.0.11",
       "author": "NiakVIO",
       "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/hianime.webp",
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/anisama.webp",
       "contentLanguage": [
         "fr"
       ],
@@ -299,59 +224,11 @@
         "anime",
         "tv"
       ],
-      "filename": "../providers/hianime--nuvio--64ec123f1fff1b27.js",
+      "filename": "../providers/anisama--nuvio--89639b1bea33c315.js",
       "disabledPlatforms": [],
       "canonicalSupportedTypes": [
         "anime"
       ]
-    },
-    {
-      "id": "1JOUR1FILM0626",
-      "name": "🎬 1jour1film0626",
-      "description": "Candidate from user-supplied NiakVIO inventory; score 83, priority A-.",
-      "version": "1.0.15",
-      "author": "NiakVIO",
-      "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/1jour1film0626.webp",
-      "contentLanguage": [
-        "fr"
-      ],
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "hasSettings": false,
-      "supportedTypes": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "filename": "../providers/1jour1film0626--nuvio--ef4f3b04a4605497.js",
-      "disabledPlatforms": []
-    },
-    {
-      "id": "FRENCHSTREAM",
-      "name": "🇫🇷 French-stream",
-      "description": "French-stream provider managed by NiakVIO.",
-      "version": "2.0.72",
-      "author": "NiakVIO",
-      "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/frenchstream.webp",
-      "contentLanguage": [
-        "fr"
-      ],
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "hasSettings": false,
-      "supportedTypes": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "filename": "../providers/frenchstream--nuvio--79cc6f79eff6afa6.js",
-      "disabledPlatforms": []
     },
     {
       "id": "VOIRSERIE",
@@ -401,40 +278,13 @@
       "disabledPlatforms": []
     },
     {
-      "id": "FRENCH-MANGA",
-      "name": "🇫🇷 French-Manga",
-      "description": "Animes VF et VOSTFR en streaming sur French-Manga.net",
-      "version": "1.0.222",
-      "author": "Gowaru",
-      "supportedTypes": [
-        "anime",
-        "tv"
-      ],
-      "filename": "../providers/french-manga--nuvio--d221bf3a34951ef9.js",
-      "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/french-manga.webp",
-      "contentLanguage": [
-        "fr"
-      ],
-      "formats": [
-        "mp4",
-        "m3u8"
-      ],
-      "limited": false,
-      "disabledPlatforms": [],
-      "supportsExternalPlayer": false,
-      "canonicalSupportedTypes": [
-        "anime"
-      ]
-    },
-    {
-      "id": "FRENCH-ANIME",
-      "name": "🌸 French Anime",
-      "description": "French Anime provider managed by NiakVIO.",
-      "version": "1.0.16",
+      "id": "FRENCHSTREAM",
+      "name": "🇫🇷 French-stream",
+      "description": "French-stream provider managed by NiakVIO.",
+      "version": "2.0.72",
       "author": "NiakVIO",
       "enabled": true,
-      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/french-anime.webp",
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/frenchstream.webp",
       "contentLanguage": [
         "fr"
       ],
@@ -444,14 +294,12 @@
       ],
       "hasSettings": false,
       "supportedTypes": [
-        "anime",
-        "tv"
-      ],
-      "filename": "../providers/french-anime--nuvio--feb9b342cebb9241.js",
-      "disabledPlatforms": [],
-      "canonicalSupportedTypes": [
+        "movie",
+        "tv",
         "anime"
-      ]
+      ],
+      "filename": "../providers/frenchstream--nuvio--79cc6f79eff6afa6.js",
+      "disabledPlatforms": []
     },
     {
       "id": "papadustream",
@@ -526,6 +374,33 @@
       "disabledPlatforms": []
     },
     {
+      "id": "FRENCH-MANGA",
+      "name": "🇫🇷 French-Manga",
+      "description": "Animes VF et VOSTFR en streaming sur French-Manga.net",
+      "version": "1.0.222",
+      "author": "Gowaru",
+      "supportedTypes": [
+        "anime",
+        "tv"
+      ],
+      "filename": "../providers/french-manga--nuvio--d221bf3a34951ef9.js",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/french-manga.webp",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false,
+      "canonicalSupportedTypes": [
+        "anime"
+      ]
+    },
+    {
       "id": "NAKIOS",
       "name": "🇳 Nakios",
       "description": "Nakios provider managed by NiakVIO.",
@@ -547,6 +422,131 @@
         "anime"
       ],
       "filename": "../providers/nakios--nuvio--59d3dbe9d0b9d3d2.js",
+      "disabledPlatforms": []
+    },
+    {
+      "id": "FRENCH-ANIME",
+      "name": "🌸 French Anime",
+      "description": "French Anime provider managed by NiakVIO.",
+      "version": "1.0.16",
+      "author": "NiakVIO",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/french-anime.webp",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "hasSettings": false,
+      "supportedTypes": [
+        "anime",
+        "tv"
+      ],
+      "filename": "../providers/french-anime--nuvio--feb9b342cebb9241.js",
+      "disabledPlatforms": [],
+      "canonicalSupportedTypes": [
+        "anime"
+      ]
+    },
+    {
+      "id": "ANIMESAMA-CO",
+      "name": "🐍 AnimeSama.co (DLE Mirror)",
+      "description": "Animes VF et VOSTFR en streaming sur AnimeSama.co (miroir DLE).",
+      "version": "1.0.138",
+      "author": "Gowaru",
+      "supportedTypes": [
+        "anime",
+        "tv"
+      ],
+      "filename": "../providers/animesama-co--nuvio--169fb8c8db20f79d.js",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/animesama-co.webp",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false,
+      "canonicalSupportedTypes": [
+        "anime"
+      ]
+    },
+    {
+      "id": "FEXINI",
+      "name": "🔗 Fexini",
+      "description": "Fexini provider managed by NiakVIO.",
+      "version": "1.0.13",
+      "author": "NiakVIO",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/fexini.webp",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "hasSettings": false,
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "filename": "../providers/fexini--nuvio--f8cba8f9c5615b3b.js",
+      "disabledPlatforms": []
+    },
+    {
+      "id": "FREMBED",
+      "name": "🔗 Frembed",
+      "description": "Candidate from user-supplied NiakVIO inventory; score 86, priority A-.",
+      "version": "1.0.14",
+      "author": "NiakVIO",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/frembed.webp",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "hasSettings": false,
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "filename": "../providers/frembed--nuvio--b7a7dcbb4572b812.js",
+      "disabledPlatforms": []
+    },
+    {
+      "id": "1JOUR1FILM0626",
+      "name": "🎬 1jour1film0626",
+      "description": "Candidate from user-supplied NiakVIO inventory; score 83, priority A-.",
+      "version": "1.0.15",
+      "author": "NiakVIO",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/niakw/NiakVIO/main/assets/providers/96x96/1jour1film0626.webp",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "hasSettings": false,
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "filename": "../providers/1jour1film0626--nuvio--ef4f3b04a4605497.js",
       "disabledPlatforms": []
     }
   ]
