@@ -1419,6 +1419,18 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
         fix: 'STARTFIX:PROVIDER.CINEMABZ.RUNTIME.V1',
         marker: 'NIAKVIO_CINEMABZ_RUNTIME_V1',
       }),
+      // Fexini reads the MovieZ reader page keyed by the requested TMDB id
+      // (plus S/E for episodic lanes) before returning the validated HLS.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.FEXINI.RUNTIME.V3',
+        marker: 'NIAKVIO_FEXINI_RUNTIME_V3',
+      }),
+      // Rivestream queries the provider gateway by the requested TMDB id
+      // (plus S/E for episodic lanes) before returning the verified target.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1',
+        marker: 'NIAKVIO_RIVESTREAM_RUNTIME_V1',
+      }),
     ]),
   }),
   'provider-source-catalogue-movie-v1': Object.freeze({

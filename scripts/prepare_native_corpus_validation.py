@@ -188,6 +188,21 @@ TRANSPORT_HELPERS = r'''
 
     private fun hostOnly(raw: String): String = try { java.net.URI(raw).host.orEmpty().lowercase() } catch (_: Throwable) { "" }
 
+    // Stable source-resource digest (scheme://host[:port] + path) matching
+    // Node's URL.origin + URL.pathname. Signed query tokens are deliberately
+    // excluded; raw URLs and query strings are never emitted.
+    private fun originPathSha256(raw: String): String = try {
+        val uri = java.net.URI(raw)
+        val scheme = uri.scheme.orEmpty().lowercase()
+        if (scheme != "http" && scheme != "https") "" else {
+            val host = uri.host.orEmpty().lowercase()
+            val defaultPort = (scheme == "https" && uri.port == 443) || (scheme == "http" && uri.port == 80)
+            val port = if (uri.port > 0 && !defaultPort) ":" + uri.port else ""
+            val path = uri.rawPath?.takeIf { it.isNotEmpty() } ?: "/"
+            sha256(scheme + "://" + host + port + path)
+        }
+    } catch (_: Throwable) { "" }
+
     private data class HttpTextResponse(
         val status: Int,
         val contentType: String,
@@ -539,7 +554,7 @@ class NiakvioNativeCorpusDesktopTest {{
                 emit("FIELD_NATIVE_PHASE_DIAGNOSTIC client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} phase=provider_execution state=$phaseState duration_ms=$elapsedMs budget_ms={f['provider_timeout_ms']} timeout_origin=none blocking_stage=$blockingStage returned_count=${{rows.size}} proof_authority=false raw_content_logged=false")
                 rows.take(3).forEachIndexed {{ index, row ->
                     val hint = humanMediaHint(row.url)
-                    emit("FIELD_NATIVE_ROW client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index title64=${{b64(row.title)}} name64=${{b64(row.name)}} logical_provider64=${{b64(row.provider)}} quality64=${{b64(row.quality)}} language64=${{b64(row.language)}} type64=${{b64(row.type)}} host64=${{b64(hostOnly(row.url))}} media_hint64=${{b64(hint)}} stream_sha256=${{sha256(row.url)}}")
+                    emit("FIELD_NATIVE_ROW client=desktop fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index title64=${{b64(row.title)}} name64=${{b64(row.name)}} logical_provider64=${{b64(row.provider)}} quality64=${{b64(row.quality)}} language64=${{b64(row.language)}} type64=${{b64(row.type)}} host64=${{b64(hostOnly(row.url))}} media_hint64=${{b64(hint)}} stream_sha256=${{sha256(row.url)}} stream_resource_sha256=${{originPathSha256(row.url)}}")
                 }}
                 rows.firstOrNull()?.let {{ row ->
                     val probe = probeTransport(row.url, row.headers)
@@ -689,7 +704,7 @@ class {klass} {{
                 emit("FIELD_NATIVE_PHASE_DIAGNOSTIC client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} phase=provider_execution state=$phaseState duration_ms=$elapsedMs budget_ms={f['provider_timeout_ms']} timeout_origin=none blocking_stage=$blockingStage returned_count=${{rows.size}} proof_authority=false raw_content_logged=false")
                 rows.take(3).forEachIndexed {{ index, row ->
                     val hint = humanMediaHint(row.url)
-                    emit("FIELD_NATIVE_ROW client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index title64=${{b64(row.title)}} name64=${{b64(row.name)}} logical_provider64=${{b64(row.provider)}} quality64=${{b64(row.quality)}} language64=${{b64(row.language)}} type64=${{b64(row.type)}} host64=${{b64(hostOnly(row.url))}} media_hint64=${{b64(hint)}} stream_sha256=${{sha256(row.url)}}")
+                    emit("FIELD_NATIVE_ROW client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index title64=${{b64(row.title)}} name64=${{b64(row.name)}} logical_provider64=${{b64(row.provider)}} quality64=${{b64(row.quality)}} language64=${{b64(row.language)}} type64=${{b64(row.type)}} host64=${{b64(hostOnly(row.url))}} media_hint64=${{b64(hint)}} stream_sha256=${{sha256(row.url)}} stream_resource_sha256=${{originPathSha256(row.url)}}")
                 }}
                 rows.firstOrNull()?.let {{ row ->
                     val probe = probeTransport(row.url, row.headers)

@@ -13,8 +13,8 @@ title (+ year or S/E) so Core identity guards can correlate them instead of
 dropping brand-only labels. The mirror batch and the number of verified
 candidates are bounded so series with many mirror rows stay inside the worker
 fetch budget and Core can still validate the returned HLS streams. Identity is
-bound to the exact TMDB catalogue title/year (movie) or title + S/E (episodic);
-no fabricated identity.
+the TMDB-keyed gateway route itself (``tmdb-direct-route-v1`` plus the
+requested TMDB id/media type/S/E); no fabricated identity.
 """
 from __future__ import annotations
 
@@ -127,12 +127,7 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
   var item=candidates[ci];provider=item.provider;row=item.row;u=item.u;
   var hd=item.hd,y=wantYear,sourceName=s(row.source)||provider;
   var label=identityTag+" | "+(s(c.brand)||"Rive")+(sourceName?" | "+sourceName:"");
-  var stream={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:row.quality,language:"VO",url:u.url,headers:hd,sourceProvider:sourceName,sourceName:sourceName,server:sourceName,niakvioPresentationOnly:true};
-  if(q.transport==="movie"){
-   stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentitySourceYear=String(y);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie";
-  }else{
-   stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentityMediaType=q.semantic==="anime"?"anime":"tv";stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;
-  }
+  var stream={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:row.quality,language:"VO",url:u.url,headers:hd,sourceProvider:sourceName,sourceName:sourceName,server:sourceName,niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.semantic,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true};
   out.push(stream);
  }
  return out}
@@ -176,7 +171,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "runtime": payload,
             "providersApi": "/api/providers",
             "sourcesApi": "/api/provider?provider={mirror}&id={tmdbId}[&season=&episode=]",
-            "identity": "provider-source-catalogue-movie-v1 / provider-source-coordinate-v1",
+            "identity": "tmdb-direct-route-v1 (requested TMDB id + S/E coordinate)",
             "terminal": "direct HLS target (cors.corsflix.net wrapper unwrapped)",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,

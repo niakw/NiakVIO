@@ -388,12 +388,14 @@ base_sidecar = {
     "headersRetained": False,
     "bodyRetained": False,
 }
-def native_log(*, loaded_sha=provider_sha, row_sha=stream_sha, transport_status=200, extm3u=True):
+def native_log(*, loaded_sha=provider_sha, row_sha=stream_sha, transport_status=200, extm3u=True,
+               resource_sha=None):
+    resource = f" stream_resource_sha256={resource_sha}" if resource_sha else ""
     return "\n".join([
         f"FIELD_NATIVE_PROVIDER_LOAD_RESULT client=tv fixture={fixture} provider64={b64(provider)} "
         f"manifest_enabled=true runtime_enabled=true code_sha256={loaded_sha} metadata_match=true",
         f"FIELD_NATIVE_ROW client=tv fixture={fixture} provider64={b64(provider)} request_type=anime index=0 "
-        f"stream_sha256={row_sha} title64={b64('Jujutsu Kaisen')}",
+        f"stream_sha256={row_sha}{resource} title64={b64('Jujutsu Kaisen')}",
         f"FIELD_NATIVE_PLAYER client=tv fixture={fixture} provider64={b64(provider)} request_type=anime index=0 "
         "state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true "
         "failure_stage=none http_status=0 video_width=864 video_height=488 audio_track_count=-1",
@@ -454,6 +456,58 @@ assert "blocking_stage=stream_identity_unverified" in unknown_rotated.stdout
 # A signed URL rotating between Node and official TV is NOT a failed reader.
 assert "native_playback_verified=true" in unknown_rotated.stdout
 assert "complete=false" in unknown_rotated.stdout
+
+# Signed provider URLs rotate their query token between Node and native
+# sessions. A matching stable origin+path digest joins the exact same source
+# resource while the independent Node source-catalogue identity is positive;
+# a different resource digest or unknown identity never joins.
+resource_key = "7" * 64
+resource_sidecar = {**base_sidecar, "rows": [{
+    **base_sidecar["rows"][0], "streamResourceSha256": resource_key}]}
+signed_rotated = run_join(resource_sidecar,
+                          native_log(row_sha="5" * 64, resource_sha=resource_key))
+assert signed_rotated.returncode == 0, signed_rotated.stdout + signed_rotated.stderr
+assert "stream_join_scope=origin_path" in signed_rotated.stdout
+assert "exact_stream_join=true" in signed_rotated.stdout
+assert "identity_matches=1" in signed_rotated.stdout
+assert "transport_verified=true" in signed_rotated.stdout and "complete=true" in signed_rotated.stdout
+assert "hash_correlations=0" in signed_rotated.stdout
+assert "signed_resource_correlations=1" in signed_rotated.stdout
+assert "blocking_stage=none" in signed_rotated.stdout
+
+wrong_resource = run_join(resource_sidecar,
+                          native_log(row_sha="5" * 64, resource_sha="8" * 64))
+assert wrong_resource.returncode != 0
+assert "complete=false" in wrong_resource.stdout
+assert "blocking_stage=node_native_stream_hash_unmatched" in wrong_resource.stdout
+
+missing_native_resource = run_join(resource_sidecar, native_log(row_sha="5" * 64))
+assert missing_native_resource.returncode != 0
+assert "blocking_stage=node_native_stream_hash_unmatched" in missing_native_resource.stdout
+
+resource_unknown = {**base_sidecar, "rows": [{
+    **base_sidecar["rows"][0], "streamResourceSha256": resource_key,
+    "status": "unknown", "reason": "insufficient_identity_metadata",
+    "catalogueIdVerified": False}]}
+unknown_resource = run_join(resource_unknown,
+                            native_log(row_sha="5" * 64, resource_sha=resource_key))
+assert unknown_resource.returncode != 0
+assert "complete=false" in unknown_resource.stdout
+assert "blocking_stage=stream_identity_unverified" in unknown_resource.stdout
+
+bad_resource_sidecar = {**base_sidecar, "rows": [{
+    **base_sidecar["rows"][0], "streamResourceSha256": "not-a-digest"}]}
+bad_resource = run_join(bad_resource_sidecar,
+                        native_log(row_sha="5" * 64, resource_sha=resource_key))
+assert bad_resource.returncode == 2
+assert "reason=invalid_sidecar_identity_row" in bad_resource.stderr
+
+resource_transport_dead = run_join(
+    resource_sidecar, native_log(row_sha="5" * 64, resource_sha=resource_key,
+                                 transport_status=403, extm3u=False))
+assert resource_transport_dead.returncode != 0
+assert "complete=false" in resource_transport_dead.stdout
+assert "blocking_stage=terminal_transport_unverified" in resource_transport_dead.stdout
 
 transport_dead = run_join(base_sidecar, native_log(transport_status=403, extm3u=False))
 assert transport_dead.returncode != 0

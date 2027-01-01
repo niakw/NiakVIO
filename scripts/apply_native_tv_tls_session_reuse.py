@@ -120,20 +120,11 @@ def _validate_existing(text: str) -> None:
         raise SystemExit("native TV TLS reuse diagnostic marker is missing or duplicated")
 
 
-def apply(repo: Path) -> bool:
-    repo = Path(repo).resolve()
-    runtime = (repo / RUNTIME_RELATIVE).resolve()
-    try:
-        runtime.relative_to(repo)
-    except ValueError:
-        raise SystemExit("native TV runtime escapes client checkout") from None
-    if not runtime.is_file():
-        raise SystemExit(f"official TV runtime missing: {RUNTIME_RELATIVE}")
-
-    text = runtime.read_text(encoding="utf-8")
+def patch(source: str) -> str:
+    text = str(source)
     if MARKER in text:
         _validate_existing(text)
-        return False
+        return text
 
     for anchor, label in (
         (BUILDER_ANCHOR, "http client builder"),
@@ -148,6 +139,23 @@ def apply(repo: Path) -> bool:
     patched = patched.replace(LAZY_ANCHOR, LAZY_BLOCK, 1)
     patched = patched.replace(CLIENT_OLD, CLIENT_NEW, 1)
     _validate_existing(patched)
+    return patched
+
+
+def apply(repo: Path) -> bool:
+    repo = Path(repo).resolve()
+    runtime = (repo / RUNTIME_RELATIVE).resolve()
+    try:
+        runtime.relative_to(repo)
+    except ValueError:
+        raise SystemExit("native TV runtime escapes client checkout") from None
+    if not runtime.is_file():
+        raise SystemExit(f"official TV runtime missing: {RUNTIME_RELATIVE}")
+
+    text = runtime.read_text(encoding="utf-8")
+    patched = patch(text)
+    if patched == text:
+        return False
     runtime.write_text(patched, encoding="utf-8")
     return True
 
