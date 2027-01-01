@@ -32,7 +32,11 @@ CHECK_V6 = (
 CHECK_V7 = (
     "if(genericAppShellMedia(item.url))return null;"
     "if(correlatedPlayerFallback(item.stream,item.url))return clearPrivateProofs(item.stream);"
-    "if(coreMediaProof(item.stream,item.url))return clearPrivateProofs(item.stream);"
+    "if(coreMediaProof(item.stream,item.url)){"
+    "if(concreteStreamQuality(item.stream)||!item.probe)return clearPrivateProofs(item.stream);"
+    "try{await probe(item.stream,item.url)}catch(_e){}"
+    "return clearPrivateProofs(item.stream);"
+    "}"
     "if(!item.probe)return config.probeAllUrls?null:clearPrivateProofs(item.stream);"
 )
 VERDICT_V6 = "return verdict===false?null:clearCoreMediaProof(item.stream);"
@@ -68,6 +72,20 @@ HELPERS = r'''  /* NUVIO_STREAM_OUTPUT_CORRELATED_PLAYER_FALLBACK_V7 */
       try{delete stream.__nuvioCoreMediaProofV1}catch(_e){}
     }
     return stream;
+  }
+  function concreteStreamQuality(stream){
+    try{
+      if(!stream||typeof stream!=="object")return false;
+      var q=String(stream.quality||"").trim().toLowerCase();
+      if(/^(?:4320|2160|1440|1080i?|720|576|480|360|240)p$/.test(q)||q==="4k"||q==="8k")return true;
+      if(stream.qualityMeasured===true&&Number(stream.measuredHeight)>0)return true;
+      if(Array.isArray(stream.hlsMasterQualities)&&stream.hlsMasterQualities.length)return true;
+      if(String(stream.hlsMasterMaxResolution||"").trim()||String(stream.hlsMasterMaxQuality||"").trim())return true;
+      var w=Number(stream.width||stream.videoWidth||0),h=Number(stream.height||stream.videoHeight||stream.probeHeight||0);
+      if(h>=220)return true;
+      if(/\d{2,5}\s*[xX×]\s*\d{2,5}/.test(String(stream.resolution||stream.measuredResolution||stream.actualResolution||"")))return true;
+      return false;
+    }catch(_e){return false}
   }
 '''
 

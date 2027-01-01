@@ -145,8 +145,9 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
   function clean(v){return String(v==null?"":v).replace(/^\uFEFF/,"").replace(/^ï»¿/,"").trim()}
   function hlsHint(stream){
     if(!stream||typeof stream!=="object")return false;
-    var u=String(stream.url||"").toLowerCase(),t=String(stream.type||stream.format||"").toLowerCase();
-    return /\.m3u8(?:[?#]|$)/i.test(u)||u.indexOf("/hls/")>=0||u.indexOf("/hls2/")>=0||t==="hls"||t==="m3u8"||t.indexOf("mpegurl")>=0;
+    var raw=String(stream.url||""),u=raw.toLowerCase(),t=String(stream.type||stream.format||"").toLowerCase(),mt=String(stream.mimeType||stream.mime_type||"").toLowerCase();
+    try{u=decodeURIComponent(raw).toLowerCase()}catch(_e){}
+    return /\.m3u8(?:[?#]|$)/i.test(u)||u.indexOf("/hls/")>=0||u.indexOf("/hls2/")>=0||u.indexOf("/mhls")>=0||t==="hls"||t==="m3u8"||t.indexOf("mpegurl")>=0||mt.indexOf("mpegurl")>=0||mt.indexOf("m3u8")>=0;
   }
   function coreHlsProof(stream){
     var proof=stream&&stream.__nuvioCoreMediaProofV1;
@@ -274,7 +275,35 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     if(fragmented)return hasMp4Box(bytes)?{state:"valid",kind:"fmp4"}:{state:"invalid",reason:"fmp4_signature_missing"};
     return {state:"unknown",reason:"segment_container_unknown"};
   }
+  async function aesKeyProof(body,playlistUrl,stream,referer){
+    var lines=clean(body).match(/#EXT-X-KEY\s*:[^\n\r]*/gi)||[],checked=0;
+    for(var i=0;i<lines.length;i++){
+      var line=lines[i],mm=line.match(/METHOD\s*=\s*([^,\s]+)/i),method=clean(mm&&mm[1]).toUpperCase();
+      if(!method||method==="NONE")continue;
+      var um=line.match(/URI\s*=\s*"([^"]+)"|URI\s*=\s*'([^']+)'|URI\s*=\s*([^,\s]+)/i),raw=clean(um&&(um[1]||um[2]||um[3]));
+      if(!raw)return {state:"invalid",reason:"key_uri_missing"};
+      if(/^skd:/i.test(raw))return {state:"invalid",reason:"key_drm_unsupported"};
+      var keyUrl=absolute(raw,playlistUrl);if(!/^https?:\/\//i.test(keyUrl))return {state:"invalid",reason:"key_url_invalid"};
+      var controller=typeof AbortController!=="undefined"?new AbortController():null,timer=null,timeoutMs=Number(config.nativeProbeTimeoutMs||config.timeoutMs)||config.timeoutMs;
+      if(controller&&typeof setTimeout==="function")timer=setTimeout(function(){try{controller.abort()}catch(_e){}},timeoutMs);
+      try{
+        var response=await g.fetch(keyUrl,{method:"GET",redirect:"follow",headers:requestHeaders(stream,referer,"bytes=0-255"),signal:controller?controller.signal:void 0});
+        if(!response)return {state:"unknown",reason:"key_no_response"};
+        if(!response.ok)return {state:"invalid",reason:"key_http_"+response.status};
+        var ct=String(response.headers&&response.headers.get?response.headers.get("content-type")||"":"").toLowerCase();
+        var bytes=await responseBytes({response:response},256);
+        if(!bytes||!bytes.length)return {state:"invalid",reason:"key_empty"};
+        var txt="";try{txt=new TextDecoder("utf-8").decode(bytes.slice(0,64))}catch(_e){}
+        if(/text\/html|application\/(?:json|xml)/i.test(ct)||/^\s*(?:<!doctype|<html|\{|\[)/i.test(txt))return {state:"invalid",reason:"key_non_media_payload"};
+        checked++;
+      }catch(error){return {state:"unknown",reason:error&&error.name==="AbortError"?"key_timeout":"key_network_error"}}
+      finally{if(timer!==null&&typeof clearTimeout==="function")try{clearTimeout(timer)}catch(_e){}}
+    }
+    return checked?{state:"valid",reason:"aes_key_proved"}:{state:"none",reason:"no_key"};
+  }
   async function proveMediaPlaylist(body,playlistUrl,stream,referer){
+    var keyProof=await aesKeyProof(body,playlistUrl,stream,referer);
+    if(keyProof.state==="invalid")return keyProof;
     var encrypted=playlistEncrypted(body),init=mapUri(body,playlistUrl),targets=mediaUris(body,playlistUrl,2),initProof=null;
     if(init){
       var initResult=await fetchBounded(init,stream,referer,4096,config.nativeProbeTimeoutMs||config.timeoutMs);
@@ -373,7 +402,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
       var tiny=shortMediaDuration(body);return tiny?null:stripCoreHlsProofBody(stream);
     }
     if(kind==="master"){
-      var facts=config.inspectMasterFacts?masterFacts(body):null;
+      var facts=config.inspectMasterFacts?masterFacts(body,root.url||String(stream.url||"")):null;
       return stripCoreHlsProofBody(facts?enrichMasterFacts(stream,facts,body,root.url||String(stream.url||"")):stream);
     }
     return stripCoreHlsProofBody(stream);
@@ -428,7 +457,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     });
     return out.slice(0,config.maxChildren);
   }
-  function masterQuality(height){var h=Number(height||0);if(h>=4000)return"4320p";if(h>=2000)return"2160p";if(h>=1350)return"1440p";if(h>=900)return"1080p";if(h>=650)return"720p";if(h>=550)return"576p";if(h>=450)return"480p";if(h>=300)return"360p";return""}
+  function masterQuality(height,width){var h=Number(height||0),w=Number(width||0);if(h>=4000||w>=7600)return"4320p";if(h>=2000||w>=3600)return"2160p";if(h>=1350)return"1440p";if(h>=900||w>=1800)return"1080p";if(h>=650||w>=1150)return"720p";if(h>=550)return"576p";if(h>=450||w>=800)return"480p";if(h>=330||w>=600)return"360p";if(h>=220||w>=400)return"240p";return""}
   function hlsAttr(line,name){var key=String(name||""),q=new RegExp("(?:^|[:,])\\s*"+key+"\\s*=\\s*\\\"([^\\\"]*)\\\"","i").exec(String(line||""));if(q)return clean(q[1]);var b=new RegExp("(?:^|[:,])\\s*"+key+"\\s*=\\s*([^,\\s]+)","i").exec(String(line||""));return clean(b&&b[1])}
   function hlsLang(value){var raw=clean(value).toLowerCase().replace(/_/g,"-"),first=raw.split("-")[0],a={eng:"en",english:"en",fra:"fr",fre:"fr",french:"fr",hin:"hi",hindi:"hi",jpn:"ja",japanese:"ja",tam:"ta",tamil:"ta",tel:"te",telugu:"te",ben:"bn",bengali:"bn",mal:"ml",malayalam:"ml",kan:"kn",kannada:"kn",pan:"pa",punjabi:"pa",guj:"gu",gujarati:"gu",mar:"mr",marathi:"mr",urd:"ur",urdu:"ur",kor:"ko",korean:"ko",spa:"es",spanish:"es",deu:"de",ger:"de",german:"de",ita:"it",italian:"it",por:"pt",portuguese:"pt",ara:"ar",arabic:"ar",tur:"tr",turkish:"tr",rus:"ru",russian:"ru",zho:"zh",chi:"zh",chinese:"zh",bul:"bg",bulgarian:"bg",fin:"fi",finnish:"fi",ell:"el",gre:"el",greek:"el",hun:"hu",hungarian:"hu",ind:"id",indonesian:"id",fas:"fa",per:"fa",persian:"fa",heb:"he",hebrew:"he",kur:"ku",kurdish:"ku",uzb:"uz",uzbek:"uz",pol:"pl",polish:"pl",ron:"ro",rum:"ro",romanian:"ro",slk:"sk",slo:"sk",slovak:"sk",swe:"sv",swedish:"sv",ces:"cs",cze:"cs",czech:"cs",vie:"vi",vietnamese:"vi"};if(a[raw])return a[raw];if(a[first])return a[first];return /^[a-z]{2,3}$/.test(first)?first:""}
   function codecFacts(value){var parts=clean(value).split(",").map(function(v){return clean(v).toLowerCase()}).filter(Boolean),video="",audio="",hdr="";for(var i=0;i<parts.length;i++){var p=parts[i];if(/^(?:dvhe|dvh1)/.test(p)){video="HEVC";hdr="Dolby Vision"}else if(!video&&/^(?:hvc1|hev1)/.test(p))video="HEVC";else if(!video&&/^(?:avc1|avc3)/.test(p))video="AVC";else if(!video&&/^av01/.test(p))video="AV1";else if(!video&&/^vp09/.test(p))video="VP9";if(!audio&&/^mp4a/.test(p))audio="AAC";else if(!audio&&/^ec-3/.test(p))audio="E-AC3";else if(!audio&&/^ac-3/.test(p))audio="AC3";else if(!audio&&/^opus/.test(p))audio="Opus";else if(!audio&&/^flac/.test(p))audio="FLAC";else if(!audio&&/^alac/.test(p))audio="ALAC"}return{video:video,audio:audio,hdr:hdr}}
@@ -471,7 +500,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     if(!sawMedia)return "";
     out.push(chosenLine);
     out.push(chosenUri);
-    return "data:application/vnd.apple.mpegurl;charset=utf-8,"+encodeURIComponent(out.join("\n"));
+    /* Nuvio TV only detects HLS on http(s) URLs. Split variant rows keep the absolute child playlist URL instead of a data: URI. */
+    return "";
   }
   function masterFacts(body,baseUrl){
     var lines=clean(body).split(/\r?\n/),variants=[],audioTracks=[],subtitleTracks=[],audioGroups={},subtitleGroups={},audioSeen={},subSeen={};
@@ -498,24 +528,25 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
       }
     }
     var best={width:0,height:0,bandwidth:0,codecs:"",frameRate:"",videoRange:""};
-    variants.forEach(function(v){if(v.height>best.height||(v.height===best.height&&v.bandwidth>best.bandwidth))best=v});
+    variants.forEach(function(v){var vq=parseInt(masterQuality(v.height,v.width),10)||0,bq=parseInt(masterQuality(best.height,best.width),10)||0;if(vq>bq||(vq===bq&&v.bandwidth>best.bandwidth))best=v});
     function uniq(values){var seen={},out=[];values.forEach(function(v){v=clean(v);if(v&&!seen[v]){seen[v]=1;out.push(v)}});return out}
     function trackKey(rows){return (rows||[]).map(function(t){return clean(t.language)+"|"+clean(t.channels)}).sort().join(",")}
     function groupRows(map,id){return clean(id)&&Array.isArray(map[clean(id)])?map[clean(id)]:[]}
-    var resolutions=uniq(variants.map(function(v){return v.width&&v.height?v.width+"x"+v.height:""})),qualities=uniq(variants.map(function(v){return masterQuality(v.height)}));
+    var resolutions=uniq(variants.map(function(v){return v.width&&v.height?v.width+"x"+v.height:""})),qualities=uniq(variants.map(function(v){return masterQuality(v.height,v.width)}));
+    var externalAudio=variants.some(function(v){return groupRows(audioGroups,v.audioGroup).some(function(t){return !!t.uri})});
     var fixedResolution=resolutions.length===1,variantAudioKeys=variants.map(function(v){return trackKey(groupRows(audioGroups,v.audioGroup))}),variantSubtitleKeys=variants.map(function(v){return trackKey(groupRows(subtitleGroups,v.subtitleGroup))});
     var stableAudio=variantAudioKeys.length>0&&variantAudioKeys.every(function(v){return v===variantAudioKeys[0]})&&!!variantAudioKeys[0],stableSubs=variantSubtitleKeys.length>0&&variantSubtitleKeys.every(function(v){return v===variantSubtitleKeys[0]})&&!!variantSubtitleKeys[0];
     var stableAudioTracks=stableAudio?groupRows(audioGroups,variants[0].audioGroup):[],stableSubtitleTracks=stableSubs?groupRows(subtitleGroups,variants[0].subtitleGroup):[];
     var videoCodecs=uniq(variants.map(function(v){return codecFacts(v.codecs).video})),audioCodecs=uniq(variants.map(function(v){return codecFacts(v.codecs).audio})),hdrValues=uniq(variants.map(function(v){var c=codecFacts(v.codecs);return c.hdr||rangeLabel(v.videoRange)})),frameRates=uniq(variants.map(function(v){return frameLabel(v.frameRate)}));
-    var matrix=variants.map(function(v){return{url:v.url,quality:masterQuality(v.height),resolution:v.width&&v.height?v.width+"x"+v.height:"",width:v.width,height:v.height,bandwidth:v.bandwidth,audioGroup:clean(v.audioGroup),audioLanguages:groupRows(audioGroups,v.audioGroup).map(function(t){return t.language}),subtitleGroup:clean(v.subtitleGroup),subtitleLanguages:groupRows(subtitleGroups,v.subtitleGroup).map(function(t){return t.language})}});
+    var matrix=variants.map(function(v){return{url:v.url,quality:masterQuality(v.height,v.width),resolution:v.width&&v.height?v.width+"x"+v.height:"",width:v.width,height:v.height,bandwidth:v.bandwidth,audioGroup:clean(v.audioGroup),audioLanguages:groupRows(audioGroups,v.audioGroup).map(function(t){return t.language}),subtitleGroup:clean(v.subtitleGroup),subtitleLanguages:groupRows(subtitleGroups,v.subtitleGroup).map(function(t){return t.language})}});
     var channelValues=stableAudioTracks.map(function(t){return t.channels}).filter(Boolean),audioChannels=channelValues.length&&channelValues.every(function(v){return v===channelValues[0]})?channelValues[0]:"";
-    return{variantCount:variants.length,adaptiveResolution:resolutions.length>1,qualities:qualities,resolutions:resolutions,maxWidth:best.width,maxHeight:best.height,maxResolution:best.width&&best.height?best.width+"x"+best.height:"",maxQuality:masterQuality(best.height),maxBandwidth:best.bandwidth,fixedWidth:fixedResolution?best.width:0,fixedHeight:fixedResolution?best.height:0,fixedResolution:fixedResolution&&best.width&&best.height?best.width+"x"+best.height:"",fixedQuality:fixedResolution?masterQuality(best.height):"",bitrate:variants.length===1?bandwidthLabel(best.bandwidth):"",codec:videoCodecs.length===1?videoCodecs[0]:"",audioCodec:audioCodecs.length===1?audioCodecs[0]:"",frameRate:frameRates.length===1?frameRates[0]:"",hdr:hdrValues.length===1?hdrValues[0]:"",audioChannels:audioChannels,audioTracks:stableAudioTracks,subtitleTracks:stableSubtitleTracks,allAudioTracks:audioTracks,allSubtitleTracks:subtitleTracks,variantMatrix:matrix,rawCodecs:best.codecs};
+    return{variantCount:variants.length,adaptiveResolution:resolutions.length>1,qualities:qualities,resolutions:resolutions,maxWidth:best.width,maxHeight:best.height,maxResolution:best.width&&best.height?best.width+"x"+best.height:"",maxQuality:masterQuality(best.height,best.width),maxBandwidth:best.bandwidth,fixedWidth:fixedResolution?best.width:0,fixedHeight:fixedResolution?best.height:0,fixedResolution:fixedResolution&&best.width&&best.height?best.width+"x"+best.height:"",fixedQuality:fixedResolution?masterQuality(best.height,best.width):"",externalAudio:externalAudio,bitrate:variants.length===1?bandwidthLabel(best.bandwidth):"",codec:videoCodecs.length===1?videoCodecs[0]:"",audioCodec:audioCodecs.length===1?audioCodecs[0]:"",frameRate:frameRates.length===1?frameRates[0]:"",hdr:hdrValues.length===1?hdrValues[0]:"",audioChannels:audioChannels,audioTracks:stableAudioTracks,subtitleTracks:stableSubtitleTracks,allAudioTracks:audioTracks,allSubtitleTracks:subtitleTracks,variantMatrix:matrix,rawCodecs:best.codecs};
   }
   function weakFact(value){return !clean(value)||/^(?:unknown|inconnu(?:e)?|n\/?a|none|null|undefined|auto|-+)$/i.test(clean(value))}
   function enrichMasterFacts(stream,facts,masterBody,masterBaseUrl){
     if(!stream||!facts)return stream;
     var row=Object.assign({},stream),tracks=Array.isArray(facts.audioTracks)?facts.audioTracks:[],allTracks=Array.isArray(facts.allAudioTracks)?facts.allAudioTracks:[],subs=Array.isArray(facts.allSubtitleTracks)?facts.allSubtitleTracks:[];
-    row.hlsMasterVariantCount=Number(facts.variantCount)||0;row.hlsMasterQualities=Array.isArray(facts.qualities)?facts.qualities:[];row.hlsMasterResolutions=Array.isArray(facts.resolutions)?facts.resolutions:[];
+    row.hlsMasterVariantCount=Number(facts.variantCount)||0;row.hlsMasterQualities=Array.isArray(facts.qualities)?facts.qualities:[];row.hlsMasterResolutions=Array.isArray(facts.resolutions)?facts.resolutions:[];row.hlsMasterExternalAudio=facts.externalAudio===true;
     var variantMatrix=Array.isArray(facts.variantMatrix)?facts.variantMatrix:[];
     row.hlsMasterVariantMatrix=variantMatrix.map(function(entry,index){
       var copy=Object.assign({},entry||{});

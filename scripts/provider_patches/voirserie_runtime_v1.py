@@ -22,9 +22,20 @@ function args(a){
  return {id:raw,type:t==="movie"?"movie":"tv",season:Number((o&&o.season)!=null?o.season:a[2])||0,episode:Number((o&&o.episode)!=null?o.episode:a[3])||0,title:s(md.title||md.name||"VoirSerie"),originalTitle:s(md.original_title||md.original_name||""),year:date.slice(0,4)};
 }
 function headers(extra){var h={"Accept":"text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8","Accept-Language":"fr-FR,fr;q=0.9,en;q=0.8","Origin":c.base,"Referer":c.base+"/","User-Agent":c.userAgent};if(extra)for(var k in extra)h[k]=extra[k];return h}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function fetchRetry(url,opts){
+ for(var attempt=0;attempt<3;attempt++){
+  try{
+   var r=await g.fetch(url,opts);
+   if(r&&(r.ok||(r.status!==429&&r.status!==408&&r.status<500)))return r;
+  }catch(_e){}
+  if(attempt<2){try{await wait(attempt===0?1200:2500)}catch(_e){}}
+ }
+ return null
+}
 async function search(term,q){
  try{
-  var r=await g.fetch(c.base+"/search-route",{method:"POST",headers:headers({"Content-Type":"application/json"}),body:JSON.stringify({host:c.host,locale:"fr",searchTerm:term})});
+  var r=await fetchRetry(c.base+"/search-route",{method:"POST",headers:headers({"Content-Type":"application/json"}),body:JSON.stringify({host:c.host,locale:"fr",searchTerm:term})});
   if(!r||!r.ok)return null;
   var j=await r.json();var list=j&&Array.isArray(j.data)?j.data:[];
   var want=q.type==="movie"?"movie":"serie",alt=q.type==="movie"?"serie":"movie";
@@ -36,7 +47,7 @@ async function one(term,q){
  try{
   var hit=await search(term,q);if(!hit||!hit.slug)return [];
   var pageUrl=c.base+"/films/"+encodeURIComponent(hit.slug);
-  var r=await g.fetch(pageUrl,{headers:headers()});if(!r||!r.ok)return [];
+  var r=await fetchRetry(pageUrl,{headers:headers()});if(!r||!r.ok)return [];
   var html=await r.text(),m=html.match(/<video[^>]+src=["']([^"']+)["']/i);if(!m)return [];
   var url=decode(m[1]);if(!/^https:\/\/voirserie\.shop\/vod-movie\//i.test(url))return [];
   return [{name:"VoirSerie - 1080p",title:q.title+(q.year?" ("+q.year+")":""),url:url,quality:"1080p",language:"VF",headers:{"Referer":pageUrl,"Origin":c.base,"User-Agent":c.playbackUserAgent},provider:"voirserie"}];

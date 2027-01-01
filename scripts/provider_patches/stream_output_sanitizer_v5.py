@@ -248,23 +248,38 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
   }
   /* NUVIO_STREAM_QUALITY_RECOVERY_V2 */
   function meaningfulQuality(value){return !/^(?:|unknown|inconnue?|n\/?a|null|undefined|none|-+)$/i.test(String(value==null?"":value).trim())}
-  function qualityFromHeight(height){var h=Number(height||0);if(h>=2000)return"2160p";if(h>=1350)return"1440p";if(h>=900)return"1080p";if(h>=650)return"720p";if(h>=450)return"480p";if(h>=300)return"360p";return""}
+  function qualityFromHeight(height,width){var h=Number(height||0),w=Number(width||0);if(h>=4000||w>=7600)return"4320p";if(h>=2000||w>=3600)return"2160p";if(h>=1350)return"1440p";if(h>=900||w>=1800)return"1080p";if(h>=650||w>=1150)return"720p";if(h>=550)return"576p";if(h>=450||w>=800)return"480p";if(h>=330||w>=600)return"360p";if(h>=220||w>=400)return"240p";return""}
   /* MEDIA_HEIGHT_PLACEHOLDER */
   function hlsResolutions(text){
     var out={},arr=[],re=/RESOLUTION\s*=\s*(\d{2,5})\s*[xX]\s*(\d{2,5})/gi,m;
     while((m=re.exec(String(text||"")))!==null){var h=Number(m[2])||0;if(h&&!out[h]){out[h]=1;arr.push(h)}}
     return arr;
   }
+  function hlsDimensions(text){
+    var out=[],seen={},re=/RESOLUTION\s*=\s*(\d{2,5})\s*[xX]\s*(\d{2,5})/gi,m;
+    while((m=re.exec(String(text||"")))!==null){var w=Number(m[1])||0,h=Number(m[2])||0,key=w+"x"+h;if(h&&!seen[key]){seen[key]=1;out.push({width:w,height:h})}}
+    return out;
+  }
+  function dashDimensions(text){
+    var best=null,re=/<Representation\b[^>]*>/gi,m;
+    while((m=re.exec(String(text||"")))!==null){
+      var tag=m[0],w=/\bwidth\s*=\s*["']?(\d{2,5})/i.exec(tag),h=/\bheight\s*=\s*["']?(\d{2,5})/i.exec(tag);
+      var ww=w?Number(w[1])||0:0,hh=h?Number(h[1])||0:0;if(hh<=0)continue;
+      var q=qualityFromHeight(hh,ww),rank=parseInt(q,10)||0,brank=best?parseInt(best.q,10)||0:-1;
+      if(!best||rank>brank)best={width:ww,height:hh,q:q};
+    }
+    return best;
+  }
   function qualityFromHls(text,url){
-    var hs=hlsResolutions(text);
+    var hs=hlsDimensions(text);
     if(hs.length>1)return"Adaptive";
-    if(hs.length===1)return qualityFromHeight(hs[0]);
+    if(hs.length===1)return qualityFromHeight(hs[0].height,hs[0].width);
     if(/#EXT-X-STREAM-INF\s*:/i.test(String(text||"")))return"Adaptive";
     return"";
   }
   function recoverQuality(stream,text,url){
     if(!stream||typeof stream!=="object")return;
-    var hs=hlsResolutions(text),q=qualityFromHls(text,url);
+    var hs=hlsDimensions(text),q=qualityFromHls(text,url);
     if(hs.length>1||q==="Adaptive"){stream.quality="Adaptive";stream.adaptive=true;stream.qualityMeasured=true;return}
     if(q){stream.quality=q;return}
     if(!meaningfulQuality(stream.quality))try{delete stream.quality}catch(_e){}
@@ -318,11 +333,11 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
     var lines=String(text||"").split(/\r?\n/),out=[],pending=null;
     for(var i=0;i<lines.length;i++){
       var line=String(lines[i]||"").trim();
-      if(/^#EXT-X-STREAM-INF\s*:/i.test(line)){var m=/RESOLUTION\s*=\s*(\d{2,5})\s*[xX]\s*(\d{2,5})/i.exec(line);pending={height:m?Number(m[2])||0:0};continue}
+      if(/^#EXT-X-STREAM-INF\s*:/i.test(line)){var m=/RESOLUTION\s*=\s*(\d{2,5})\s*[xX]\s*(\d{2,5})/i.exec(line),bm=/AVERAGE-BANDWIDTH\s*=\s*(\d+)/i.exec(line)||/BANDWIDTH\s*=\s*(\d+)/i.exec(line);pending={width:m?Number(m[1])||0:0,height:m?Number(m[2])||0:0,bandwidth:bm?Number(bm[1])||0:0};continue}
       if(!line||line.charAt(0)==="#"||!pending)continue;
-      out.push({url:absoluteMediaUri(line,baseUrl),height:pending.height});pending=null;
+      out.push({url:absoluteMediaUri(line,baseUrl),width:pending.width,height:pending.height,bandwidth:pending.bandwidth});pending=null;
     }
-    out.sort(function(a,b){return (b.height-a.height)||0});return out;
+    out.sort(function(a,b){var aq=parseInt(qualityFromHeight(a.height,a.width),10)||0,bq=parseInt(qualityFromHeight(b.height,b.width),10)||0;return (bq-aq)||((b.bandwidth||0)-(a.bandwidth||0))});return out;
   }
   function shortPlaylistPlaceholder(text){
     var value=String(text||"").replace(/^[\s\uFEFF]+/,"");
@@ -337,28 +352,91 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
     if(/#EXT-X-(?:PROGRAM-DATE-TIME|SERVER-CONTROL|PART|SKIP)\s*:/i.test(value))return false;
     return durations.length<=3&&total>0&&total<Math.min(minimum,30);
   }
+  async function hlsKeyProof(text,baseUrl,headers){
+    var lines=String(text||"").match(/#EXT-X-KEY\s*:[^\r\n]*/gi)||[],proved=0;
+    for(var i=0;i<lines.length;i++){
+      var line=lines[i],mm=line.match(/METHOD\s*=\s*([^,\s]+)/i),method=String(mm&&mm[1]||"").trim().toUpperCase();
+      if(!method||method==="NONE")continue;
+      var um=line.match(/URI\s*=\s*"([^"]+)"|URI\s*=\s*'([^']+)'|URI\s*=\s*([^,\s]+)/i),raw=String(um&&(um[1]||um[2]||um[3])||"").trim();
+      if(!raw||/^skd:/i.test(raw))return"invalid";
+      var keyUrl=absoluteMediaUri(raw,baseUrl);if(!/^https?:\/\//i.test(keyUrl))return"invalid";
+      if(typeof g.fetch!=="function")return"unknown";
+      var controller=typeof AbortController!=="undefined"?new AbortController():null,timer=controller?setTimeout(function(){try{controller.abort()}catch(_e){}},3000):null;
+      try{
+        var keyHeaders=Object.assign({},headers||{});keyHeaders.Range="bytes=0-255";
+        var response=await g.fetch(keyUrl,{method:"GET",headers:keyHeaders,redirect:"follow",signal:controller?controller.signal:void 0});
+        if(!response)return"unknown";
+        if(!response.ok)return"invalid";
+        var ct=String(response.headers&&response.headers.get?response.headers.get("content-type")||"":"").toLowerCase();
+        if(/text\/html|application\/(?:json|xml)/i.test(ct))return"invalid";
+        var bytes=null;
+        if(typeof response.arrayBuffer==="function")bytes=new Uint8Array(await response.arrayBuffer());
+        else if(typeof response.text==="function")bytes=new TextEncoder().encode(String(await response.text()||""));
+        if(!bytes||!bytes.length)return"invalid";
+        var head="";try{head=new TextDecoder("utf-8").decode(bytes.slice(0,48))}catch(_e){}
+        if(/^\s*(?:<!doctype|<html|\{|\[)/i.test(head))return"invalid";
+        proved++;
+      }catch(_e){return"unknown"}
+      finally{if(timer)clearTimeout(timer);try{if(controller)controller.abort()}catch(_e){}}
+    }
+    return proved?"valid":"none";
+  }
   async function measureMediaPlaylist(stream,text,baseUrl,headers){
     if(shortPlaylistPlaceholder(text))return false;
+    var keyState=await hlsKeyProof(text,baseUrl,headers);if(keyState==="invalid")return false;
     if(!/#EXTINF\s*:|#EXT-X-PART\s*:|#EXT-X-MAP\s*:/i.test(String(text||"")))return true;
-    var segment=firstHlsSegment(text,baseUrl);if(!segment)return true;
-    var got=await fetchWithBudget(segment,headers,65536,false,3500);if(!got)return true;
-    if(!got.bytes||!got.bytes.length){if(/^image\//i.test(String(got.contentType||"")))return false;return true}
-    var dim=probeMediaDimensions(got.bytes);
-    if(dim.image&&!dim.video)return false;
-    if(dim.video||dim.ts||Number(dim.height)>0||Number(dim.width)>0){
-      if(Number(dim.height)>0){
-        stream.height=Number(dim.height);stream.measuredHeight=Number(dim.height);
-        if(Number(dim.width)>0)stream.resolution=Number(dim.width)+"x"+Number(dim.height);
+    var dim={width:0,height:0},sawImage=false;
+    function applyDim(d){
+      if(!d)return false;
+      if(d.image&&!d.video){sawImage=true;return false}
+      if(Number(d.height)>0){
+        dim=d;stream.height=Number(d.height);stream.measuredHeight=Number(d.height);
+        if(Number(d.width)>0){stream.width=Number(d.width);stream.measuredWidth=Number(d.width);stream.resolution=Number(d.width)+"x"+Number(d.height)}
         stream.qualityMeasured=true;
-        if(!stream.adaptive){var mq=qualityFromHeight(Number(dim.height));if(mq)stream.quality=mq}
+        if(!stream.adaptive){var mq=qualityFromHeight(Number(d.height),Number(d.width));if(mq)stream.quality=mq}
+        return true;
+      }
+      return false;
+    }
+    var mapRe=/#EXT-X-MAP\s*:[^\r\n]*/gi,mapLine,initUrl="";
+    while((mapLine=mapRe.exec(String(text||"")))!==null){
+      var um=mapLine[0].match(/URI\s*=\s*"([^"]+)"|URI\s*=\s*'([^']+)'|URI\s*=\s*([^,\s]+)/i);
+      if(um&&(um[1]||um[2]||um[3])){initUrl=absoluteMediaUri(um[1]||um[2]||um[3],baseUrl);break}
+    }
+    if(initUrl){
+      var initGot=await fetchWithBudget(initUrl,headers,65536,false,3500);
+      if(initGot&&initGot.bytes&&initGot.bytes.length)applyDim(probeMediaDimensions(initGot.bytes));
+    }
+    if(!(Number(dim.height)>0)){
+      var segment=firstHlsSegment(text,baseUrl);
+      if(segment){
+        var got=await fetchWithBudget(segment,headers,65536,false,3500);
+        if(got){
+          if(!got.bytes||!got.bytes.length){if(/^image\//i.test(String(got.contentType||"")))sawImage=true}
+          else applyDim(probeMediaDimensions(got.bytes));
+        }
       }
     }
+    if(Number(dim.height)>0)return true;
+    if(sawImage)return false;
     return true;
   }
   async function measureHlsPlaylist(stream,text,baseUrl,headers){
-    var hs=hlsResolutions(text),audioGroup=/^#EXT-X-MEDIA\s*:[^\n]*TYPE\s*=\s*AUDIO/im.test(String(text||"")),adaptive=hs.length>1||audioGroup;
-    var variants=hlsVariants(text,baseUrl);
+    var variants=hlsVariants(text,baseUrl),externalAudio=false,mediaRe=/#EXT-X-MEDIA\s*:[^\r\n]*/gi,mediaLine;
+    while((mediaLine=mediaRe.exec(String(text||"")))!==null){if(/\bTYPE\s*=\s*["']?AUDIO["']?(?:\s*,|$)/i.test(mediaLine[0])&&/\bURI\s*=\s*["'][^"']+/i.test(mediaLine[0]))externalAudio=true}
+    var audioGroup=/^#EXT-X-MEDIA\s*:[^\n]*TYPE\s*=\s*AUDIO/im.test(String(text||"")),adaptive=variants.length>1||audioGroup;
     if(variants.length){
+      var resolutions=[],qualities=[],matrix=[],best=null,seenQ={},seenR={};
+      for(var vi=0;vi<variants.length;vi++){
+        var v=variants[vi];if(!v||!v.url)continue;
+        var vq=qualityFromHeight(v.height,v.width),vres=v.width&&v.height?v.width+"x"+v.height:"",vrank=parseInt(vq,10)||0,brank=best?parseInt(best.q,10)||0:-1;
+        if(vq&&!seenQ[vq]){seenQ[vq]=1;qualities.push(vq)}
+        if(vres&&!seenR[vres]){seenR[vres]=1;resolutions.push(vres)}
+        matrix.push({url:v.url,quality:vq,resolution:vres,width:v.width||0,height:v.height||0,bandwidth:v.bandwidth||0});
+        if(!best||vrank>brank||(vrank===brank&&(v.bandwidth||0)>(best.bandwidth||0)))best={q:vq,res:vres,width:v.width||0,height:v.height||0,bandwidth:v.bandwidth||0};
+      }
+      stream.hlsMasterVariantCount=variants.length;stream.hlsMasterQualities=qualities;stream.hlsMasterResolutions=resolutions;stream.hlsMasterVariantMatrix=matrix;stream.hlsMasterExternalAudio=externalAudio;
+      if(best){if(best.q)stream.hlsMasterMaxQuality=best.q;if(best.res)stream.hlsMasterMaxResolution=best.res;if(best.bandwidth)stream.hlsMasterMaxBandwidth=best.bandwidth}
       stream.adaptive=adaptive;
       if(adaptive){stream.quality="Adaptive";stream.qualityMeasured=true}
       var chosen=variants[0];if(!chosen||!chosen.url)return true;
@@ -368,7 +446,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
       if(subOk===false)return false;
       if(adaptive){stream.quality="Adaptive";stream.adaptive=true;stream.qualityMeasured=true}
       else{
-        var q=Number(stream.measuredHeight)>0?qualityFromHeight(stream.measuredHeight):qualityFromHeight(chosen.height);
+        var q=Number(stream.measuredHeight)>0?qualityFromHeight(stream.measuredHeight,stream.measuredWidth||(best&&best.width)):qualityFromHeight(chosen.height,chosen.width);
         if(q){stream.quality=q;stream.qualityMeasured=Number(stream.measuredHeight)>0}
       }
       return true;
@@ -464,6 +542,26 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
       }
 '''
     patched = _replace_once(patched, direct_anchor, direct_probe + direct_anchor, "direct media height measurement")
+
+    old_dash = r'''      if(/(?:\.mpd)(?:[?#]|$)/i.test(url)||/(?:\.mpd)(?:[?#]|$)/i.test(finalUrl)||/application\/dash\+xml/.test(contentType)||/^\s*(?:<\?xml[\s\S]{0,300})?<MPD[\s>]/i.test(text)){
+        if(!validDash(text))return false;
+        markDirect(stream,finalUrl);
+        return true;
+      }
+'''
+    new_dash = r'''      if(/(?:\.mpd)(?:[?#]|$)/i.test(url)||/(?:\.mpd)(?:[?#]|$)/i.test(finalUrl)||/application\/dash\+xml/.test(contentType)||/^\s*(?:<\?xml[\s\S]{0,300})?<MPD[\s>]/i.test(text)){
+        if(!validDash(text))return false;
+        var dashQ=dashDimensions(text);
+        if(dashQ&&Number(dashQ.height)>0){
+          stream.height=Number(dashQ.height);stream.measuredHeight=Number(dashQ.height);stream.qualityMeasured=true;
+          if(Number(dashQ.width)>0){stream.width=Number(dashQ.width);stream.measuredWidth=Number(dashQ.width);stream.resolution=Number(dashQ.width)+"x"+Number(dashQ.height)}
+          var dq=qualityFromHeight(Number(dashQ.height),Number(dashQ.width));if(dq)stream.quality=dq;
+        }
+        markDirect(stream,finalUrl);
+        return true;
+      }
+'''
+    patched = _replace_once(patched, old_dash, new_dash, "DASH representation quality")
 
     old_text_reject = r'''      if(/(?:text\/html|application\/json|text\/plain)/.test(contentType)||/^\s*(?:<!doctype|<html|<body|\{|\[)/i.test(text))return false;
 '''
