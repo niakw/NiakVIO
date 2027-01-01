@@ -6,7 +6,9 @@ TMDB id (plus S/E for episodic lanes) -> GET scrapper.rivestream.app/api/provide
 HLS targets. Sources wrapped by the site's `cors.corsflix.net/m3u8?url=` proxy
 are unwrapped to their direct target URL, keeping only the bounded playback
 headers declared by the wrapper. Placeholder URLs are skipped before fetch and
-manifest verifications run concurrently. Stream labels include the catalogue
+manifest verifications run concurrently. Manifests whose EXTINF durations
+contradict EXT-X-TARGETDURATION (for example the lazurs.cfd 45:00 placeholder
+made of 8 s segments plus one 2396 s segment) are rejected as placeholders. Stream labels include the catalogue
 title (+ year or S/E) so Core identity guards can correlate them instead of
 dropping brand-only labels. The mirror batch and the number of verified
 candidates are bounded so series with many mirror rows stay inside the worker
@@ -66,8 +68,12 @@ function unwrap(raw){var u=s(raw);if(!/^https?:\/\//i.test(u))return null;
  }catch(_e){return null}}
 function placeholderHls(text,url){var value=s(text).replace(/^[\s\uFEFF]+/,"");if(!/^#EXTM3U/i.test(value))return false;
  if(/\/(?:bumper|promo|placeholder|offline)(?:[._-][a-z0-9-]+)?\.(?:m3u8?|mp4)(?:[?#]|$)/i.test(s(url)))return true;
- var re=/#EXTINF\s*:\s*([0-9]+(?:\.[0-9]+)?)/gi,m,total=0,count=0;while((m=re.exec(value))!==null){var n=Number(m[1]);if(Number.isFinite(n)&&n>0){total+=n;count++}}
- if(!count)return false;var finite=/#EXT-X-ENDLIST(?:\s|$)/i.test(value)||/#EXT-X-PLAYLIST-TYPE\s*:\s*VOD\b/i.test(value);
+ var re=/#EXTINF\s*:\s*([0-9]+(?:\.[0-9]+)?)/gi,m,total=0,count=0,longest=0;while((m=re.exec(value))!==null){var n=Number(m[1]);if(Number.isFinite(n)&&n>0){total+=n;count++;if(n>longest)longest=n}}
+ if(!count)return false;
+ /* Segment durations must stay coherent with EXT-X-TARGETDURATION. The lazurs.cfd 45:00 placeholder hides 38 x 8 s segments plus a single 2396 s segment (total 2700 s) under TARGETDURATION:8. */
+ var target=Number((/#EXT-X-TARGETDURATION\s*:\s*(\d+)/i.exec(value)||[])[1])||0;
+ if(count>=2&&longest>Math.max(120,target>0?target*4:120)&&(target>0||longest>=total*0.5))return true;
+ var finite=/#EXT-X-ENDLIST(?:\s|$)/i.test(value)||/#EXT-X-PLAYLIST-TYPE\s*:\s*VOD\b/i.test(value);
  if(finite)return total<60;if(/#EXT-X-(?:PROGRAM-DATE-TIME|SERVER-CONTROL|PART|SKIP)\s*:/i.test(value))return false;return count<=3&&total<30}
 function placeholderUrl(url){return /\/(?:bumper|promo|placeholder|offline)(?:[._-][a-z0-9-]+)?\.(?:m3u8?|mp4)(?:[?#]|$)/i.test(s(url))}
 async function verify(url,hdrs){var r=await get(url,hdrs,Math.min(Number(c.timeout)||8000,8000));if(!r||!r.ok||!r.text)return false;
@@ -175,7 +181,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,
             "streamLabels": "catalogue title (+year/SxE) | brand | mirror",
-            "verification": "concurrent #EXTM3U manifest checks; placeholder URLs skipped before fetch",
+            "verification": "concurrent #EXTM3U manifest checks; placeholder URLs skipped before fetch; manifests with segments incoherent with EXT-X-TARGETDURATION (e.g. 45:00 placeholder with a 2396 s segment) are rejected",
             "candidateCap": "maxCandidates (default 5) bounds verified rows for series fetch budgets",
         },
     )
