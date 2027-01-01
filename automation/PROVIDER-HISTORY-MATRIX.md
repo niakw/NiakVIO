@@ -1,6 +1,6 @@
 # Provider history & live classification — 66 current / historical archive
 
-- Current manifest: **5.21.252**, providers: **66**.
+- Current manifest: **5.21.255**, providers: **66**.
 - Historical snapshots are compared without cross-version fallback: **5.21.0 → 5.21.16 → 5.21.36 → current**.
 - State legend: **🟢 positive**, **🟡 partial/degraded**, **🟠 LEARN debt**, **🔴 explicit failure**, **⚪ unknown/inconclusive**.
 - A version/hash is not treated as green unless that exact snapshot has matching evidence.
@@ -41,12 +41,12 @@
 | boredflix | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.89 / `0852da4b0b2e8388` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | castle | movie, tv | catalogue-json-html-detail | 🟢 healthy · 2.0.35 / `defbe2701a5eb904` | 🔴 unavailable · 2.0.65 / `e588cade899cccbf` | 🟢 verified · 2.0.79 / `f9f1396b0939f955` | 🟢 field-verified · 2.0.212 / `74fcfccf6e054d25` | 9 | movie:✓ tv:✓ | field movie:✓ Interstellar; tv:✓ House of the Dragon S1E1 | **PROTECT** | Immutable live baseline; A/B required before replacement. |
 | cinegram | movie | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.89 / `d687413fc26871f4` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| cinemabz | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.88 / `73dd462206e7b40c` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
+| cinemabz | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.90 / `5576ebbfe5d173f9` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | corsflix | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.91 / `36fe7ac7b3c62d60` | 8 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | documentary-area | movie | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.91 / `76c8030d4aa00e60` | 8 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | emnexmovies | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.88 / `ce8e4aa5663a4050` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | fawesome | movie, tv | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.16 / `521b9716f4615d55` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| fexini | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.14 / `54db6d137fbd8d98` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
+| fexini | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.15 / `353586ef103eeb94` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | flixhq | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.91 / `2ff93def43d81a63` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | frembed | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.15 / `5490121fa52ca4ee` | 7 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | french-anime | anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.17 / `32570b7b06640089` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
@@ -79,8 +79,8 @@
 | pstream | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.89 / `f655bca4175c7433` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | purstream ⚠️ | movie, tv | tmdb-direct-api | 🟢 healthy · 3.0.37 / `04678dffa0c674e9` | 🟡 provider-unreachable/playable-host · 3.0.59 / `0a77b4d442370ffd` | 🔴 no-streams · 3.0.73 / `27128980d2e66c10` | 🔴 published-red · 3.0.205 / `3d33365519bd6e36` | 10 | movie:0 tv:0 | guard movie:0 tv:0 | **CURRENT_RED** | LEARN/diagnose; compare history before any Core change. |
 | rarefilmm | movie | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.89 / `e911d2de359c241b` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| rivestream-app | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.90 / `ca9e55d58fc090c0` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| rivestream-ru | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.90 / `df91bcdc041565ea` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
+| rivestream-app | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.91 / `ebf116d64a59f691` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
+| rivestream-ru | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.91 / `4a40ec45ec8aba63` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | shuttletv | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.94 / `e2e1b02cdfe63a9f` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | skstream | movie, tv | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.14 / `1ec0c31464b8ad76` | 9 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | stigstream | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.17 / `a43a5b5451c5ab29` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
