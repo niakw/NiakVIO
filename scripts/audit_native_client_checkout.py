@@ -204,6 +204,30 @@ def _diagnostic_guard_spec(client: str, path: str) -> dict | None:
     return DIAGNOSTIC_GUARD_BY_PATH.get((client, path))
 
 
+def _audit_tv_runtime_instrumentation(repo: Path, relative: str) -> bool:
+    """Accept only the exact bounded phase-timing + TLS-reuse lab patch pair.
+
+    The full TV lab applies these two behavior-neutral instrumentation scripts
+    before re-running reader preparation. Their output is reconstructed from
+    HEAD with the exact same patch functions; any extra edit is rejected.
+    """
+    try:
+        upstream = _run(repo, "show", f"HEAD:{relative}")
+        import apply_native_tv_tls_session_reuse as tls_reuse
+        import instrument_native_tv_phase_timing as phase_timing
+        expected = tls_reuse.patch(phase_timing.patch(upstream))
+    except (Exception, SystemExit):
+        return False
+    content = _read_changed_file(repo, relative)
+    if content != expected:
+        return False
+    if content.count(f"// {tls_reuse.MARKER}") != 1:
+        return False
+    if content.count(phase_timing.MARKER) != 1:
+        return False
+    return True
+
+
 def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
     diff = _run(repo, "diff", "HEAD", "--no-ext-diff", "--unified=0", "--", relative)
     if not diff.strip():
@@ -406,6 +430,8 @@ def _audit_diagnostic_guard_diff(repo: Path, relative: str, spec: dict) -> None:
  'Log.e(TAG, "Fetch error: ${e.message}")',
  'val call = client.newCall(request)']
     if sorted(added) != expected_added or sorted(removed) != expected_removed:
+        if _audit_tv_runtime_instrumentation(repo, relative):
+            return
         raise SystemExit(
             "native human-UX lab diagnostic runtime guard diff is not the exact policy patch: "
             + relative

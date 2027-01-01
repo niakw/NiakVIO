@@ -60,8 +60,11 @@ function main(){
   if(expectedDuration!==undefined&&expectedDuration!==null&&!positiveDuration(expectedDuration))
     throw new Error('invalid sidecar expected duration');
   const identityByStream=new Map();
+  const identityByResource=new Map();
   for(const row of sidecar.rows){
     if(!row||!shaOk(row.streamSha256)||!['match','unknown','contradiction'].includes(row.status))throw new Error('invalid sidecar identity row');
+    if(row.streamResourceSha256!==undefined&&!shaOk(row.streamResourceSha256))
+      throw new Error('invalid sidecar identity row');
     if(row.metadataFallbackCandidate!==undefined&&typeof row.metadataFallbackCandidate!=='boolean')
       throw new Error('invalid sidecar identity row');
     if(row.catalogueIdVerified!==undefined&&typeof row.catalogueIdVerified!=='boolean')
@@ -83,6 +86,15 @@ function main(){
     }else if(!previous){
       identityByStream.set(row.streamSha256,row);
     }
+    if(shaOk(row.streamResourceSha256)){
+      const priorResource=identityByResource.get(row.streamResourceSha256);
+      if(priorResource&&(priorResource.status!==row.status
+        ||priorResource.metadataFallbackCandidate!==row.metadataFallbackCandidate)){
+        identityByResource.set(row.streamResourceSha256,{status:'conflict'});
+      }else if(!priorResource){
+        identityByResource.set(row.streamResourceSha256,row);
+      }
+    }
   }
   const lines=fs.readFileSync(a.log,'utf8').split(/\r?\n/);
   let loadedDigest='';
@@ -92,6 +104,7 @@ function main(){
   let candidateReportedCount=-1;
   let gradleDependencyBlocked=false;
   const nativeRows=new Map();
+  const nativeResources=new Map();
   const players=new Map();
   const transports=new Map();
   for(const line of lines){
@@ -139,7 +152,10 @@ function main(){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       const key=routeIndex(f);
       if(!shaOk(f.stream_sha256))throw new Error('invalid native stream digest');
+      if(f.stream_resource_sha256!==undefined&&!shaOk(f.stream_resource_sha256))
+        throw new Error('invalid native stream digest');
       unique(nativeRows,key,f.stream_sha256);
+      if(shaOk(f.stream_resource_sha256))unique(nativeResources,key,f.stream_resource_sha256);
     }else if(record.startsWith('FIELD_NATIVE_PLAYER ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       const key=routeIndex(f);
@@ -201,8 +217,21 @@ function main(){
   const joined=[];
   const metadataFallbackMatches=0;
   const metadataFallbackCandidatesObserved=0;
+  function identityForNative(key,streamSha){
+    const exact=identityByStream.get(streamSha);
+    if(exact)return {row:exact,scope:'exact_url'};
+    // Signed provider URLs may rotate only their query token between Node and
+    // native sessions. Correlate by the stable source-resource digest
+    // (origin+path) ONLY when both sides expose it and the Node row already
+    // carries independently verified source-owned catalogue identity.
+    const resourceSha=nativeResources.get(key);
+    const resource=shaOk(resourceSha)?identityByResource.get(resourceSha):null;
+    if(resource)return {row:resource,scope:'origin_path'};
+    return null;
+  }
   for(const [key,streamSha] of nativeRows){
-    const identity=identityByStream.get(streamSha);
+    const match=identityForNative(key,streamSha);
+    const identity=match?.row;
     const player=players.get(key);
     if(!identity||!player||!player.productionSurface||!player.diagnosticPlayed
         ||player.videoWidth<=0||player.videoHeight<=0)continue;
@@ -211,13 +240,14 @@ function main(){
     // A translated title, runtime, filename or episode ordinal alone cannot.
     if(identity.status!=='match'||identity.catalogueIdVerified!==true)continue;
     if(expectedMediaType&&!key.startsWith(expectedMediaType+':'))continue;
-    joined.push({key,identityReason:identity.reason,
+    joined.push({key,identityReason:identity.reason,joinScope:match.scope,
       transport:transports.get(key)||null});
   }
   // Keep the publication-facing identity join STRICT. Separately expose
   // where same-byte Node/TV witnesses diverged, without retaining an HLS URL,
   // a stream digest, headers or a token. Unknown title/S/E stays UNKNOWN.
   let hashCorrelations=0;
+  let signedResourceCorrelations=0;
   let identityUnknownCorrelations=0;
   let identityConflictCorrelations=0;
   let identityPositiveCorrelations=0;
@@ -225,9 +255,11 @@ function main(){
   let hlsChainCorrelations=0;
   let direct2xxCorrelations=0;
   for(const [key,streamSha] of nativeRows){
-    const identity=identityByStream.get(streamSha);
+    const match=identityForNative(key,streamSha);
+    const identity=match?.row;
     if(!identity)continue;
-    hashCorrelations++;
+    if(match.scope==='exact_url')hashCorrelations++;
+    else signedResourceCorrelations++;
     if(identity.status==='unknown')identityUnknownCorrelations++;
     else if(identity.status==='contradiction'||identity.status==='conflict')identityConflictCorrelations++;
     else if(identity.status==='match')identityPositiveCorrelations++;
@@ -268,6 +300,9 @@ function main(){
   const joinedDirectMediaVerified=verifiedTransportRows.filter(row=>row.transport.kind==='direct').length;
   const joinedHlsMediaVerified=verifiedTransportRows.filter(row=>row.transport.kind==='hls').length;
   const exactStreamJoin=joined.length>0;
+  const streamJoinScope=joined.length===0?'none':
+    joined.every(row=>row.joinScope==='exact_url')?'exact_url':
+    joined.every(row=>row.joinScope==='origin_path')?'origin_path':'mixed';
   const nativeRequestTypes=new Set([...nativeRows.keys()].map(key=>key.split(':')[0]));
   const observedRequestType=nativeRequestTypes.size===1?[...nativeRequestTypes][0]:'unknown';
   const complete=exactStreamJoin&&transportVerified;
@@ -281,7 +316,7 @@ function main(){
     joined.length>0&&!transportVerified?'terminal_transport_unverified':
     nodeSourceIdentityMatches===0&&nodeSourceIdentityConflicts>0?'conflicting_evidence':
     nodeSourceIdentityMatches===0&&nodeSourceIdentityUnknown>0?'stream_identity_unverified':
-    hashCorrelations===0?'node_native_stream_hash_unmatched':
+    hashCorrelations===0&&signedResourceCorrelations===0?'node_native_stream_hash_unmatched':
     identityPositiveCorrelations===0?'stream_identity_unverified':
     joined.length===0?'official_player_unverified':
     'terminal_transport_unverified';
@@ -301,7 +336,9 @@ function main(){
     ' node_source_identity_conflicts='+nodeSourceIdentityConflicts+
     ' title_duration_candidates_observed='+metadataFallbackCandidatesObserved+
     ' title_duration_native_matches='+metadataFallbackMatches+
+    ' stream_join_scope='+streamJoinScope+
     ' hash_correlations='+hashCorrelations+
+    ' signed_resource_correlations='+signedResourceCorrelations+
     ' identity_unknown_hash_correlations='+identityUnknownCorrelations+
     ' identity_conflict_hash_correlations='+identityConflictCorrelations+
     ' healthy_player_hash_correlations='+healthyPlayerCorrelations+

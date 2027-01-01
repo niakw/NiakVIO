@@ -48,8 +48,11 @@ with tempfile.TemporaryDirectory() as raw:
     runtime.parent.mkdir(parents=True)
     runtime.write_text(UPSTREAM_SNIPPET, encoding="utf-8")
 
+    assert reuse.patch(UPSTREAM_SNIPPET) == reuse.patch(reuse.patch(UPSTREAM_SNIPPET))
     assert reuse.apply(repo) is True
     patched = runtime.read_text(encoding="utf-8")
+    assert reuse.patch(UPSTREAM_SNIPPET) == patched
+    assert reuse.patch(patched) == patched
     assert patched.count(f"// {reuse.MARKER}") == 1
     assert "okhttp3.ConnectionPool(" in patched
     assert ".connectionPool(pluginConnectionPool)" in patched

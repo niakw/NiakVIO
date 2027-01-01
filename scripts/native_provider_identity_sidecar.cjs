@@ -35,6 +35,13 @@ const OBSERVATION_PHASES=Object.freeze([
   'content_lookup','origin_probe','other',
 ]);
 function sha256(value){return crypto.createHash('sha256').update(value).digest('hex')}
+function streamResourceSha256(value){
+  try{
+    const url=new URL(String(value||'').trim());
+    if(url.protocol!=='http:'&&url.protocol!=='https:')return '';
+    return sha256(url.origin+url.pathname);
+  }catch(_error){return '';}
+}
 function resolveProviderBudget(root,env=process.env){
   // Mirror the native TV harness budget: a bounded targeted override, or the
   // canonical lab budget capped at 25s for ordinary corpus runs.
@@ -702,6 +709,10 @@ function main(){
     return {
       index,
       streamSha256:sha256(address),
+      // Stable source-resource digest (scheme://host[:port] + path). Signed
+      // query tokens may rotate between Node and native sessions; raw URLs and
+      // query strings are never retained or exposed.
+      streamResourceSha256:streamResourceSha256(address),
       status:identity.status,
       reason:safeReason(identity.reason),
       catalogueIdVerified:identity.status==='match',
@@ -709,7 +720,8 @@ function main(){
       metadataFallbackCandidate:false,
     };
   }).filter(Boolean);
-  if(rows.some(row=>!SHA64.test(row.streamSha256)))throw new Error('invalid stream digest');
+  if(rows.some(row=>!SHA64.test(row.streamSha256)||!SHA64.test(row.streamResourceSha256)))
+    throw new Error('invalid stream digest');
   const overallBlockingStage=sidecarBlockingStage(enriched,rows);
   const output={
     schemaVersion:1,
@@ -793,7 +805,7 @@ function main(){
 if(require.main===module){
   try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\/\/\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
 }
-module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary,shouldProbeMinimal,
+module.exports={findFixture,safeReason,sha256,streamResourceSha256,workerContext,diagnosticSummary,shouldProbeMinimal,
   resolveProviderBudget,diagnosticPhase,emptyPhaseDiagnostics,sidecarBlockingStage,
   readOwnedProviderBytes,readPublishedProviderBytes,withPinnedProviderSnapshot,
   PROVIDER_ATTEMPT_MAX,HOST_HEALTH_MAX_ENTRIES,hostHash,createHostHealthMemory,

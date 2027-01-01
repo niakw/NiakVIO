@@ -224,5 +224,47 @@ assert.equal(purstreamMovie.streams[0].niakvioIdentityTmdbId,'157336');
 assert.equal(purstreamMovie.streams[0].niakvioIdentityMediaType,'movie');
 assert.equal(purstreamMovie.streams[0].niakvioPresentationOnly,true);
 
+// TMDB-keyed runtimes (Fexini MovieZ reader, Rivestream gateway) may expose
+// tmdb-direct-route-v1 only when BOTH the managed runtime fix and marker are
+// present in the provider bytes.
+const fexiniMarkers='/* STARTFIX:PROVIDER.FEXINI.RUNTIME.V3 */\n/* NIAKVIO_FEXINI_RUNTIME_V3 */';
+const rivestreamMarkers='/* STARTFIX:PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1 */\n/* NIAKVIO_RIVESTREAM_RUNTIME_V1 */';
+const tmdbDirectStream={
+  name:'TMDB route',title:'Jujutsu Kaisen',url:'https://media.example/master.m3u8',
+  niakvioIdentityAuthority:'tmdb-direct-route-v1',niakvioIdentityTmdbId:'95479',
+  niakvioIdentityMediaType:'anime',niakvioIdentitySeason:1,niakvioIdentityEpisode:1,
+  niakvioPresentationOnly:true,
+};
+for(const markers of [fexiniMarkers,rivestreamMarkers]){
+  const kept=run(markers,tmdbDirectStream);
+  assert.equal(kept.streams.length,1);
+  for(const key of ['niakvioIdentityAuthority','niakvioIdentityTmdbId',
+                     'niakvioIdentityMediaType','niakvioIdentitySeason',
+                     'niakvioIdentityEpisode','niakvioPresentationOnly']){
+    assert.deepEqual(kept.streams[0][key],tmdbDirectStream[key],key);
+  }
+  for(const only of markers.split('\n')){
+    const stripped=run(only,tmdbDirectStream);
+    assert.equal(stripped.streams.length,1);
+    assert.equal(Object.hasOwn(stripped.streams[0],'niakvioIdentityAuthority'),false,only);
+  }
+}
+const {compareCatalogueIdentity}=require('../scripts/canonical_media_identity.cjs');
+assert.equal(compareCatalogueIdentity(tmdbDirectStream,
+  {tmdbId:'95479',mediaType:'anime',title:'Jujutsu Kaisen',season:1,episode:1}).status,'match');
+assert.equal(compareCatalogueIdentity(tmdbDirectStream,
+  {tmdbId:'95479',mediaType:'anime',title:'Jujutsu Kaisen',season:1,episode:2}).status,'contradiction');
+const tmdbMovieFixture=JSON.stringify({tmdbId:'157336',mediaType:'movie',category:'movie',title:'Interstellar',year:2014});
+const tmdbMovieStream={...tmdbDirectStream,title:'Interstellar',niakvioIdentityTmdbId:'157336',
+  niakvioIdentityMediaType:'movie',niakvioIdentitySeason:0,niakvioIdentityEpisode:0};
+for(const markers of [fexiniMarkers,rivestreamMarkers]){
+  const kept=run(markers,tmdbMovieStream,tmdbMovieFixture);
+  assert.equal(kept.streams[0].niakvioIdentityAuthority,'tmdb-direct-route-v1');
+  assert.equal(kept.streams[0].niakvioIdentityTmdbId,'157336');
+  assert.equal(kept.streams[0].niakvioIdentityMediaType,'movie');
+  assert.equal(kept.streams[0].niakvioIdentitySeason,0);
+  assert.equal(kept.streams[0].niakvioIdentityEpisode,0);
+}
+
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('provider worker managed identity provenance contract passed');
