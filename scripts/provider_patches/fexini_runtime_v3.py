@@ -12,6 +12,14 @@ Each reader page carries a short-lived ``window.P2`` token.  ``POST
 /api/v2/stream`` with that token returns a tokenized HLS URL.  The runtime
 validates the EXTM3U master manifest before returning any stream.  Identity is
 the TMDB route itself (``tmdb-direct-route-v1`` + ``niakvioIdentityTmdbId``).
+
+The ``lang`` query only selects the reader page locale: live probes (Harry
+Potter S01E01, Interstellar, Sinners, Mon ninja et moi 3) showed that both
+``lang=fr`` and ``lang=vostfr`` serve the original audio track, and the
+manifests carry no ``#EXT-X-MEDIA`` audio LANGUAGE tag.  The runtime therefore
+never claims VF/VOSTFR from the request parameter: it returns the first
+validated stream once, labelled ``Original`` so Core maps it to the TMDB
+original language instead of a fabricated French dub.
 """
 from __future__ import annotations
 
@@ -47,11 +55,11 @@ function parseP2(html){var raw=s(html),m=/window\.P2\s*=\s*(\{[\s\S]*?\})\s*<\/s
 function qualityOf(manifest){var best=0,re=/RESOLUTION=[0-9]+x([0-9]+)/gi,m;while((m=re.exec(manifest||""))!==null){var h=Number(m[1]);if(h>best)best=h}if(best>=1800)return"1080p";if(best>=1200)return"720p";if(best>=800)return"480p";if(best>=600)return"360p";return"HD"}
 async function resolve(args){var q=req(args);if(!q)return[];
  var langs=Array.isArray(c.langs)&&c.langs.length?c.langs:["fr","vostfr"],out=[],seen={},limit=Math.max(1,Math.min(Number(c.maxStreams)||40,40));function streamKey(u){try{var x=new URL(u);return x.hostname+x.pathname}catch(_e){return s(u)}}
- for(var i=0;i<langs.length&&out.length<limit;i++){var lang=s(langs[i]).toLowerCase();if(!lang)continue;var pageUrl=readerUrl(q,lang);var page=await get(pageUrl,c.apiOrigin+"/");if(!page.ok||!page.text)continue;var p2=parseP2(page.text);var tok=s(p2&&p2.t);if(!tok)continue;
+ for(var i=0;i<langs.length&&!out.length&&out.length<limit;i++){var lang=s(langs[i]).toLowerCase();if(!lang)continue;var pageUrl=readerUrl(q,lang);var page=await get(pageUrl,c.apiOrigin+"/");if(!page.ok||!page.text)continue;var p2=parseP2(page.text);var tok=s(p2&&p2.t);if(!tok)continue;
   var sr=await postJson(c.apiOrigin+"/api/v2/stream",{t:tok},pageUrl);if(!sr.ok||!sr.text)continue;var data=null;try{data=JSON.parse(sr.text)}catch(_e){data=null}var hls=s(data&&data.hls);if(!/^https?:\/\//i.test(hls)||seen[streamKey(hls)])continue;
   var manifest=await get(hls,pageUrl);if(!manifest.ok)continue;var mt=s(manifest.text).replace(/^\uFEFF/,"").trim();if(mt.slice(0,7)!=="#EXTM3U")continue;seen[streamKey(hls)]=1;
-  var quality=qualityOf(mt),langLabel=lang==="fr"?"VF":(lang==="vostfr"?"VOSTFR":lang.toUpperCase());
-  out.push({name:c.name,title:c.name,provider:c.provider||"fexini",isDirect:true,quality:quality,language:langLabel,url:hls,headers:{"User-Agent":c.userAgent,"Referer":pageUrl,"Origin":c.apiOrigin,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.mediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true});
+  var quality=qualityOf(mt);
+  out.push({name:c.name,title:c.name,provider:c.provider||"fexini",isDirect:true,quality:quality,language:"Original",url:hls,headers:{"User-Agent":c.userAgent,"Referer":pageUrl,"Origin":c.apiOrigin,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.mediaType,niakvioIdentitySeason:q.season||0,niakvioIdentityEpisode:q.episode||0,niakvioPresentationOnly:true});
  }
  return out;
 }
@@ -90,6 +98,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "reader": "api.moviez.ac movie/serie TMDB-keyed page -> window.P2 token -> POST /api/v2/stream",
             "identityAuthority": "tmdb-direct-route-v1",
             "terminal": "validated EXTM3U master HLS",
+            "languageClaim": "Original (no VF/VOSTFR guessed from the lang parameter; MovieZ manifests carry no audio LANGUAGE tag)",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,
         },

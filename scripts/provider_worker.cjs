@@ -1413,6 +1413,12 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
         fix: 'STARTFIX:PROVIDER.MOVIX-FR.RUNTIME.V1',
         marker: 'NIAKVIO_MOVIX_FR_RUNTIME_V1',
       }),
+      // CinemaBZ checks the requested TMDB metadata title/year through its
+      // TMDB-id-keyed API before emitting streams from TMDB-id-keyed endpoints.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.CINEMABZ.RUNTIME.V1',
+        marker: 'NIAKVIO_CINEMABZ_RUNTIME_V1',
+      }),
     ]),
   }),
   'provider-source-catalogue-movie-v1': Object.freeze({

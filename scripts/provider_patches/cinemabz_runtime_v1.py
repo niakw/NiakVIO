@@ -8,7 +8,9 @@ The legacy host ``cinema.army`` no longer resolves; the brand moved to
 ``X-Stream-Token`` derived from the provider TMDB id.  Returned URLs are
 base64 + XOR obfuscated and decoded locally.  Identity is bound to the exact
 source title/year (movies) or source title + S/E (episodic); any mismatch
-fails closed.
+fails closed.  After that check the stream carries the TMDB direct-route
+identity for the requested TMDB id, because every metadata and stream
+endpoint is keyed by that id.
 """
 from __future__ import annotations
 
@@ -44,7 +46,12 @@ function headers(json,ref,token){var h={"User-Agent":c.ua,"Accept":json?"applica
 async function req(url,method,json,ref,token,timeout){var ctrl=null,tid=null;try{if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},timeout||c.timeout)}
 var r=await g.fetch(url,{method:method,redirect:"follow",headers:headers(json,ref,token),signal:ctrl?ctrl.signal:undefined});var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,text:text}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
 function exactAlias(value,q){var n=norm(value);if(!n)return false;for(var i=0;i<q.aliases.length;i++){if(norm(q.aliases[i])===n)return true}return false}
-async function tokenFor(id){try{var subtle=(g.crypto&&g.crypto.subtle)||(typeof crypto!=="undefined"&&crypto.subtle);if(!subtle||typeof TextEncoder==="undefined")return"";var enc=new TextEncoder();var key=await subtle.importKey("raw",enc.encode(c.tokenKey),{name:"HMAC",hash:"SHA-256"},false,["sign"]);var sig=await subtle.sign("HMAC",key,enc.encode(id+":"+String(Math.floor(Date.now()/1000/60))));var bytes=new Uint8Array(sig),hex="";for(var i=0;i<bytes.length;i++)hex+=("0"+bytes[i].toString(16)).slice(-2);return hex}catch(_e){return""}}
+function utf8Bytes(str){var out=[],v=String(str),i=0;while(i<v.length){var ch=v.charCodeAt(i++);if(ch<128){out.push(ch)}else if(ch<2048){out.push(192|(ch>>6),128|(ch&63))}else if(ch<55296||ch>=57344){out.push(224|(ch>>12),128|((ch>>6)&63),128|(ch&63))}else if(i<v.length){var low=v.charCodeAt(i++);var cp=65536+((ch-55296)<<10)+(low-56320);out.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63))}else{out.push(224|(ch>>12),128|((ch>>6)&63),128|(ch&63))}}return out}
+var SHA256_K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+function rotr(x,n){return (x>>>n)|(x<<(32-n))}
+function sha256Bytes(bytes){var H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];var msg=bytes.slice(),bitLen=msg.length*8;msg.push(128);while(msg.length%64!==56)msg.push(0);var hi=Math.floor(bitLen/4294967296)>>>0,lo=bitLen>>>0;msg.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);var w=new Array(64);for(var off=0;off<msg.length;off+=64){var i;for(i=0;i<16;i++)w[i]=((msg[off+i*4]<<24)|(msg[off+i*4+1]<<16)|(msg[off+i*4+2]<<8)|msg[off+i*4+3])>>>0;for(i=16;i<64;i++){var x=w[i-15],y=w[i-2];var s0=(rotr(x,7)^rotr(x,18)^(x>>>3))>>>0;var s1=(rotr(y,17)^rotr(y,19)^(y>>>10))>>>0;w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g0=H[6],h=H[7];for(i=0;i<64;i++){var S1=(rotr(e,6)^rotr(e,11)^rotr(e,25))>>>0;var chf=((e&f)^((~e)&g0))>>>0;var t1=(h+S1+chf+SHA256_K[i]+w[i])>>>0;var S0=(rotr(a,2)^rotr(a,13)^rotr(a,22))>>>0;var maj=((a&b)^(a&c)^(b&c))>>>0;var t2=(S0+maj)>>>0;h=g0;g0=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g0)>>>0;H[7]=(H[7]+h)>>>0}var out=[];for(var j=0;j<8;j++){out.push((H[j]>>>24)&255,(H[j]>>>16)&255,(H[j]>>>8)&255,H[j]&255)}return out}
+function hmacSha256Hex(key,msg){var k=utf8Bytes(key),m=utf8Bytes(msg),i;if(k.length>64)k=sha256Bytes(k);while(k.length<64)k.push(0);var ip=[],op=[];for(i=0;i<64;i++){ip.push(k[i]^54);op.push(k[i]^92)}var inner=sha256Bytes(ip.concat(m)),outer=sha256Bytes(op.concat(inner)),hex="";for(i=0;i<outer.length;i++)hex+=("0"+outer[i].toString(16)).slice(-2);return hex}
+function tokenFor(id){try{return hmacSha256Hex(c.tokenKey,String(id)+":"+String(Math.floor(Date.now()/1000/60)))}catch(_e){return""}}
 function decodeUrl(value){var u=s(value);if(!u)return"";if(/^https?:\/\//i.test(u))return u;try{var raw=atob(u),out="";for(var i=0;i<raw.length;i++)out+=String.fromCharCode((raw.charCodeAt(i)^c.xorKey.charCodeAt(i%c.xorKey.length))&255);return /^https?:\/\//i.test(out)?out:""}catch(_e){return""}}
 async function resolve(args){var q=request(args);if(!q)return[];await fillMeta(q);if(!q.aliases.length)return[];var base=s(c.base).replace(/\/+$/,""),api=base+"/api";
 var metaUrl=api+(q.transport==="movie"?"/movies/"+q.tmdbId:"/tv/"+q.tmdbId);var mr=await req(metaUrl,"GET",true,base+"/",null,c.timeout);if(!mr||!mr.ok||!mr.text)return[];var meta=null;try{meta=JSON.parse(mr.text)}catch(_e){meta=null}if(!meta||typeof meta!=="object")return[];
@@ -57,8 +64,7 @@ var targets=[{method:"POST",path:"/cookiebakers/"+(q.transport==="movie"?"movie/
 var ref=base+"/watch?id="+q.tmdbId+"&type="+(q.transport==="movie"?"movie":"tv")+(q.transport==="movie"?"":"&season="+q.season+"&episode="+q.episode);
 var out=[],seen={};for(var i=0;i<targets.length&&out.length<c.maxStreams;i++){var t=targets[i];var sr=await req(api+t.path,t.method,true,ref,token,c.timeout);if(!sr||!sr.ok||!sr.text)continue;var data=null;try{data=JSON.parse(sr.text)}catch(_e){data=null}var url=decodeUrl(data&&data.stream&&data.stream.url);if(!url||seen[url])continue;seen[url]=1;
 var stream={name:"CinemaBZ [HD]",title:"CinemaBZ [HD]",provider:"cinemabz",isDirect:true,quality:"HD",language:"en",url:url,headers:{"User-Agent":c.ua,"Referer":base+"/","Origin":base,"Accept":"*/*"},niakvioPresentationOnly:true};
-if(q.transport==="movie"){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentitySourceYear=String(srcYear);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
-else{stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentityMediaType=q.mediaType;stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;stream.sourceUrl=ref}
+stream.niakvioIdentityAuthority="tmdb-direct-route-v1";stream.niakvioIdentityTmdbId=q.tmdbId;stream.niakvioIdentityMediaType=q.mediaType;stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;stream.niakvioPresentationOnly=true;if(q.transport!=="movie")stream.sourceUrl=ref;
 out.push(stream)}return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"cinemabz",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
@@ -94,7 +100,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "site": "https://cinema.bz",
             "metadataApi": "/api/movies/{tmdbId} | /api/tv/{tmdbId}",
             "streamApi": "/api/cookiebakers/... | /api/ngcloud/...",
-            "identity": "provider-source-catalogue-movie-v1 / provider-source-coordinate-v1",
+            "identity": "tmdb-direct-route-v1 (after source TMDB metadata title/year verification)",
             "terminal": "XOR-decoded HLS master",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,

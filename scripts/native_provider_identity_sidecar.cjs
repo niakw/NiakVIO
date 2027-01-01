@@ -88,9 +88,15 @@ function workerContext(fixture, mode='enriched'){
   if(!['enriched','minimal'].includes(mode))throw new Error('invalid sidecar context mode');
   const context=buildWorkerContext('tv',fixture,{
     locale:'fr-FR',languages:['fr-FR','fr'],max_settings_profiles:mode==='minimal'?1:4,
-    max_fetches:45,max_response_bytes:5*1024*1024,max_total_response_bytes:24*1024*1024,
+    max_fetches:120,max_response_bytes:5*1024*1024,max_total_response_bytes:24*1024*1024,
     max_distinct_hosts:20,max_redirects:5,
   });
+  // buildWorkerContext caps max_fetches at 60 for the corpus lab. The TV
+  // plugin runtime has no fetch-count cap, so a provider that needs more
+  // bounded requests (frembed: provider + media probes) must not be cut off
+  // here and reported as a false zero-stream result. Wall time stays bounded
+  // by the provider budget.
+  context.networkLimits.maxFetches=120;
   if(mode==='minimal'){
     // The production TV client receives positional identity, not a fully
     // populated Node fixture context or a synthetic TMDB fallback. This
