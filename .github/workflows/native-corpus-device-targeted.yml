@@ -438,7 +438,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "24"
           package-manager-cache: false
@@ -555,7 +555,7 @@ jobs:
           python3 niakvio/scripts/apply_native_tv_post_fetch_timeout_guard.py nuvio-tv
 
       - name: Set up Gradle runtime
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
         with:
           # Reuse public dependency blobs instead of four simultaneous cold
           # Gradle toolchain/Foojay resolves; never cache signed media URLs,
@@ -884,7 +884,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "24"
           package-manager-cache: false
