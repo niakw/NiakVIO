@@ -956536,8 +956536,8 @@
   "nativeReaderRepairMemory": {
     "readerBacklog": {
       "schemaVersion": 1,
-      "updatedAt": "2027-01-02T13:10:06.336104Z",
-      "lastRunId": "53299972582",
+      "updatedAt": "2027-01-02T13:21:57.667345Z",
+      "lastRunId": "53299972674",
       "importedRunIds": [
         "32590423144",
         "32590423154",
@@ -956631,16 +956631,10 @@
         "52594065519",
         "53227635735",
         "53237300789",
-        "53299972582"
+        "53299972582",
+        "53299972674"
       ],
       "importedEvidenceIds": [
-        "342ff6e3baa1debd77c11934e56ba35c",
-        "ce902624cfb83bce76b6f67960454152",
-        "5e0bed0ec0ab81f576397d5c43f0e6cf",
-        "cf049260599aa44710ad2031f980ee47",
-        "17023b0b624031759b0bd2f272c51f9d",
-        "024bebface7d6cc45f39c7dc54614aea",
-        "0fd4dc677b881b63c757f56f7c0cffa3",
         "672740c83a6dfbaf47e6850f14bfdd7a",
         "2b543550d1a8ecace6afa4cc7d477f14",
         "168ae59ce2a02dfcb1f55f8e793b91c4",
@@ -957133,13 +957127,20 @@
         "3412fb4bb7feea6bc88ef201fb9d0377",
         "3d054efd8631869bfa648cbcd03301c5",
         "c82515a6111ae9878dc03bc60c00573a",
-        "53f54b2c58b7e15941f2e7325277d5bd"
+        "53f54b2c58b7e15941f2e7325277d5bd",
+        "cdb897075766ee8427aadb698fe4edd3",
+        "e56d12e82ffe70511cabc9703e8e3988",
+        "d6e2b7dfd4538c4f1ddcb6701e2b08d0",
+        "bfac01374af1623ee310d08d152219f4",
+        "c2346a9c1cb7bf7537db00a3f137cfab",
+        "808822d5f94daae8b3489ecdd90c1044",
+        "145934e7460fd4d7844c228cc0384b5e"
       ],
-      "importedDiagnosisFilesThisRun": 3,
-      "skippedIncompleteThisRun": 0,
+      "importedDiagnosisFilesThisRun": 7,
+      "skippedIncompleteThisRun": 1,
       "skippedDuplicateThisRun": 0,
-      "openCount": 1820,
-      "resolvedCount": 180,
+      "openCount": 1825,
+      "resolvedCount": 175,
       "externalCandidateOpenCount": 0,
       "entries": [
         {
@@ -1001424,10 +1001425,36 @@
           "fixture": "interstellar",
           "requestType": "movie",
           "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
           "occurrences": 1,
           "consecutiveFailures": 1,
           "healthyRetests": 0,
           "firstSeenAt": "2027-01-02T13:10:06.336104Z",
+          "lastSeenAt": "2027-01-02T13:10:06.336104Z",
+          "resolvedAt": null,
+          "lastRunId": "53299972582",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ]
+        },
+        {
+          "id": "4eda89171c658d21df7b",
+          "client": "mobile",
+          "providerId": "fsharetv",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:21:57.667345Z",
           "resolvedAt": null,
           "hypotheses": [
             "capture-media-network",
@@ -1001438,8 +1001465,112 @@
           "externalCandidate": false,
           "providerJsMutationAllowed": true,
           "status": "open",
-          "lastSeenAt": "2027-01-02T13:10:06.336104Z",
-          "lastRunId": "53299972582",
+          "lastSeenAt": "2027-01-02T13:21:57.667345Z",
+          "lastRunId": "53299972674",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap"
+        },
+        {
+          "id": "39f486fc835f1ad152ae",
+          "client": "mobile",
+          "providerId": "hindmoviez",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:21:57.667345Z",
+          "resolvedAt": null,
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T13:21:57.667345Z",
+          "lastRunId": "53299972674",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap"
+        },
+        {
+          "id": "b0714ba3094e4584c90c",
+          "client": "mobile",
+          "providerId": "movieshunt",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:21:57.667345Z",
+          "resolvedAt": null,
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T13:21:57.667345Z",
+          "lastRunId": "53299972674",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap"
+        },
+        {
+          "id": "e270674b76fc756e9a2c",
+          "client": "mobile",
+          "providerId": "rivestream-app",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:21:57.667345Z",
+          "resolvedAt": null,
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T13:21:57.667345Z",
+          "lastRunId": "53299972674",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap"
+        },
+        {
+          "id": "8809fdbfa0f6946c89f9",
+          "client": "mobile",
+          "providerId": "rivestream-ru",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:21:57.667345Z",
+          "resolvedAt": null,
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T13:21:57.667345Z",
+          "lastRunId": "53299972674",
           "lastOutcome": "failure",
           "lastReason": "media_extraction_gap"
         },
@@ -1005976,142 +1006107,12 @@
             "capture-media-network",
             "inspect-player-javascript"
           ]
-        },
-        {
-          "id": "f40e509bb8ba1ae703a1",
-          "client": "desktop",
-          "providerId": "movix",
-          "fixture": "colony-2021",
-          "requestType": "movie",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "7a92268090c83e1ffdd8",
-          "client": "desktop",
-          "providerId": "movix",
-          "fixture": "failure-frame-s01e01",
-          "requestType": "anime",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "d52132227897f2053915",
-          "client": "desktop",
-          "providerId": "movix",
-          "fixture": "failure-frame-s01e01",
-          "requestType": "tv",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "fed640f88ae367b01922",
-          "client": "desktop",
-          "providerId": "movix",
-          "fixture": "hell-teacher-nube-2025-s01e01",
-          "requestType": "anime",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "ece1450777e39a9e6360",
-          "client": "desktop",
-          "providerId": "movix",
-          "fixture": "hell-teacher-nube-2025-s01e01",
-          "requestType": "tv",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
         }
       ]
     },
     "readerLearningFailures": {
       "schemaVersion": 2,
-      "updatedAt": "2027-01-02T13:10:07.262521Z",
+      "updatedAt": "2027-01-02T13:21:59.183379Z",
       "entries": [
         {
           "clients": [
@@ -1009147,6 +1009148,37 @@
           "failureClass": "media_extraction_gap",
           "firstSeenAt": "2026-08-23T21:42:23.836018Z",
           "fixtures": [
+            "breaking-bad-s01e01",
+            "colony-2021",
+            "failure-frame-s01e01",
+            "hell-teacher-nube-2025-s01e01",
+            "interstellar",
+            "jujutsu-kaisen-s01e01",
+            "shgun-2024-s01e01",
+            "sinners-2025"
+          ],
+          "incompleteOccurrences": 0,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53299972674",
+          "lastSeenAt": "2027-01-02T13:21:59.183379Z",
+          "learningOnly": true,
+          "occurrences": 38,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "hindmoviez",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "desktop",
+            "mobile"
+          ],
+          "completeOccurrences": 38,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
+          "fixtures": [
             "colony-2021",
             "dan-da-dan-2024-s01e01",
             "failure-frame-s01e01",
@@ -1009163,36 +1009195,6 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "voiranime",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "desktop",
-            "mobile"
-          ],
-          "completeOccurrences": 37,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
-          "fixtures": [
-            "breaking-bad-s01e01",
-            "colony-2021",
-            "failure-frame-s01e01",
-            "hell-teacher-nube-2025-s01e01",
-            "jujutsu-kaisen-s01e01",
-            "shgun-2024-s01e01",
-            "sinners-2025"
-          ],
-          "incompleteOccurrences": 0,
-          "lastEvidenceComplete": true,
-          "lastRunId": "49081952049",
-          "lastSeenAt": "2026-12-13T16:06:13.535935Z",
-          "learningOnly": true,
-          "occurrences": 37,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "hindmoviez",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1010559,6 +1010561,37 @@
         },
         {
           "clients": [
+            "desktop",
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 17,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
+          "fixtures": [
+            "avengers-endgame-2019",
+            "colony-2021",
+            "interstellar",
+            "sinners-2025",
+            "soul-2020",
+            "spider-man-no-way-home-2021",
+            "the-avengers-2012"
+          ],
+          "incompleteOccurrences": 1,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53299972674",
+          "lastSeenAt": "2027-01-02T13:21:59.183379Z",
+          "learningOnly": true,
+          "occurrences": 18,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "movieshunt",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
             "desktop"
           ],
           "completeOccurrences": 18,
@@ -1010643,35 +1010676,6 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "flixhq",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "desktop",
-            "tv"
-          ],
-          "completeOccurrences": 16,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
-          "fixtures": [
-            "avengers-endgame-2019",
-            "colony-2021",
-            "sinners-2025",
-            "soul-2020",
-            "spider-man-no-way-home-2021",
-            "the-avengers-2012"
-          ],
-          "incompleteOccurrences": 1,
-          "lastEvidenceComplete": false,
-          "lastRunId": "52012513841",
-          "lastSeenAt": "2026-12-27T08:49:24.762371Z",
-          "learningOnly": true,
-          "occurrences": 17,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "movieshunt",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1011749,6 +1011753,38 @@
         },
         {
           "clients": [
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 7,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-11-22T07:10:59.725019Z",
+          "fixtures": [
+            "avengers-infinity-war-2018",
+            "black-panther-2018",
+            "guardians-of-the-galaxy-vol-2-2017",
+            "interstellar",
+            "joker-2019",
+            "mad-max-fury-road-2015",
+            "soul-2020",
+            "spider-man-no-way-home-2021",
+            "the-batman-2022"
+          ],
+          "incompleteOccurrences": 3,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53299972674",
+          "lastSeenAt": "2027-01-02T13:21:59.183379Z",
+          "learningOnly": true,
+          "occurrences": 10,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "fsharetv",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
             "desktop"
           ],
           "completeOccurrences": 10,
@@ -1011797,6 +1011833,68 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "latestmovies",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 6,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-11-22T07:10:59.725019Z",
+          "fixtures": [
+            "black-panther-2018",
+            "dan-da-dan-2024-s01e01",
+            "interstellar",
+            "joker-2019",
+            "record-of-ragnarok-2021-s01e01",
+            "soul-2020",
+            "stranger-things-2016-s01e01",
+            "the-last-of-us-2023-s01e01"
+          ],
+          "incompleteOccurrences": 4,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53299972674",
+          "lastSeenAt": "2027-01-02T13:21:59.183379Z",
+          "learningOnly": true,
+          "occurrences": 10,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "rivestream-app",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 6,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-11-22T07:10:59.725019Z",
+          "fixtures": [
+            "black-panther-2018",
+            "dan-da-dan-2024-s01e01",
+            "interstellar",
+            "joker-2019",
+            "record-of-ragnarok-2021-s01e01",
+            "soul-2020",
+            "stranger-things-2016-s01e01",
+            "the-last-of-us-2023-s01e01"
+          ],
+          "incompleteOccurrences": 4,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53299972674",
+          "lastSeenAt": "2027-01-02T13:21:59.183379Z",
+          "learningOnly": true,
+          "occurrences": 10,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "rivestream-ru",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1011941,36 +1012039,6 @@
         },
         {
           "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 6,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-11-22T07:10:59.725019Z",
-          "fixtures": [
-            "avengers-infinity-war-2018",
-            "black-panther-2018",
-            "guardians-of-the-galaxy-vol-2-2017",
-            "joker-2019",
-            "mad-max-fury-road-2015",
-            "soul-2020",
-            "spider-man-no-way-home-2021",
-            "the-batman-2022"
-          ],
-          "incompleteOccurrences": 3,
-          "lastEvidenceComplete": false,
-          "lastRunId": "52012513841",
-          "lastSeenAt": "2026-12-27T08:49:24.762371Z",
-          "learningOnly": true,
-          "occurrences": 9,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "fsharetv",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
             "desktop",
             "tv"
           ],
@@ -1012054,64 +1012122,6 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "overlook",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 5,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-11-22T07:10:59.725019Z",
-          "fixtures": [
-            "black-panther-2018",
-            "dan-da-dan-2024-s01e01",
-            "joker-2019",
-            "record-of-ragnarok-2021-s01e01",
-            "soul-2020",
-            "stranger-things-2016-s01e01",
-            "the-last-of-us-2023-s01e01"
-          ],
-          "incompleteOccurrences": 4,
-          "lastEvidenceComplete": false,
-          "lastRunId": "50539986263",
-          "lastSeenAt": "2026-12-23T08:47:59.980036Z",
-          "learningOnly": true,
-          "occurrences": 9,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "rivestream-app",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 5,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-11-22T07:10:59.725019Z",
-          "fixtures": [
-            "black-panther-2018",
-            "dan-da-dan-2024-s01e01",
-            "joker-2019",
-            "record-of-ragnarok-2021-s01e01",
-            "soul-2020",
-            "stranger-things-2016-s01e01",
-            "the-last-of-us-2023-s01e01"
-          ],
-          "incompleteOccurrences": 4,
-          "lastEvidenceComplete": false,
-          "lastRunId": "50539986263",
-          "lastSeenAt": "2026-12-23T08:47:59.980036Z",
-          "learningOnly": true,
-          "occurrences": 9,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "rivestream-ru",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1015234,7 +1015244,6 @@
         }
       ],
       "importedRunIds": [
-        "33019047470",
         "33032254755",
         "33032254751",
         "33053330850",
@@ -1015333,10 +1015342,11 @@
         "53237300789",
         "53239040215",
         "53299986862",
-        "53299972582"
+        "53299972582",
+        "53299972674"
       ],
       "lastRunOwnershipCounts": {
-        "provider_learning": 1
+        "provider_learning": 5
       },
       "labEmulationExcluded": 0,
       "policy": {
