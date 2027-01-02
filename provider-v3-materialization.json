@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "sourceSha": "",
   "context": "workspace",
-  "generation": "eb9d73291973f0d6f0b3315527bb0d492346fa53dd319e257d2fe9507373a307",
+  "generation": "7c5913593b51bd3da51862663798bb36f9d91636fc8182079c1c6bc8b785d997",
   "providerCount": 65,
   "activeProviderIdentityCount": 65,
   "expectedProviderCount": 65,
@@ -5593,8 +5593,9 @@
     },
     {
       "provider": "movix-fr",
-      "file": "providers/movix-fr--nuvio--3c5b026c84dfd17a.js",
-      "sha256": "3c5b026c84dfd17aa81c7b4e9cb23faf03b58f27ba9e2df13c0b118d72808b50",
+      "entryAuthority": "france-only-catalog",
+      "file": "providers/movix-fr--nuvio--f421efd86ae09c23.js",
+      "sha256": "f421efd86ae09c23437a112576580cb7d51661586b6e4496c038d2bba5166b13",
       "providerDataSha256": "0e0fae69062aad16c7ee89593e6ac3c598f5320d5739b2279643877899322839",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -5723,22 +5724,36 @@
       ],
       "legacyProviderJsExecuted": false,
       "upstreamJsExecuted": false,
+      "brainCandidateOriginPriority": false,
+      "brainCandidateHlsRootReceipt": false,
+      "brainCandidateExperimentFingerprint": "",
+      "securityHardening": {
+        "changed": false,
+        "alreadyHardened": false,
+        "literalDecodeChanges": 0,
+        "hostnameChanges": 0,
+        "percentDecodeChanges": 0,
+        "htmlEntityDecodeReorders": 0,
+        "consoleSinkChanges": 0,
+        "consoleShadow": false
+      },
       "byteValidation": {
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "b0d4c5a58ef40a1b03010d050f6d7be8508e30eff400c7a18b9345bfcf2fd81a",
+        "sourceSha256": "575da7f9f59e9cbc199614cd241772869f855680acc8180e7c8f698ee742bf8e",
         "fixedPointVerified": true
       },
+      "staticAuthorityReconciledProviders": [
+        "movix-fr"
+      ],
+      "domainSubstitutionReconciledProviders": [],
       "minimizer": {
         "enabled": false,
         "savedBytes": 0,
         "transformedLines": 0,
         "skippedReason": "final-stage-only"
       },
-      "staticAuthorityReconciledProviders": [
-        "movix-fr"
-      ],
       "materializationReboundFromExactPublishedBytes": true
     },
     {
@@ -9646,5 +9661,8 @@
     "watchott",
     "yeshd"
   ],
-  "targetedPublicationComplete": true
+  "targetedPublicationComplete": true,
+  "targetedMaterializedProviders": [
+    "movix-fr"
+  ]
 }

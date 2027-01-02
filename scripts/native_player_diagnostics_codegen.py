@@ -923,26 +923,23 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
             // com.nuvio.app.MainActivity while using a different applicationId.
             val launcherQuery = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val launcherActivities = context.packageManager.queryIntentActivities(launcherQuery, 0)
+            val foregroundPackage = runCatching {
+                instrumentation.uiAutomation.rootInActiveWindow?.packageName
+            }.getOrNull()?.takeIf { it.isNotBlank() }
+                ?: runCatching {
+                    instrumentation.uiAutomation.windows.firstOrNull { it.isActive }?.root?.packageName
+                }.getOrNull()?.takeIf { it.isNotBlank() }
+                ?: context.applicationInfo.packageName.removeSuffix(".test")
             val launchActivity = launcherActivities
                 .firstOrNull { info -> info.activityInfo?.name == MainActivity::class.java.name }
                 ?: launcherActivities
                     .firstOrNull { info -> info.activityInfo?.applicationInfo?.sourceDir == context.applicationInfo.sourceDir }
-                    ?.let { alias ->
-                        runCatching {
-                            android.content.pm.ResolveInfo().apply {
-                                activityInfo = context.packageManager.getActivityInfo(
-                                    android.content.ComponentName(alias.activityInfo.packageName, MainActivity::class.java.name),
-                                    0,
-                                )
-                            }
-                        }.getOrNull()
-                    }
                 ?: runCatching {
                     android.content.pm.ResolveInfo().apply {
-                        activityInfo = context.packageManager.getActivityInfo(
-                            android.content.ComponentName(context.applicationInfo.packageName, MainActivity::class.java.name),
-                            0,
-                        )
+                        activityInfo = android.content.pm.ActivityInfo().apply {
+                            packageName = foregroundPackage
+                            name = MainActivity::class.java.name
+                        }
                     }
                 }.getOrNull()
                 ?: return NativePlayerProbe("error", "nuvio-mobile", "MainActivity", "NO_LAUNCH_ACTIVITY", 0, "player_setup", host, null)
