@@ -1129,7 +1129,11 @@ def augment_android_test(
     old = OLD_ANDROID_PROBE_BLOCK.replace("__CLIENT__", client)
     if source.count(old) != 1:
         raise ValueError(f"transport probe anchor missing for {client}: count={source.count(old)}")
-    engine_compare = MOBILE_ENGINE_COMPARE_BLOCK if client == "mobile" and compare_engines else ""
+    engine_compare = (
+        MOBILE_ENGINE_COMPARE_BLOCK.replace("__EXPECTED_MINUTES__", str(expected))
+        if client == "mobile" and compare_engines
+        else ""
+    )
     new = (
         NEW_ANDROID_PROBE_BLOCK.replace("__CLIENT__", client)
         .replace("__MAX_PROBES__", str(max_player_probes))
