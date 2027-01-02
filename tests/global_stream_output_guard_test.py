@@ -102,8 +102,12 @@ for row in rows:
     )
     legacy_v6_hook = "if(!item.probe)returnconfig.probeAllUrls?null:item.stream;"
     current_v7_hook = (
+        "if(genericAppShellMedia(item.url))returnnull;"
         "if(correlatedPlayerFallback(item.stream,item.url))returnclearPrivateProofs(item.stream);"
-        "if(coreMediaProof(item.stream,item.url))returnclearPrivateProofs(item.stream);"
+        "if(coreMediaProof(item.stream,item.url)){"
+        "if(concreteStreamQuality(item.stream)||!item.probe)returnclearPrivateProofs(item.stream);"
+        "try{awaitprobe(item.stream,item.url)}catch(_e){}"
+        "returnclearPrivateProofs(item.stream);}"
         "if(!item.probe)returnconfig.probeAllUrls?null:clearPrivateProofs(item.stream);"
     )
     supported_hook = current_v6_hook in compact or legacy_v6_hook in compact or current_v7_hook in compact
