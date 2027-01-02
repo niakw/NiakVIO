@@ -23,7 +23,7 @@ MOBILE_HOST_TEST_ANCHORS = (
 )
 MOBILE_DEVICE_TEST_MANIFEST = '''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+    <application android:name="com.nuvio.app.NuvioApplication">
         <!--
           The official androidApp manifest disables Sentry auto-init because the
           application initializes Sentry itself after settings/config are loaded.
@@ -35,6 +35,23 @@ MOBILE_DEVICE_TEST_MANIFEST = '''<?xml version="1.0" encoding="utf-8"?>
         <meta-data
             android:name="io.sentry.auto-init"
             android:value="false" />
+        <!--
+          The Mobile production player probe must launch the real MainActivity in
+          the instrumentation process to attach PlatformPlayerSurface. The library
+          test APK does not inherit androidApp's activity declaration, so mirror
+          that official entry point in the test manifest only.
+        -->
+        <activity
+            android:name="com.nuvio.app.MainActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="true"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/Theme.Nuvio.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
 '''

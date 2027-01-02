@@ -923,6 +923,7 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
             // com.nuvio.app.MainActivity while using a different applicationId.
             val launcherQuery = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val launcherActivities = context.packageManager.queryIntentActivities(launcherQuery, 0)
+            val ownPackage = context.packageName
             val foregroundPackage = runCatching {
                 instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()
             }.getOrNull()?.takeIf { it.isNotBlank() }
@@ -934,6 +935,14 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
                 .firstOrNull { info -> info.activityInfo?.name == MainActivity::class.java.name }
                 ?: launcherActivities
                     .firstOrNull { info -> info.activityInfo?.applicationInfo?.sourceDir == context.applicationInfo.sourceDir }
+                ?: runCatching {
+                    android.content.pm.ResolveInfo().apply {
+                        activityInfo = context.packageManager.getActivityInfo(
+                            android.content.ComponentName(ownPackage, MainActivity::class.java.name),
+                            0,
+                        )
+                    }
+                }.getOrNull()
                 ?: runCatching {
                     android.content.pm.ResolveInfo().apply {
                         activityInfo = android.content.pm.ActivityInfo().apply {

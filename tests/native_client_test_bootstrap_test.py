@@ -61,6 +61,9 @@ for host_test in HOST_TEST_VARIANTS:
         assert test_manifest.read_text(encoding="utf-8") == MOBILE_DEVICE_TEST_MANIFEST
         assert 'android:name="io.sentry.auto-init"' in MOBILE_DEVICE_TEST_MANIFEST
         assert 'android:value="false"' in MOBILE_DEVICE_TEST_MANIFEST
+        assert 'android:name="com.nuvio.app.MainActivity"' in MOBILE_DEVICE_TEST_MANIFEST
+        assert 'android:name="com.nuvio.app.NuvioApplication"' in MOBILE_DEVICE_TEST_MANIFEST
+        assert 'android:theme="@style/Theme.Nuvio.Splash"' in MOBILE_DEVICE_TEST_MANIFEST
         assert production_manifest.read_text(encoding="utf-8") == PRODUCTION_MANIFEST
 
         # The bootstrap is deliberately idempotent so a fixture restage cannot
