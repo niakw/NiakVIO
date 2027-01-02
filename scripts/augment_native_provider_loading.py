@@ -349,7 +349,7 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
                 }}
             }}
         }}
-        if "{client}" == "mobile") {{
+        if ("{client}" == "mobile") {{
             probeOfficialMobileRuntime()
         }}
         return byId
