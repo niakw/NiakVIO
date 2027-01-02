@@ -956536,10 +956536,9 @@
   "nativeReaderRepairMemory": {
     "readerBacklog": {
       "schemaVersion": 1,
-      "updatedAt": "2027-01-02T14:40:37.638965Z",
-      "lastRunId": "53305943020",
+      "updatedAt": "2027-01-02T14:57:48.678940Z",
+      "lastRunId": "53307242170",
       "importedRunIds": [
-        "32611971838",
         "32610598607",
         "32664318752",
         "32740175018",
@@ -956638,14 +956637,10 @@
         "53299986114",
         "53299972553",
         "53305943232",
-        "53305943020"
+        "53305943020",
+        "53307242170"
       ],
       "importedEvidenceIds": [
-        "ebfa04924ef394b2523f02be22b22802",
-        "5be18bddff8bbc8f3682b7fb713ec5f1",
-        "7932b5981760691aab89b37cf4c305ff",
-        "092634ffa5bfd4aecc95020d69c52b4c",
-        "27705fd179b8c9a71c27a403de4ba4a2",
         "70a1e50d0bef387e1384b433360b76fd",
         "48bda90755f1b6cf0a26ba2445818b49",
         "1a5b78dfc5ab351870456047b9b091af",
@@ -957140,7 +957135,12 @@
         "b544a7e6788e0513fd2107af902fbdec",
         "6dadaa693ccb181eba52fa608b7b2576",
         "e2db518c6aa5f3764c205f02ed166c47",
-        "6f42f03e8e67a93a033de832b15289c6"
+        "6f42f03e8e67a93a033de832b15289c6",
+        "0fae8172f3d79739a8c7db6dadd67298",
+        "7d5f45de7496f328acac129736d8c93c",
+        "d8c1ea3aee7f4d5fa157a14f6cf29da4",
+        "96dbe12032a614ed2277190499fb0c8a",
+        "59bb7be099475ff96681c0e37bbde863"
       ],
       "importedDiagnosisFilesThisRun": 5,
       "skippedIncompleteThisRun": 0,
@@ -976825,6 +976825,244 @@
           "lastSeenAt": "2027-01-02T03:10:36.095157Z",
           "resolvedAt": null,
           "lastRunId": "53237300789",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_status",
+          "hypotheses": []
+        },
+        {
+          "id": "1febee481fca5da6dd7d",
+          "client": "tv",
+          "providerId": "frembed",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
+          "hypotheses": [
+            "native-client-transport-differential"
+          ]
+        },
+        {
+          "id": "ff86d9d88de66f69c1e8",
+          "client": "tv",
+          "providerId": "frembed",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "native_quickjs_zero_stream",
+          "layer": "client_provider_execution_unresolved",
+          "scope": "client_runtime_vs_provider",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": false,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "native_quickjs_zero_stream",
+          "hypotheses": []
+        },
+        {
+          "id": "26cd962e1998504e0ab5",
+          "client": "tv",
+          "providerId": "frembed",
+          "fixture": "interstellar",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_status",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 21,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_status",
+          "hypotheses": []
+        },
+        {
+          "id": "59e07d9c36dd7dbf78ba",
+          "client": "tv",
+          "providerId": "frembed",
+          "fixture": "interstellar",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_error",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_error",
+          "hypotheses": []
+        },
+        {
+          "id": "cd9cd9f465264aed1347",
+          "client": "tv",
+          "providerId": "moiflix",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ]
+        },
+        {
+          "id": "de8e970131009e90c883",
+          "client": "tv",
+          "providerId": "moiflix",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "native_quickjs_zero_stream",
+          "layer": "client_provider_execution_unresolved",
+          "scope": "client_runtime_vs_provider",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": false,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "native_quickjs_zero_stream",
+          "hypotheses": []
+        },
+        {
+          "id": "7509266eeed4dddc2c17",
+          "client": "tv",
+          "providerId": "moiflix",
+          "fixture": "interstellar",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_status",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 12,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_status",
+          "hypotheses": []
+        },
+        {
+          "id": "41f519efeac92dd9b9e0",
+          "client": "tv",
+          "providerId": "nakios",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ]
+        },
+        {
+          "id": "118aad8c4748a6cf38ed",
+          "client": "tv",
+          "providerId": "nakios",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "native_quickjs_zero_stream",
+          "layer": "client_provider_execution_unresolved",
+          "scope": "client_runtime_vs_provider",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": false,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
+          "lastOutcome": "failure",
+          "lastReason": "native_quickjs_zero_stream",
+          "hypotheses": []
+        },
+        {
+          "id": "9211b92ec39ea16be0ee",
+          "client": "tv",
+          "providerId": "nakios",
+          "fixture": "interstellar",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_status",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 6,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
+          "lastSeenAt": "2027-01-02T14:57:48.678940Z",
+          "resolvedAt": null,
+          "lastRunId": "53307242170",
           "lastOutcome": "failure",
           "lastReason": "native_runtime_fetch_status",
           "hypotheses": []
@@ -1002064,244 +1002302,6 @@
           ]
         },
         {
-          "id": "1febee481fca5da6dd7d",
-          "client": "tv",
-          "providerId": "frembed",
-          "fixture": "interstellar",
-          "requestType": "movie",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap",
-          "hypotheses": [
-            "native-client-transport-differential"
-          ]
-        },
-        {
-          "id": "ff86d9d88de66f69c1e8",
-          "client": "tv",
-          "providerId": "frembed",
-          "fixture": "interstellar",
-          "requestType": "movie",
-          "failureClass": "native_quickjs_zero_stream",
-          "layer": "client_provider_execution_unresolved",
-          "scope": "client_runtime_vs_provider",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": false,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "native_quickjs_zero_stream",
-          "hypotheses": []
-        },
-        {
-          "id": "26cd962e1998504e0ab5",
-          "client": "tv",
-          "providerId": "frembed",
-          "fixture": "interstellar",
-          "requestType": "unknown",
-          "failureClass": "native_runtime_fetch_status",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 11,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "native_runtime_fetch_status",
-          "hypotheses": []
-        },
-        {
-          "id": "59e07d9c36dd7dbf78ba",
-          "client": "tv",
-          "providerId": "frembed",
-          "fixture": "interstellar",
-          "requestType": "unknown",
-          "failureClass": "native_runtime_fetch_error",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "native_runtime_fetch_error",
-          "hypotheses": []
-        },
-        {
-          "id": "cd9cd9f465264aed1347",
-          "client": "tv",
-          "providerId": "moiflix",
-          "fixture": "interstellar",
-          "requestType": "movie",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "de8e970131009e90c883",
-          "client": "tv",
-          "providerId": "moiflix",
-          "fixture": "interstellar",
-          "requestType": "movie",
-          "failureClass": "native_quickjs_zero_stream",
-          "layer": "client_provider_execution_unresolved",
-          "scope": "client_runtime_vs_provider",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": false,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "native_quickjs_zero_stream",
-          "hypotheses": []
-        },
-        {
-          "id": "7509266eeed4dddc2c17",
-          "client": "tv",
-          "providerId": "moiflix",
-          "fixture": "interstellar",
-          "requestType": "unknown",
-          "failureClass": "native_runtime_fetch_status",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 6,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "native_runtime_fetch_status",
-          "hypotheses": []
-        },
-        {
-          "id": "41f519efeac92dd9b9e0",
-          "client": "tv",
-          "providerId": "nakios",
-          "fixture": "interstellar",
-          "requestType": "movie",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "118aad8c4748a6cf38ed",
-          "client": "tv",
-          "providerId": "nakios",
-          "fixture": "interstellar",
-          "requestType": "movie",
-          "failureClass": "native_quickjs_zero_stream",
-          "layer": "client_provider_execution_unresolved",
-          "scope": "client_runtime_vs_provider",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": false,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "native_quickjs_zero_stream",
-          "hypotheses": []
-        },
-        {
-          "id": "9211b92ec39ea16be0ee",
-          "client": "tv",
-          "providerId": "nakios",
-          "fixture": "interstellar",
-          "requestType": "unknown",
-          "failureClass": "native_runtime_fetch_status",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 3,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2027-01-02T13:49:30.446704Z",
-          "lastSeenAt": "2027-01-02T13:49:30.446704Z",
-          "resolvedAt": null,
-          "lastRunId": "53299989769",
-          "lastOutcome": "failure",
-          "lastReason": "native_runtime_fetch_status",
-          "hypotheses": []
-        },
-        {
           "id": "2e278175360606f8d14e",
           "client": "tv",
           "providerId": "kidraz",
@@ -1002768,24 +1002768,24 @@
           "fixture": "jujutsu-kaisen-s01e01",
           "requestType": "anime",
           "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
           "occurrences": 1,
           "consecutiveFailures": 1,
           "healthyRetests": 0,
           "firstSeenAt": "2027-01-02T14:40:37.638965Z",
+          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
           "resolvedAt": null,
+          "lastRunId": "53305943020",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
           "hypotheses": [
             "capture-media-network",
             "inspect-player-javascript"
-          ],
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "status": "open",
-          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
-          "lastRunId": "53305943020",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap"
+          ]
         },
         {
           "id": "91124d384b073cdfee44",
@@ -1002794,24 +1002794,24 @@
           "fixture": "jujutsu-kaisen-s01e01",
           "requestType": "anime",
           "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
           "occurrences": 1,
           "consecutiveFailures": 1,
           "healthyRetests": 0,
           "firstSeenAt": "2027-01-02T14:40:37.638965Z",
+          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
           "resolvedAt": null,
+          "lastRunId": "53305943020",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
           "hypotheses": [
             "capture-media-network",
             "inspect-player-javascript"
-          ],
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "status": "open",
-          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
-          "lastRunId": "53305943020",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap"
+          ]
         },
         {
           "id": "447b0028ce31fcf80ce1",
@@ -1002820,24 +1002820,24 @@
           "fixture": "jujutsu-kaisen-s01e01",
           "requestType": "anime",
           "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
           "occurrences": 1,
           "consecutiveFailures": 1,
           "healthyRetests": 0,
           "firstSeenAt": "2027-01-02T14:40:37.638965Z",
+          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
           "resolvedAt": null,
+          "lastRunId": "53305943020",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
           "hypotheses": [
             "capture-media-network",
             "inspect-player-javascript"
-          ],
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "status": "open",
-          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
-          "lastRunId": "53305943020",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap"
+          ]
         },
         {
           "id": "0e26e0f94c3238ecc060",
@@ -1002846,24 +1002846,24 @@
           "fixture": "jujutsu-kaisen-s01e01",
           "requestType": "anime",
           "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
           "occurrences": 1,
           "consecutiveFailures": 1,
           "healthyRetests": 0,
           "firstSeenAt": "2027-01-02T14:40:37.638965Z",
+          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
           "resolvedAt": null,
+          "lastRunId": "53305943020",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
           "hypotheses": [
             "capture-media-network",
             "inspect-player-javascript"
-          ],
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "status": "open",
-          "lastSeenAt": "2027-01-02T14:40:37.638965Z",
-          "lastRunId": "53305943020",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap"
+          ]
         },
         {
           "id": "02624db5b0fec0d1bdda",
@@ -1006077,7 +1006077,7 @@
     },
     "readerLearningFailures": {
       "schemaVersion": 2,
-      "updatedAt": "2027-01-02T14:40:38.863645Z",
+      "updatedAt": "2027-01-02T14:57:49.886765Z",
       "entries": [
         {
           "clients": [
@@ -1006344,7 +1006344,7 @@
           "clients": [
             "tv"
           ],
-          "completeOccurrences": 186,
+          "completeOccurrences": 189,
           "deepRetryRequested": false,
           "failureClass": "native_runtime_fetch_status",
           "firstSeenAt": "2026-12-09T02:29:41.230944Z",
@@ -1006368,10 +1006368,10 @@
           ],
           "incompleteOccurrences": 0,
           "lastEvidenceComplete": true,
-          "lastRunId": "53299989769",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastRunId": "53307242170",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
           "learningOnly": true,
-          "occurrences": 186,
+          "occurrences": 189,
           "owner": "unresolved_nonblocking",
           "productionWritesAllowed": false,
           "providerId": "nakios",
@@ -1008431,6 +1008431,57 @@
         {
           "clients": [
             "desktop",
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 47,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
+          "fixtures": [
+            "avengers-age-of-ultron-2015",
+            "avengers-endgame-2019",
+            "black-mirror-2011-s01e01",
+            "breaking-bad-s01e01",
+            "colony-2021",
+            "deadpool-2016",
+            "failure-frame-s01e01",
+            "hell-teacher-nube-2025-s01e01",
+            "house-of-the-dragon-2022-s01e01",
+            "inception-2010",
+            "interstellar",
+            "it-welcome-to-derry-2025-s01e01",
+            "jujutsu-kaisen-s01e01",
+            "mr-robot-2015-s01e01",
+            "oppenheimer-2023",
+            "pablo-escobar-the-drug-lord-2012-s01e01",
+            "sherlock-2010-s01e01",
+            "shgun-2024-s01e01",
+            "sinners-2025",
+            "soul-2020",
+            "spider-man-no-way-home-2021",
+            "stranger-things-2016-s01e01",
+            "the-100-2014-s01e01",
+            "the-flash-2014-s01e01",
+            "the-last-of-us-2023-s01e01",
+            "the-queen-s-gambit-2020-s01e01",
+            "wednesday-2022-s01e01"
+          ],
+          "incompleteOccurrences": 4,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53307242170",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "learningOnly": true,
+          "occurrences": 51,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "nakios",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "desktop",
             "mobile"
           ],
           "completeOccurrences": 51,
@@ -1008509,57 +1008560,6 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "zinkmovies",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "desktop",
-            "mobile",
-            "tv"
-          ],
-          "completeOccurrences": 46,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
-          "fixtures": [
-            "avengers-age-of-ultron-2015",
-            "avengers-endgame-2019",
-            "black-mirror-2011-s01e01",
-            "breaking-bad-s01e01",
-            "colony-2021",
-            "deadpool-2016",
-            "failure-frame-s01e01",
-            "hell-teacher-nube-2025-s01e01",
-            "house-of-the-dragon-2022-s01e01",
-            "inception-2010",
-            "interstellar",
-            "it-welcome-to-derry-2025-s01e01",
-            "jujutsu-kaisen-s01e01",
-            "mr-robot-2015-s01e01",
-            "oppenheimer-2023",
-            "pablo-escobar-the-drug-lord-2012-s01e01",
-            "sherlock-2010-s01e01",
-            "shgun-2024-s01e01",
-            "sinners-2025",
-            "soul-2020",
-            "spider-man-no-way-home-2021",
-            "stranger-things-2016-s01e01",
-            "the-100-2014-s01e01",
-            "the-flash-2014-s01e01",
-            "the-last-of-us-2023-s01e01",
-            "the-queen-s-gambit-2020-s01e01",
-            "wednesday-2022-s01e01"
-          ],
-          "incompleteOccurrences": 4,
-          "lastEvidenceComplete": true,
-          "lastRunId": "53299989769",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "learningOnly": true,
-          "occurrences": 50,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "nakios",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1010281,6 +1010281,29 @@
           "vendorWait": false
         },
         {
+          "providerId": "frembed",
+          "failureClass": "native_runtime_fetch_status",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 21,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 21,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "interstellar"
+          ],
+          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "lastRunId": "53307242170",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
           "clients": [
             "tv"
           ],
@@ -1010629,37 +1010652,9 @@
         },
         {
           "clients": [
-            "desktop"
-          ],
-          "completeOccurrences": 18,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
-          "fixtures": [
-            "breaking-bad-s01e01",
-            "colony-2021",
-            "failure-frame-s01e01",
-            "hell-teacher-nube-2025-s01e01",
-            "jujutsu-kaisen-s01e01",
-            "sinners-2025"
-          ],
-          "incompleteOccurrences": 0,
-          "lastEvidenceComplete": true,
-          "lastRunId": "32740175018",
-          "lastSeenAt": "2026-08-24T16:14:25.675779Z",
-          "learningOnly": true,
-          "occurrences": 18,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "peachify",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
             "tv"
           ],
-          "completeOccurrences": 17,
+          "completeOccurrences": 18,
           "deepRetryRequested": false,
           "failureClass": "native_quickjs_zero_stream",
           "firstSeenAt": "2026-12-09T02:29:41.230944Z",
@@ -1010683,13 +1010678,41 @@
           ],
           "incompleteOccurrences": 0,
           "lastEvidenceComplete": true,
-          "lastRunId": "53299989769",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastRunId": "53307242170",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
           "learningOnly": true,
-          "occurrences": 17,
+          "occurrences": 18,
           "owner": "unresolved_nonblocking",
           "productionWritesAllowed": false,
           "providerId": "nakios",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "desktop"
+          ],
+          "completeOccurrences": 18,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-08-23T21:42:23.836018Z",
+          "fixtures": [
+            "breaking-bad-s01e01",
+            "colony-2021",
+            "failure-frame-s01e01",
+            "hell-teacher-nube-2025-s01e01",
+            "jujutsu-kaisen-s01e01",
+            "sinners-2025"
+          ],
+          "incompleteOccurrences": 0,
+          "lastEvidenceComplete": true,
+          "lastRunId": "32740175018",
+          "lastSeenAt": "2026-08-24T16:14:25.675779Z",
+          "learningOnly": true,
+          "occurrences": 18,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "peachify",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1011315,6 +1011338,29 @@
           "vendorWait": false
         },
         {
+          "providerId": "moiflix",
+          "failureClass": "native_runtime_fetch_status",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 12,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 12,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "interstellar"
+          ],
+          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "lastRunId": "53307242170",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
           "clients": [
             "tv"
           ],
@@ -1011597,29 +1011643,6 @@
           "vendorWait": false
         },
         {
-          "providerId": "frembed",
-          "failureClass": "native_runtime_fetch_status",
-          "owner": "unresolved_nonblocking",
-          "occurrences": 11,
-          "incompleteOccurrences": 0,
-          "completeOccurrences": 11,
-          "clients": [
-            "tv"
-          ],
-          "fixtures": [
-            "interstellar"
-          ],
-          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastRunId": "53299989769",
-          "learningOnly": true,
-          "providerJsMutationAllowed": false,
-          "productionWritesAllowed": false,
-          "deepRetryRequested": false,
-          "vendorWait": false,
-          "lastEvidenceComplete": true
-        },
-        {
           "clients": [
             "mobile",
             "tv"
@@ -1011648,6 +1011671,38 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "latestmovies",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 5,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
+          "fixtures": [
+            "black-panther-2018",
+            "dune-part-two-2024",
+            "house-of-the-dragon-2022-s01e01",
+            "interstellar",
+            "shgun-2024-s01e01",
+            "soul-2020",
+            "spider-man-no-way-home-2021",
+            "stranger-things-2016-s01e01",
+            "the-last-of-us-2023-s01e01"
+          ],
+          "incompleteOccurrences": 6,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53307242170",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "learningOnly": true,
+          "occurrences": 11,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "moiflix",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1011846,38 +1011901,6 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "hdhub4u",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "mobile",
-            "tv"
-          ],
-          "completeOccurrences": 4,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
-          "fixtures": [
-            "black-panther-2018",
-            "dune-part-two-2024",
-            "house-of-the-dragon-2022-s01e01",
-            "interstellar",
-            "shgun-2024-s01e01",
-            "soul-2020",
-            "spider-man-no-way-home-2021",
-            "stranger-things-2016-s01e01",
-            "the-last-of-us-2023-s01e01"
-          ],
-          "incompleteOccurrences": 6,
-          "lastEvidenceComplete": true,
-          "lastRunId": "53299989769",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "learningOnly": true,
-          "occurrences": 10,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "moiflix",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1012835,29 +1012858,6 @@
           "providerId": "kurage",
           "providerJsMutationAllowed": false,
           "vendorWait": false
-        },
-        {
-          "providerId": "moiflix",
-          "failureClass": "native_runtime_fetch_status",
-          "owner": "unresolved_nonblocking",
-          "occurrences": 6,
-          "incompleteOccurrences": 0,
-          "completeOccurrences": 6,
-          "clients": [
-            "tv"
-          ],
-          "fixtures": [
-            "interstellar"
-          ],
-          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastRunId": "53299989769",
-          "learningOnly": true,
-          "providerJsMutationAllowed": false,
-          "productionWritesAllowed": false,
-          "deepRetryRequested": false,
-          "vendorWait": false,
-          "lastEvidenceComplete": true
         },
         {
           "clients": [
@@ -1014613,6 +1014613,75 @@
           "vendorWait": false
         },
         {
+          "providerId": "frembed",
+          "failureClass": "media_extraction_gap",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 2,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 2,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "interstellar"
+          ],
+          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "lastRunId": "53307242170",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
+          "providerId": "frembed",
+          "failureClass": "native_quickjs_zero_stream",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 2,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 2,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "interstellar"
+          ],
+          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "lastRunId": "53307242170",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
+          "providerId": "frembed",
+          "failureClass": "native_runtime_fetch_error",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 2,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 2,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "interstellar"
+          ],
+          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "lastRunId": "53307242170",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
           "providerId": "kidraz",
           "failureClass": "native_runtime_fetch_status",
           "owner": "unresolved_nonblocking",
@@ -1014658,6 +1014727,29 @@
           "providerId": "latestmovies",
           "providerJsMutationAllowed": false,
           "vendorWait": true
+        },
+        {
+          "providerId": "moiflix",
+          "failureClass": "native_quickjs_zero_stream",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 2,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 2,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "interstellar"
+          ],
+          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
+          "lastSeenAt": "2027-01-02T14:57:49.886765Z",
+          "lastRunId": "53307242170",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
         },
         {
           "clients": [
@@ -1015080,75 +1015172,6 @@
           "vendorWait": false
         },
         {
-          "providerId": "frembed",
-          "failureClass": "media_extraction_gap",
-          "owner": "unresolved_nonblocking",
-          "occurrences": 1,
-          "incompleteOccurrences": 0,
-          "completeOccurrences": 1,
-          "clients": [
-            "tv"
-          ],
-          "fixtures": [
-            "interstellar"
-          ],
-          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastRunId": "53299989769",
-          "learningOnly": true,
-          "providerJsMutationAllowed": false,
-          "productionWritesAllowed": false,
-          "deepRetryRequested": false,
-          "vendorWait": false,
-          "lastEvidenceComplete": true
-        },
-        {
-          "providerId": "frembed",
-          "failureClass": "native_quickjs_zero_stream",
-          "owner": "unresolved_nonblocking",
-          "occurrences": 1,
-          "incompleteOccurrences": 0,
-          "completeOccurrences": 1,
-          "clients": [
-            "tv"
-          ],
-          "fixtures": [
-            "interstellar"
-          ],
-          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastRunId": "53299989769",
-          "learningOnly": true,
-          "providerJsMutationAllowed": false,
-          "productionWritesAllowed": false,
-          "deepRetryRequested": false,
-          "vendorWait": false,
-          "lastEvidenceComplete": true
-        },
-        {
-          "providerId": "frembed",
-          "failureClass": "native_runtime_fetch_error",
-          "owner": "unresolved_nonblocking",
-          "occurrences": 1,
-          "incompleteOccurrences": 0,
-          "completeOccurrences": 1,
-          "clients": [
-            "tv"
-          ],
-          "fixtures": [
-            "interstellar"
-          ],
-          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastRunId": "53299989769",
-          "learningOnly": true,
-          "providerJsMutationAllowed": false,
-          "productionWritesAllowed": false,
-          "deepRetryRequested": false,
-          "vendorWait": false,
-          "lastEvidenceComplete": true
-        },
-        {
           "clients": [
             "tv"
           ],
@@ -1015239,29 +1015262,6 @@
           "providerId": "kurage",
           "providerJsMutationAllowed": false,
           "vendorWait": false
-        },
-        {
-          "providerId": "moiflix",
-          "failureClass": "native_quickjs_zero_stream",
-          "owner": "unresolved_nonblocking",
-          "occurrences": 1,
-          "incompleteOccurrences": 0,
-          "completeOccurrences": 1,
-          "clients": [
-            "tv"
-          ],
-          "fixtures": [
-            "interstellar"
-          ],
-          "firstSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastSeenAt": "2027-01-02T13:49:31.399262Z",
-          "lastRunId": "53299989769",
-          "learningOnly": true,
-          "providerJsMutationAllowed": false,
-          "productionWritesAllowed": false,
-          "deepRetryRequested": false,
-          "vendorWait": false,
-          "lastEvidenceComplete": true
         },
         {
           "providerId": "movix-fr",
@@ -1015633,7 +1015633,6 @@
         }
       ],
       "importedRunIds": [
-        "33224966150",
         "35467604636",
         "35468487542",
         "42417126840",
@@ -1015732,10 +1015731,12 @@
         "53299986114",
         "53299972553",
         "53305943232",
-        "53305943020"
+        "53305943020",
+        "53307242170"
       ],
       "lastRunOwnershipCounts": {
-        "provider_learning": 4
+        "provider_learning": 2,
+        "unresolved_nonblocking": 24
       },
       "labEmulationExcluded": 0,
       "policy": {
