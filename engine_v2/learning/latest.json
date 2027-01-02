@@ -956536,8 +956536,8 @@
   "nativeReaderRepairMemory": {
     "readerBacklog": {
       "schemaVersion": 1,
-      "updatedAt": "2027-01-02T13:08:53.666495Z",
-      "lastRunId": "53237300789",
+      "updatedAt": "2027-01-02T13:10:06.336104Z",
+      "lastRunId": "53299972582",
       "importedRunIds": [
         "32590423144",
         "32590423154",
@@ -956630,12 +956630,10 @@
         "52589467406",
         "52594065519",
         "53227635735",
-        "53237300789"
+        "53237300789",
+        "53299972582"
       ],
       "importedEvidenceIds": [
-        "5660d27ecd33d3a6757daf3eb65c16c2",
-        "f63a749165301c8bdc17dcda4cb519f0",
-        "db41c52fbd107b346dd384174f579d67",
         "342ff6e3baa1debd77c11934e56ba35c",
         "ce902624cfb83bce76b6f67960454152",
         "5e0bed0ec0ab81f576397d5c43f0e6cf",
@@ -957132,13 +957130,16 @@
         "b94ea351a8a2415290cf236a956fd5da",
         "436c95dad20958e00bc8dbc132362163",
         "fdcbd439f32abf77f6d9b0bab7932d69",
-        "3412fb4bb7feea6bc88ef201fb9d0377"
+        "3412fb4bb7feea6bc88ef201fb9d0377",
+        "3d054efd8631869bfa648cbcd03301c5",
+        "c82515a6111ae9878dc03bc60c00573a",
+        "53f54b2c58b7e15941f2e7325277d5bd"
       ],
-      "importedDiagnosisFilesThisRun": 0,
-      "skippedIncompleteThisRun": 1,
+      "importedDiagnosisFilesThisRun": 3,
+      "skippedIncompleteThisRun": 0,
       "skippedDuplicateThisRun": 0,
-      "openCount": 1819,
-      "resolvedCount": 181,
+      "openCount": 1820,
+      "resolvedCount": 180,
       "externalCandidateOpenCount": 0,
       "entries": [
         {
@@ -1001417,6 +1001418,32 @@
           "hypotheses": []
         },
         {
+          "id": "c8e9d49a036c807ff03d",
+          "client": "mobile",
+          "providerId": "1jour1film0626",
+          "fixture": "interstellar",
+          "requestType": "movie",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T13:10:06.336104Z",
+          "resolvedAt": null,
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T13:10:06.336104Z",
+          "lastRunId": "53299972582",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap"
+        },
+        {
           "id": "02624db5b0fec0d1bdda",
           "client": "tv",
           "providerId": "animesama-co",
@@ -1006079,38 +1006106,12 @@
             "capture-media-network",
             "inspect-player-javascript"
           ]
-        },
-        {
-          "id": "51af9fc4790e192126da",
-          "client": "desktop",
-          "providerId": "mugiwarastream",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "anime",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 14,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
         }
       ]
     },
     "readerLearningFailures": {
       "schemaVersion": 2,
-      "updatedAt": "2027-01-02T13:08:54.616174Z",
+      "updatedAt": "2027-01-02T13:10:07.262521Z",
       "entries": [
         {
           "clients": [
@@ -1011623,6 +1011624,39 @@
         },
         {
           "clients": [
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 5,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
+          "fixtures": [
+            "high-school-of-the-dead-2010-s01e01",
+            "house-of-the-dragon-2022-s01e01",
+            "interstellar",
+            "record-of-ragnarok-2021-s01e01",
+            "shgun-2024-s01e01",
+            "soul-2020",
+            "spider-man-no-way-home-2021",
+            "spy-x-family-2022-s01e01",
+            "stranger-things-2016-s01e01",
+            "the-last-of-us-2023-s01e01"
+          ],
+          "incompleteOccurrences": 5,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53299972582",
+          "lastSeenAt": "2027-01-02T13:10:07.262521Z",
+          "learningOnly": true,
+          "occurrences": 10,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "1jour1film0626",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
             "tv"
           ],
           "completeOccurrences": 6,
@@ -1011763,37 +1011797,6 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "latestmovies",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 4,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
-          "fixtures": [
-            "high-school-of-the-dead-2010-s01e01",
-            "house-of-the-dragon-2022-s01e01",
-            "record-of-ragnarok-2021-s01e01",
-            "shgun-2024-s01e01",
-            "soul-2020",
-            "spider-man-no-way-home-2021",
-            "spy-x-family-2022-s01e01",
-            "stranger-things-2016-s01e01",
-            "the-last-of-us-2023-s01e01"
-          ],
-          "incompleteOccurrences": 5,
-          "lastEvidenceComplete": false,
-          "lastRunId": "52012513841",
-          "lastSeenAt": "2026-12-27T08:49:24.762371Z",
-          "learningOnly": true,
-          "occurrences": 9,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "1jour1film0626",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1015231,7 +1015234,6 @@
         }
       ],
       "importedRunIds": [
-        "33017287804",
         "33019047470",
         "33032254755",
         "33032254751",
@@ -1015330,9 +1015332,12 @@
         "53227635735",
         "53237300789",
         "53239040215",
-        "53299986862"
+        "53299986862",
+        "53299972582"
       ],
-      "lastRunOwnershipCounts": {},
+      "lastRunOwnershipCounts": {
+        "provider_learning": 1
+      },
       "labEmulationExcluded": 0,
       "policy": {
         "learningAllowedFromIncompleteEvidence": true,
