@@ -191,10 +191,19 @@ done
 
 LOGS=("${WORKSPACE}"/mobile-native-corpus-*.log)
 MATRIX_STATUS=0
+MATRIX_FIXTURE_ARGS=()
+# A focused request executes only its explicit fixture(s), mirroring TV.
+# Ordinary and rotating corpus runs retain the full declared-lane gate.
+if [[ ( -n "$TARGET_FIXTURE" && "$TARGET_FIXTURE" != "all" ) || -n "$TARGET_FIXTURES" ]]; then
+  for fixture in "${FIXTURES[@]}"; do
+    MATRIX_FIXTURE_ARGS+=(--target-fixture "$fixture")
+  done
+fi
 python3 "$NIAKVIO/scripts/gate_native_declared_provider_matrix.py" \
   --client mobile \
   --manifest "$NIAKVIO/$TARGET_MANIFEST" \
   --corpus "$NIAKVIO/.github/triggers/nuvio-client-lab.json" \
+  "${MATRIX_FIXTURE_ARGS[@]}" \
   "${LOGS[@]}" || MATRIX_STATUS=$?
 APP_SELECTION_STATUS=0
 python3 "$APP_SELECTION_GATE" --client mobile "${LOGS[@]}" || APP_SELECTION_STATUS=$?

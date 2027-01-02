@@ -1001,19 +1001,22 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
             terminal.await(__PLAYER_TIMEOUT_MS__L, TimeUnit.MILLISECONDS)
             val terminalState = terminalStateRef.get()
             val error = errorRef.get()
-            val snapshot = snapshotRef.get()
+            var snapshot = snapshotRef.get()
             var audioTracks = runCatching { controllerRef.get()?.getAudioTracks().orEmpty() }
                 .getOrDefault(emptyList())
             var subtitleTracks = runCatching { controllerRef.get()?.getSubtitleTracks().orEmpty() }
                 .getOrDefault(emptyList())
-            if (terminalState == "success" && (audioTracks.isEmpty() || subtitleTracks.isEmpty())) {
-                repeat(8) {
-                    if (audioTracks.isNotEmpty() && subtitleTracks.isNotEmpty()) return@repeat
+            if (terminalState == "success" && audioTracks.isEmpty()) {
+                // ExoPlayer can expose video dimensions before its HLS audio
+                // playlist media tracks materialize in currentTracks. Wait a
+                // bounded time for the production controller to report audio
+                // instead of recording a false zero-track observation.
+                for (attempt in 0 until 64) {
+                    if (audioTracks.isNotEmpty()) break
                     Thread.sleep(125L)
-                    if (audioTracks.isEmpty()) {
-                        audioTracks = runCatching { controllerRef.get()?.getAudioTracks().orEmpty() }
-                            .getOrDefault(emptyList())
-                    }
+                    snapshot = snapshotRef.get() ?: snapshot
+                    audioTracks = runCatching { controllerRef.get()?.getAudioTracks().orEmpty() }
+                        .getOrDefault(emptyList())
                     if (subtitleTracks.isEmpty()) {
                         subtitleTracks = runCatching { controllerRef.get()?.getSubtitleTracks().orEmpty() }
                             .getOrDefault(emptyList())
