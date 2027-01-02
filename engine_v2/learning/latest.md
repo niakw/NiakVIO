@@ -619,3 +619,95 @@ Native player failure for this provider is causally classified as media_extracti
 ## Privacy
 
 No raw URLs, tokens, header values, cookies, private notes or spreadsheet text are copied into persistent Brain learning state.
+
+<!-- NATIVE_READER_BACKLOG_BEGIN -->
+## Native reader bug backlog
+
+Open reader bugs: **1815**  
+Resolved reader bugs retained: **185**  
+Open external/context candidates: **0**
+
+| Provider | Client | Fixture | Failure | Scope | Count |
+|---|---|---|---|---|---:|
+| `allwish` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 22 |
+| `anime-sama` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 86 |
+| `castle` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 11 |
+| `castle` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 11 |
+| `castle` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 11 |
+| `cineby` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 44 |
+| `cineby` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 44 |
+| `cineby` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 44 |
+| `french-manga` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 105 |
+| `french-manga` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 110 |
+| `hdhub4u` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 36 |
+| `hdhub4u` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 65 |
+| `movieshunt` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 49 |
+| `playimdb` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 33 |
+| `playimdb` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 33 |
+| `playimdb` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 33 |
+| `purstream` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 11 |
+| `purstream` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 11 |
+| `purstream` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 11 |
+| `uhdmovies` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 32 |
+| `vegamovies` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 30 |
+| `vegamovies` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 44 |
+| `vegamovies` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 44 |
+| `videasy` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 66 |
+| `videasy` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 53 |
+| `videasy` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 60 |
+| `goated` | desktop | breaking-bad-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `goated` | desktop | jujutsu-kaisen-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `goated` | desktop | sinners-2025 | `media_extraction_gap` | provider_or_context | 10 |
+| `hdghartv` | desktop | breaking-bad-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `hdghartv` | desktop | jujutsu-kaisen-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `hdghartv` | desktop | sinners-2025 | `media_extraction_gap` | provider_or_context | 10 |
+| `kisskh` | desktop | breaking-bad-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `kisskh` | desktop | jujutsu-kaisen-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `kisskh` | desktop | sinners-2025 | `media_extraction_gap` | provider_or_context | 10 |
+| `nakios` | desktop | breaking-bad-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `nakios` | desktop | jujutsu-kaisen-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `nakios` | desktop | jujutsu-kaisen-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `nakios` | desktop | sinners-2025 | `media_extraction_gap` | provider_or_context | 10 |
+| `peachify` | desktop | breaking-bad-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `peachify` | desktop | jujutsu-kaisen-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `peachify` | desktop | sinners-2025 | `media_extraction_gap` | provider_or_context | 10 |
+| `vidrock` | desktop | breaking-bad-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `vidrock` | desktop | jujutsu-kaisen-s01e01 | `media_extraction_gap` | provider_or_context | 10 |
+| `vidrock` | desktop | sinners-2025 | `media_extraction_gap` | provider_or_context | 10 |
+| `waveanime` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 10 |
+| `4khdhub` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `4khdhub` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `4khdhub` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `allmovieland` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `allmovieland` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `allmovieland` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `anidb` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `anikototv` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `anime-sama` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `animepahe` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animepahe` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animepahe` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animepahe` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `animesalt` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animesalt` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animesalt` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animesalt` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `animesultra` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animesultra` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `animetsu` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animevostfr` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `animevostfr` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `animezey` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `anizone` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `cinemacity` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `cinemacity` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `cinemacity` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `cinemm` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `cinemm` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `cinemm` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `dooflix` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `dooflix` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `dooflix` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
+| `dulourd` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+
+<!-- NATIVE_READER_BACKLOG_END -->
