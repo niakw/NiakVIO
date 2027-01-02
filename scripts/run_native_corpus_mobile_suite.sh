@@ -100,7 +100,7 @@ if adb shell pm path com.nuviodebug.com >/dev/null 2>&1; then
   adb uninstall com.nuviodebug.com >/dev/null 2>&1 || true
 fi
 
-"$MOBILE_ROOT/gradlew" -p "$MOBILE_ROOT" :androidApp:installFullDebug -Pnuvio.android.distribution=full --console=plain || exit $?
+"$MOBILE_ROOT/gradlew" -p "$MOBILE_ROOT" :androidApp:installFullDebug -Pnuvio.android.distribution=full --console=plain --max-workers=1 || exit $?
 if ! adb shell pm path com.nuviodebug.com >/dev/null 2>&1; then
   echo "Official NuvioMobile debug application com.nuviodebug.com is not installed" >&2
   exit 98
@@ -138,17 +138,21 @@ for fixture in "${FIXTURES[@]}"; do
    # Watchers read the same live log; stop/wait their owned PIDs before analysis.
   adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S' >> "$LOG" 2>&1 &
   LOGCAT_PID=$!
+  ( tail -n +1 -F "$LOG" 2>/dev/null | grep --line-buffered -aE 'FIELD_NATIVE_MOBILE_RUNTIME_PROBE|FIELD_NATIVE_(CORPUS_BEGIN|CORPUS_END|RESULT|ERROR)' ) &
+  MARKER_PID=$!
   bash "$FRONTEND_WATCHER" mobile "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > "$FRONT_LOG" 2>&1 &
   WATCH_PID=$!
 
   RUNTIME_STATUS=0
-  "$MOBILE_ROOT/gradlew" -p "$MOBILE_ROOT" ":composeApp:$MOBILE_TASK" -Pnuvio.android.distribution=full --console=plain || RUNTIME_STATUS=$?
+  "$MOBILE_ROOT/gradlew" -p "$MOBILE_ROOT" ":composeApp:$MOBILE_TASK" -Pnuvio.android.distribution=full --console=plain --max-workers=1 || RUNTIME_STATUS=$?
   sleep 1
   # Gradle's terminal log can outrun synchronous screenshot collection. Only
 # the real watcher receipt, never an inferred marker, satisfies this drain.
 bash "$NIAKVIO/scripts/drain_native_frontend_phase.sh" mobile "$LOG" "$FRONT_LOG" "$WATCH_PID" 12
 kill "$WATCH_PID" 2>/dev/null || true
   wait "$WATCH_PID" 2>/dev/null || true
+  pkill -P "$MARKER_PID" 2>/dev/null || true
+  kill "$MARKER_PID" 2>/dev/null || true
   kill "$LOGCAT_PID" 2>/dev/null || true
   wait "$LOGCAT_PID" 2>/dev/null || true
 

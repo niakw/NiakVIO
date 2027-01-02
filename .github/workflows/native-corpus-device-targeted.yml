@@ -724,6 +724,19 @@ jobs:
           NIAKVIO_PRIMARY_FIXTURE="$NIAKVIO_TARGET_FIXTURE" \
             bash "$GITHUB_WORKSPACE/niakvio/scripts/run_native_corpus_desktop_suite.sh"
 
+      - name: Prebuild official NuvioMobile debug APK before emulator boot
+        if: matrix.device == 'mobile'
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          set -euo pipefail
+          MOBILE_ROOT="$GITHUB_WORKSPACE/nuvio-mobile"
+          # Build and dex the large official Mobile app while the emulator is
+          # not running, then let the emulator step reuse Gradle outputs and
+          # only install + run the device-test APK.
+          "$MOBILE_ROOT/gradlew" -p "$MOBILE_ROOT" :androidApp:assembleFullDebug \
+            -Pnuvio.android.distribution=full --console=plain --max-workers=1
+
       - name: Execute six works across every provider in isolated Mobile emulator
         if: matrix.device == 'mobile'
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
