@@ -922,13 +922,29 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
             // Kotlin namespace/targetContext package. Official build variants may keep
             // com.nuvio.app.MainActivity while using a different applicationId.
             val launcherQuery = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val launchActivity = context.packageManager.queryIntentActivities(launcherQuery, 0)
+            val launcherActivities = context.packageManager.queryIntentActivities(launcherQuery, 0)
+            val launchActivity = launcherActivities
                 .firstOrNull { info -> info.activityInfo?.name == MainActivity::class.java.name }
-                ?: context.packageManager.queryIntentActivities(launcherQuery, 0)
-                    .firstOrNull { info ->
-                        info.activityInfo?.name?.endsWith(".MainActivity") == true &&
-                            info.activityInfo?.applicationInfo?.sourceDir == context.applicationInfo.sourceDir
+                ?: launcherActivities
+                    .firstOrNull { info -> info.activityInfo?.applicationInfo?.sourceDir == context.applicationInfo.sourceDir }
+                    ?.let { alias ->
+                        runCatching {
+                            android.content.pm.ResolveInfo().apply {
+                                activityInfo = context.packageManager.getActivityInfo(
+                                    android.content.ComponentName(alias.activityInfo.packageName, MainActivity::class.java.name),
+                                    0,
+                                )
+                            }
+                        }.getOrNull()
                     }
+                ?: runCatching {
+                    android.content.pm.ResolveInfo().apply {
+                        activityInfo = context.packageManager.getActivityInfo(
+                            android.content.ComponentName(context.applicationInfo.packageName, MainActivity::class.java.name),
+                            0,
+                        )
+                    }
+                }.getOrNull()
                 ?: return NativePlayerProbe("error", "nuvio-mobile", "MainActivity", "NO_LAUNCH_ACTIVITY", 0, "player_setup", host, null)
             val intent = Intent().setClassName(
                 launchActivity.activityInfo.packageName,
