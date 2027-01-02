@@ -349,7 +349,86 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
                 }}
             }}
         }}
+        if "{client}" == "mobile") {{
+            probeOfficialMobileRuntime()
+        }}
         return byId
+    }}
+
+    // Test-owned synthetic runtime controls. They never request real media,
+    // never alter provider bytes and never claim playback authority. They only
+    // distinguish a paused search gate from QuickJS/fetch/repository failure.
+    private fun probeOfficialMobileRuntime() {{
+        val immediateCode = "module.exports.getStreams = function() {{ return [{{title:'control',url:'https://example.invalid/runtime-control.mp4'}}]; }};"
+        val awaitedCode = "module.exports.getStreams = async function() {{ await Promise.resolve(1); return [{{title:'control',url:'https://example.invalid/runtime-control.mp4'}}]; }};"
+        val synthetic = PluginScraper(
+            id = "niakvio-test-only-control:runtime-control",
+            repositoryUrl = repositoryManifestUrl,
+            name = "runtime-control",
+            description = "",
+            version = "0",
+            filename = "runtime-control.js",
+            supportedTypes = listOf("movie"),
+            enabled = true,
+            manifestEnabled = true,
+            hasSettings = false,
+            logo = null,
+            contentLanguage = emptyList(),
+            formats = null,
+            code = immediateCode,
+        )
+        val probeRuntime = com.nuvio.app.features.plugins.runtime.PluginRuntime
+        fun runBounded(label: String, block: suspend () -> List<PluginRuntimeResult>) {{
+            val started = System.currentTimeMillis()
+            val executor = java.util.concurrent.Executors.newSingleThreadExecutor {{ runnable ->
+                Thread(runnable, "niakvio-runtime-probe-" + label).apply {{ isDaemon = true }}
+            }}
+            val future = executor.submit(java.util.concurrent.Callable {{
+                runBlocking {{ block() }}
+            }})
+            val outcome = try {{
+                val rows = future.get(8_000L, java.util.concurrent.TimeUnit.MILLISECONDS)
+                "count=" + rows.size
+            }} catch (timeout: java.util.concurrent.TimeoutException) {{
+                future.cancel(true)
+                "timeout_ms=8000"
+            }} catch (error: Throwable) {{
+                "error=" + error.javaClass.simpleName + ":" + (error.message ?: "")
+            }} finally {{
+                executor.shutdownNow()
+            }}
+            emit("FIELD_NATIVE_MOBILE_RUNTIME_PROBE label=$label duration_ms=" + (System.currentTimeMillis() - started) + " outcome64=" + b64(outcome) + " proof_authority=false")
+        }}
+        runBounded("direct_immediate_no_pause") {{
+            probeRuntime.executePlugin(
+                code = immediateCode,
+                tmdbId = "1",
+                mediaType = "movie",
+                season = null,
+                episode = null,
+                scraperId = synthetic.id,
+                respectSearchPause = false,
+            )
+        }}
+        runBounded("direct_awaited_no_pause") {{
+            probeRuntime.executePlugin(
+                code = awaitedCode,
+                tmdbId = "1",
+                mediaType = "movie",
+                season = null,
+                episode = null,
+                scraperId = synthetic.id,
+                respectSearchPause = false,
+            )
+        }}
+        runBounded("repository_default_respect_pause") {{
+            PluginRepository.executeScraper(synthetic, "1", "movie", null, null).getOrThrow()
+        }}
+        PluginRepository.setLocalPluginSearchPaused(false)
+        runBounded("repository_after_unpause") {{
+            PluginRepository.executeScraper(synthetic, "1", "movie", null, null).getOrThrow()
+        }}
+        emit("FIELD_NATIVE_MOBILE_RUNTIME_PROBE_COMPLETE client={client} fixture=$fixtureSlugForLoad test_only=true proof_authority=false")
     }}
 '''
 
@@ -491,7 +570,7 @@ def replace_official_execution(text: str, client: str, candidate_execution_sha25
             r"\)",
             flags=re.S,
         )
-        replacement = "PluginRepository.executeScraper(loadedScraper, tmdbId, requestMediaType, season, episode).getOrThrow()"
+        replacement = "run { PluginRepository.setLocalPluginSearchPaused(false); PluginRepository.executeScraper(loadedScraper, tmdbId, requestMediaType, season, episode).getOrThrow() }"
     text, count = pattern.subn(replacement, text, count=1)
     if count != 1:
         raise SystemExit(f"provider-loading official execution rewrite client={client} count={count}")
