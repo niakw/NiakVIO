@@ -956536,10 +956536,9 @@
   "nativeReaderRepairMemory": {
     "readerBacklog": {
       "schemaVersion": 1,
-      "updatedAt": "2027-01-02T14:57:48.678940Z",
-      "lastRunId": "53307242170",
+      "updatedAt": "2027-01-02T15:16:40.113414Z",
+      "lastRunId": "53305943152",
       "importedRunIds": [
-        "32610598607",
         "32664318752",
         "32740175018",
         "32892598479",
@@ -956638,17 +956637,10 @@
         "53299972553",
         "53305943232",
         "53305943020",
-        "53307242170"
+        "53307242170",
+        "53305943152"
       ],
       "importedEvidenceIds": [
-        "70a1e50d0bef387e1384b433360b76fd",
-        "48bda90755f1b6cf0a26ba2445818b49",
-        "1a5b78dfc5ab351870456047b9b091af",
-        "9765b72694d5aa4b4058050dc741ae1f",
-        "6f1c600b022b34555e9ac6e014f9d64b",
-        "588ac4390b3c51c447f215be28ac80c8",
-        "bbe7c9d60317029b5fee35233b2b464b",
-        "37e0556930e62a2695c840730d9a287e",
         "1cea9e277c839a1729ad35bafbc3d9b1",
         "0072c94bd647204902fa8bd153f11c6c",
         "fe9685089dc904ac4e4c3a0db3e241e0",
@@ -957140,13 +957132,21 @@
         "7d5f45de7496f328acac129736d8c93c",
         "d8c1ea3aee7f4d5fa157a14f6cf29da4",
         "96dbe12032a614ed2277190499fb0c8a",
-        "59bb7be099475ff96681c0e37bbde863"
+        "59bb7be099475ff96681c0e37bbde863",
+        "8e7f1215b76a1153b7accc5d55b1f252",
+        "4807990030c9a9777d15ddecfc5d7169",
+        "c8d5b07f929048f671569c19b30502bb",
+        "22f74b6a3e6f36a4cf532f1a7e24fec1",
+        "8e8c31fb10abbf47f4934532e784f2ee",
+        "511ac93590ec0e1d9f5c7b9d81660c3d",
+        "6b314f8967a497bfeb71b38bb40c0ca3",
+        "7785696c2a83f6c8613d3ffdde04c375"
       ],
-      "importedDiagnosisFilesThisRun": 5,
+      "importedDiagnosisFilesThisRun": 8,
       "skippedIncompleteThisRun": 0,
       "skippedDuplicateThisRun": 0,
-      "openCount": 1876,
-      "resolvedCount": 124,
+      "openCount": 1883,
+      "resolvedCount": 117,
       "externalCandidateOpenCount": 0,
       "entries": [
         {
@@ -967700,6 +967700,31 @@
           "hypotheses": []
         },
         {
+          "id": "9875b1bf80027075b0c0",
+          "client": "tv",
+          "providerId": "hianime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 3,
+          "consecutiveFailures": 3,
+          "healthyRetests": 0,
+          "firstSeenAt": "2026-08-22T21:20:57.991610Z",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
+          "hypotheses": [
+            "native-client-transport-differential"
+          ]
+        },
+        {
           "id": "747744d6d4c5908ba989",
           "client": "tv",
           "providerId": "4khdhub",
@@ -969099,32 +969124,6 @@
           "lastOutcome": "failure",
           "lastReason": "playback_player_error",
           "hypotheses": []
-        },
-        {
-          "id": "9875b1bf80027075b0c0",
-          "client": "tv",
-          "providerId": "hianime",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "anime",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 2,
-          "consecutiveFailures": 2,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T21:20:57.991610Z",
-          "lastSeenAt": "2026-08-23T04:33:26.587968Z",
-          "resolvedAt": null,
-          "lastRunId": "32610598607",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
         },
         {
           "id": "5d302407b917d6c2ba9f",
@@ -977068,6 +977067,77 @@
           "hypotheses": []
         },
         {
+          "id": "dcc0aaeac56099f499b1",
+          "client": "tv",
+          "providerId": "french-manga",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "media_extraction_gap",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 9,
+          "consecutiveFailures": 2,
+          "healthyRetests": 1,
+          "firstSeenAt": "2026-08-22T21:20:57.991610Z",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap",
+          "hypotheses": [
+            "native-client-transport-differential"
+          ]
+        },
+        {
+          "id": "1ed5f34ceefcaa4cdb03",
+          "client": "tv",
+          "providerId": "french-manga",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "native_quickjs_zero_stream",
+          "layer": "client_provider_execution_unresolved",
+          "scope": "client_runtime_vs_provider",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": false,
+          "occurrences": 2,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2026-12-08T03:30:13.805898Z",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_quickjs_zero_stream",
+          "hypotheses": []
+        },
+        {
+          "id": "c6cc58a3362ea85fb802",
+          "client": "tv",
+          "providerId": "french-manga",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_error",
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "status": "open",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "occurrences": 4,
+          "consecutiveFailures": 2,
+          "healthyRetests": 0,
+          "firstSeenAt": "2026-12-08T03:30:13.805898Z",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_error",
+          "hypotheses": []
+        },
+        {
           "id": "09cf8b6bac4d04bb62da",
           "client": "tv",
           "providerId": "animoflix",
@@ -977138,57 +977208,6 @@
           "lastReason": "playback_timeout",
           "hypotheses": [
             "diagnose-native-reader-timeout"
-          ]
-        },
-        {
-          "id": "7abd9be7d77692bbd159",
-          "client": "tv",
-          "providerId": "anime-sama",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "anime",
-          "failureClass": "playback_timeout",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-23T04:33:26.587968Z",
-          "lastSeenAt": "2026-08-23T04:33:26.587968Z",
-          "resolvedAt": null,
-          "lastRunId": "32610598607",
-          "lastOutcome": "failure",
-          "lastReason": "playback_timeout",
-          "hypotheses": [
-            "diagnose-native-reader-timeout"
-          ]
-        },
-        {
-          "id": "78be2f7b8aa3cbe7a267",
-          "client": "tv",
-          "providerId": "animesama-co",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "anime",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-23T04:33:26.587968Z",
-          "lastSeenAt": "2026-08-23T04:33:26.587968Z",
-          "resolvedAt": null,
-          "lastRunId": "32610598607",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
           ]
         },
         {
@@ -988562,77 +988581,6 @@
             "capture-media-network",
             "inspect-player-javascript"
           ]
-        },
-        {
-          "id": "dcc0aaeac56099f499b1",
-          "client": "tv",
-          "providerId": "french-manga",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "anime",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 8,
-          "consecutiveFailures": 1,
-          "healthyRetests": 1,
-          "firstSeenAt": "2026-08-22T21:20:57.991610Z",
-          "lastSeenAt": "2026-12-08T03:30:13.805898Z",
-          "resolvedAt": null,
-          "lastRunId": "47975172492",
-          "lastOutcome": "failure",
-          "lastReason": "media_extraction_gap",
-          "hypotheses": [
-            "native-client-transport-differential"
-          ]
-        },
-        {
-          "id": "1ed5f34ceefcaa4cdb03",
-          "client": "tv",
-          "providerId": "french-manga",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "anime",
-          "failureClass": "native_quickjs_zero_stream",
-          "layer": "client_provider_execution_unresolved",
-          "scope": "client_runtime_vs_provider",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": false,
-          "occurrences": 1,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-12-08T03:30:13.805898Z",
-          "lastSeenAt": "2026-12-08T03:30:13.805898Z",
-          "resolvedAt": null,
-          "lastRunId": "47975172492",
-          "lastOutcome": "failure",
-          "lastReason": "native_quickjs_zero_stream",
-          "hypotheses": []
-        },
-        {
-          "id": "c6cc58a3362ea85fb802",
-          "client": "tv",
-          "providerId": "french-manga",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "unknown",
-          "failureClass": "native_runtime_fetch_error",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "open",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 3,
-          "consecutiveFailures": 1,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-12-08T03:30:13.805898Z",
-          "lastSeenAt": "2026-12-08T03:30:13.805898Z",
-          "resolvedAt": null,
-          "lastRunId": "47975172492",
-          "lastOutcome": "failure",
-          "lastReason": "native_runtime_fetch_error",
-          "hypotheses": []
         },
         {
           "id": "50bfc148c2a169faae84",
@@ -1002866,6 +1002814,219 @@
           ]
         },
         {
+          "id": "14a047eea4fd9f06e561",
+          "client": "tv",
+          "providerId": "anisama",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap"
+        },
+        {
+          "id": "17b535be1e1efc74355d",
+          "client": "tv",
+          "providerId": "anisama",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "native_quickjs_zero_stream",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [],
+          "layer": "client_provider_execution_unresolved",
+          "scope": "client_runtime_vs_provider",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": false,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_quickjs_zero_stream"
+        },
+        {
+          "id": "f982da0d52481b065c97",
+          "client": "tv",
+          "providerId": "anisama",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_status",
+          "occurrences": 11,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_status"
+        },
+        {
+          "id": "e66833e33444c301d8fb",
+          "client": "tv",
+          "providerId": "french-anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "media_extraction_gap",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [
+            "capture-media-network",
+            "inspect-player-javascript"
+          ],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "media_extraction_gap"
+        },
+        {
+          "id": "389ab0aa26c0e3666859",
+          "client": "tv",
+          "providerId": "french-anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "native_quickjs_zero_stream",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [],
+          "layer": "client_provider_execution_unresolved",
+          "scope": "client_runtime_vs_provider",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": false,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_quickjs_zero_stream"
+        },
+        {
+          "id": "d82c8106ea27ee6a239a",
+          "client": "tv",
+          "providerId": "french-anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_status",
+          "occurrences": 4,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_status"
+        },
+        {
+          "id": "1d10b033239397c6b994",
+          "client": "tv",
+          "providerId": "french-manga",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_status",
+          "occurrences": 7,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_status"
+        },
+        {
+          "id": "9d4b3b41e36f57961405",
+          "client": "tv",
+          "providerId": "hianime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "anime",
+          "failureClass": "native_quickjs_zero_stream",
+          "occurrences": 1,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [],
+          "layer": "client_provider_execution_unresolved",
+          "scope": "client_runtime_vs_provider",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": false,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_quickjs_zero_stream"
+        },
+        {
+          "id": "98ac05407740b7c20de2",
+          "client": "tv",
+          "providerId": "hianime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestType": "unknown",
+          "failureClass": "native_runtime_fetch_status",
+          "occurrences": 5,
+          "consecutiveFailures": 1,
+          "healthyRetests": 0,
+          "firstSeenAt": "2027-01-02T15:16:40.113414Z",
+          "resolvedAt": null,
+          "hypotheses": [],
+          "layer": "provider_or_playback_context",
+          "scope": "provider_or_context",
+          "externalCandidate": false,
+          "providerJsMutationAllowed": true,
+          "status": "open",
+          "lastSeenAt": "2027-01-02T15:16:40.113414Z",
+          "lastRunId": "53305943152",
+          "lastOutcome": "failure",
+          "lastReason": "native_runtime_fetch_status"
+        },
+        {
           "id": "02624db5b0fec0d1bdda",
           "client": "tv",
           "providerId": "animesama-co",
@@ -1005890,194 +1006051,12 @@
             "capture-media-network",
             "inspect-player-javascript"
           ]
-        },
-        {
-          "id": "548a36a457291f5eb5f7",
-          "client": "desktop",
-          "providerId": "dulourd",
-          "fixture": "hell-teacher-nube-2025-s01e01",
-          "requestType": "tv",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "16b870755f4f72a21637",
-          "client": "desktop",
-          "providerId": "flemmix",
-          "fixture": "breaking-bad-s01e01",
-          "requestType": "tv",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 14,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "c676ba4f5a735eb6299e",
-          "client": "desktop",
-          "providerId": "flemmix",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestType": "tv",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 14,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "a7b0a6b9f7def06046ed",
-          "client": "desktop",
-          "providerId": "flemmix",
-          "fixture": "sinners-2025",
-          "requestType": "movie",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 14,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "9f4993e348a810e5084a",
-          "client": "desktop",
-          "providerId": "flemmix",
-          "fixture": "colony-2021",
-          "requestType": "movie",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "51dd2676843a51c899b0",
-          "client": "desktop",
-          "providerId": "flemmix",
-          "fixture": "failure-frame-s01e01",
-          "requestType": "tv",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
-        },
-        {
-          "id": "225744fb7ce44a66abea",
-          "client": "desktop",
-          "providerId": "flemmix",
-          "fixture": "hell-teacher-nube-2025-s01e01",
-          "requestType": "tv",
-          "failureClass": "media_extraction_gap",
-          "layer": "provider_or_playback_context",
-          "scope": "provider_or_context",
-          "status": "resolved",
-          "externalCandidate": false,
-          "providerJsMutationAllowed": true,
-          "occurrences": 7,
-          "consecutiveFailures": 0,
-          "healthyRetests": 0,
-          "firstSeenAt": "2026-08-22T19:38:16.163525Z",
-          "lastSeenAt": "2026-08-27T01:50:11.630186Z",
-          "resolvedAt": "2026-08-27T01:50:11.630186Z",
-          "lastRunId": "33019047470",
-          "lastOutcome": "failure_class_changed",
-          "lastReason": "fresh_native_reader_route_no_longer_reports_this_failure_class",
-          "hypotheses": [
-            "capture-media-network",
-            "inspect-player-javascript"
-          ]
         }
       ]
     },
     "readerLearningFailures": {
       "schemaVersion": 2,
-      "updatedAt": "2027-01-02T14:57:49.886765Z",
+      "updatedAt": "2027-01-02T15:16:41.103341Z",
       "entries": [
         {
           "clients": [
@@ -1006240,7 +1006219,7 @@
           "clients": [
             "tv"
           ],
-          "completeOccurrences": 206,
+          "completeOccurrences": 217,
           "deepRetryRequested": false,
           "failureClass": "native_runtime_fetch_status",
           "firstSeenAt": "2026-12-09T01:28:18.261446Z",
@@ -1006248,15 +1006227,16 @@
             "dan-da-dan-2024-s01e01",
             "high-school-dxd-2012-s01e01",
             "high-school-of-the-dead-2010-s01e01",
+            "jujutsu-kaisen-s01e01",
             "maid-sama-2010-s01e01",
             "steins-gate-2011-s01e01"
           ],
           "incompleteOccurrences": 0,
           "lastEvidenceComplete": true,
-          "lastRunId": "48192102717",
-          "lastSeenAt": "2026-12-09T01:28:18.261446Z",
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
           "learningOnly": true,
-          "occurrences": 206,
+          "occurrences": 217,
           "owner": "unresolved_nonblocking",
           "productionWritesAllowed": false,
           "providerId": "anisama",
@@ -1010722,6 +1010702,33 @@
           ],
           "completeOccurrences": 16,
           "deepRetryRequested": false,
+          "failureClass": "native_runtime_fetch_error",
+          "firstSeenAt": "2026-12-02T03:20:37.888978Z",
+          "fixtures": [
+            "health-anime-95479-s1e1",
+            "jujutsu-kaisen-s01e01",
+            "mushoku-tensei-jobless-reincarnation-2021-s01e01",
+            "record-of-ragnarok-2021-s01e01",
+            "sakamoto-days-2025-s01e01"
+          ],
+          "incompleteOccurrences": 0,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "learningOnly": true,
+          "occurrences": 16,
+          "owner": "unresolved_nonblocking",
+          "productionWritesAllowed": false,
+          "providerId": "french-manga",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "tv"
+          ],
+          "completeOccurrences": 16,
+          "deepRetryRequested": false,
           "failureClass": "native_quickjs_zero_stream",
           "firstSeenAt": "2026-12-02T03:20:37.888978Z",
           "fixtures": [
@@ -1010884,33 +1010891,6 @@
           "completeOccurrences": 15,
           "deepRetryRequested": false,
           "failureClass": "native_runtime_fetch_error",
-          "firstSeenAt": "2026-12-02T03:20:37.888978Z",
-          "fixtures": [
-            "health-anime-95479-s1e1",
-            "jujutsu-kaisen-s01e01",
-            "mushoku-tensei-jobless-reincarnation-2021-s01e01",
-            "record-of-ragnarok-2021-s01e01",
-            "sakamoto-days-2025-s01e01"
-          ],
-          "incompleteOccurrences": 0,
-          "lastEvidenceComplete": true,
-          "lastRunId": "48060215401",
-          "lastSeenAt": "2026-12-08T13:09:46.507485Z",
-          "learningOnly": true,
-          "occurrences": 15,
-          "owner": "unresolved_nonblocking",
-          "productionWritesAllowed": false,
-          "providerId": "french-manga",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 15,
-          "deepRetryRequested": false,
-          "failureClass": "native_runtime_fetch_error",
           "firstSeenAt": "2026-12-02T03:21:38.929361Z",
           "fixtures": [
             "guardians-of-the-galaxy-2014",
@@ -1010989,6 +1010969,30 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "67movies",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "tv"
+          ],
+          "completeOccurrences": 14,
+          "deepRetryRequested": false,
+          "failureClass": "native_runtime_fetch_status",
+          "firstSeenAt": "2026-12-08T21:11:57.717787Z",
+          "fixtures": [
+            "jujutsu-kaisen-s01e01",
+            "tonikawa-over-the-moon-for-you-2020-s01e01"
+          ],
+          "incompleteOccurrences": 0,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "learningOnly": true,
+          "occurrences": 14,
+          "owner": "unresolved_nonblocking",
+          "productionWritesAllowed": false,
+          "providerId": "french-manga",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1012088,6 +1012092,36 @@
         },
         {
           "clients": [
+            "mobile",
+            "tv"
+          ],
+          "completeOccurrences": 8,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
+          "fixtures": [
+            "dan-da-dan-2024-s01e01",
+            "high-school-dxd-2012-s01e01",
+            "high-school-of-the-dead-2010-s01e01",
+            "jujutsu-kaisen-s01e01",
+            "maid-sama-2010-s01e01",
+            "record-of-ragnarok-2021-s01e01",
+            "steins-gate-2011-s01e01"
+          ],
+          "incompleteOccurrences": 1,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "learningOnly": true,
+          "occurrences": 9,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "anisama",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
             "tv"
           ],
           "completeOccurrences": 5,
@@ -1012458,36 +1012492,6 @@
         },
         {
           "clients": [
-            "mobile",
-            "tv"
-          ],
-          "completeOccurrences": 7,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
-          "fixtures": [
-            "dan-da-dan-2024-s01e01",
-            "high-school-dxd-2012-s01e01",
-            "high-school-of-the-dead-2010-s01e01",
-            "jujutsu-kaisen-s01e01",
-            "maid-sama-2010-s01e01",
-            "record-of-ragnarok-2021-s01e01",
-            "steins-gate-2011-s01e01"
-          ],
-          "incompleteOccurrences": 1,
-          "lastEvidenceComplete": true,
-          "lastRunId": "53305943232",
-          "lastSeenAt": "2027-01-02T14:34:24.526315Z",
-          "learningOnly": true,
-          "occurrences": 8,
-          "owner": "provider_learning",
-          "productionWritesAllowed": false,
-          "providerId": "anisama",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
             "tv"
           ],
           "completeOccurrences": 2,
@@ -1012513,6 +1012517,34 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "cinetimes",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "tv"
+          ],
+          "completeOccurrences": 8,
+          "deepRetryRequested": false,
+          "failureClass": "native_quickjs_zero_stream",
+          "firstSeenAt": "2026-11-19T12:34:16.822878Z",
+          "fixtures": [
+            "health-anime-95479-s1e1",
+            "jujutsu-kaisen-s01e01",
+            "mushoku-tensei-jobless-reincarnation-2021-s01e01",
+            "record-of-ragnarok-2021-s01e01",
+            "sakamoto-days-2025-s01e01",
+            "tonikawa-over-the-moon-for-you-2020-s01e01"
+          ],
+          "incompleteOccurrences": 0,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "learningOnly": true,
+          "occurrences": 8,
+          "owner": "unresolved_nonblocking",
+          "productionWritesAllowed": false,
+          "providerId": "french-manga",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1012592,57 +1012624,6 @@
           "providerId": "uhdmovies",
           "providerJsMutationAllowed": false,
           "vendorWait": true
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 7,
-          "deepRetryRequested": false,
-          "failureClass": "native_quickjs_zero_stream",
-          "firstSeenAt": "2026-11-19T12:34:16.822878Z",
-          "fixtures": [
-            "health-anime-95479-s1e1",
-            "jujutsu-kaisen-s01e01",
-            "mushoku-tensei-jobless-reincarnation-2021-s01e01",
-            "record-of-ragnarok-2021-s01e01",
-            "sakamoto-days-2025-s01e01",
-            "tonikawa-over-the-moon-for-you-2020-s01e01"
-          ],
-          "incompleteOccurrences": 0,
-          "lastEvidenceComplete": true,
-          "lastRunId": "48151879312",
-          "lastSeenAt": "2026-12-08T21:11:57.717787Z",
-          "learningOnly": true,
-          "occurrences": 7,
-          "owner": "unresolved_nonblocking",
-          "productionWritesAllowed": false,
-          "providerId": "french-manga",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 7,
-          "deepRetryRequested": false,
-          "failureClass": "native_runtime_fetch_status",
-          "firstSeenAt": "2026-12-08T21:11:57.717787Z",
-          "fixtures": [
-            "tonikawa-over-the-moon-for-you-2020-s01e01"
-          ],
-          "incompleteOccurrences": 0,
-          "lastEvidenceComplete": true,
-          "lastRunId": "48151879312",
-          "lastSeenAt": "2026-12-08T21:11:57.717787Z",
-          "learningOnly": true,
-          "occurrences": 7,
-          "owner": "unresolved_nonblocking",
-          "productionWritesAllowed": false,
-          "providerId": "french-manga",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
         },
         {
           "clients": [
@@ -1012779,6 +1012760,34 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "zone-telechargement",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "clients": [
+            "tv"
+          ],
+          "completeOccurrences": 6,
+          "deepRetryRequested": false,
+          "failureClass": "native_quickjs_zero_stream",
+          "firstSeenAt": "2026-12-09T01:28:18.261446Z",
+          "fixtures": [
+            "dan-da-dan-2024-s01e01",
+            "high-school-dxd-2012-s01e01",
+            "high-school-of-the-dead-2010-s01e01",
+            "jujutsu-kaisen-s01e01",
+            "maid-sama-2010-s01e01",
+            "steins-gate-2011-s01e01"
+          ],
+          "incompleteOccurrences": 0,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "learningOnly": true,
+          "occurrences": 6,
+          "owner": "unresolved_nonblocking",
+          "productionWritesAllowed": false,
+          "providerId": "anisama",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1013075,33 +1013084,6 @@
           "failureClass": "native_quickjs_zero_stream",
           "firstSeenAt": "2026-12-09T01:28:18.261446Z",
           "fixtures": [
-            "dan-da-dan-2024-s01e01",
-            "high-school-dxd-2012-s01e01",
-            "high-school-of-the-dead-2010-s01e01",
-            "maid-sama-2010-s01e01",
-            "steins-gate-2011-s01e01"
-          ],
-          "incompleteOccurrences": 0,
-          "lastEvidenceComplete": true,
-          "lastRunId": "48192102717",
-          "lastSeenAt": "2026-12-09T01:28:18.261446Z",
-          "learningOnly": true,
-          "occurrences": 5,
-          "owner": "unresolved_nonblocking",
-          "productionWritesAllowed": false,
-          "providerId": "anisama",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 5,
-          "deepRetryRequested": false,
-          "failureClass": "native_quickjs_zero_stream",
-          "firstSeenAt": "2026-12-09T01:28:18.261446Z",
-          "fixtures": [
             "barbie-2023",
             "captain-america-the-first-avenger-2011",
             "deadpool-wolverine-2024",
@@ -1013119,6 +1013101,56 @@
           "providerId": "documentary-area",
           "providerJsMutationAllowed": false,
           "vendorWait": false
+        },
+        {
+          "clients": [
+            "tv"
+          ],
+          "completeOccurrences": 4,
+          "deepRetryRequested": true,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
+          "fixtures": [
+            "dan-da-dan-2024-s01e01",
+            "high-school-of-the-dead-2010-s01e01",
+            "jujutsu-kaisen-s01e01",
+            "record-of-ragnarok-2021-s01e01",
+            "spy-x-family-2022-s01e01"
+          ],
+          "incompleteOccurrences": 1,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "learningOnly": true,
+          "occurrences": 5,
+          "owner": "provider_learning",
+          "productionWritesAllowed": false,
+          "providerId": "french-anime",
+          "providerJsMutationAllowed": false,
+          "vendorWait": false
+        },
+        {
+          "providerId": "hianime",
+          "failureClass": "native_runtime_fetch_status",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 5,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 5,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "jujutsu-kaisen-s01e01"
+          ],
+          "firstSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastRunId": "53305943152",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
         },
         {
           "clients": [
@@ -1013556,28 +1013588,50 @@
           "vendorWait": false
         },
         {
+          "providerId": "french-anime",
+          "failureClass": "native_runtime_fetch_status",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 4,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 4,
           "clients": [
             "tv"
           ],
-          "completeOccurrences": 3,
-          "deepRetryRequested": true,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-12-06T10:20:35.515896Z",
           "fixtures": [
-            "dan-da-dan-2024-s01e01",
-            "high-school-of-the-dead-2010-s01e01",
-            "record-of-ragnarok-2021-s01e01",
-            "spy-x-family-2022-s01e01"
+            "jujutsu-kaisen-s01e01"
           ],
-          "incompleteOccurrences": 1,
-          "lastEvidenceComplete": false,
-          "lastRunId": "52012513841",
-          "lastSeenAt": "2026-12-27T08:49:24.762371Z",
+          "firstSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastRunId": "53305943152",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
+          "clients": [
+            "tv"
+          ],
+          "completeOccurrences": 4,
+          "deepRetryRequested": false,
+          "failureClass": "media_extraction_gap",
+          "firstSeenAt": "2026-12-08T03:30:14.670616Z",
+          "fixtures": [
+            "jujutsu-kaisen-s01e01",
+            "mushoku-tensei-jobless-reincarnation-2021-s01e01",
+            "sakamoto-days-2025-s01e01"
+          ],
+          "incompleteOccurrences": 0,
+          "lastEvidenceComplete": true,
+          "lastRunId": "53305943152",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
           "learningOnly": true,
           "occurrences": 4,
-          "owner": "provider_learning",
+          "owner": "unresolved_nonblocking",
           "productionWritesAllowed": false,
-          "providerId": "french-anime",
+          "providerId": "french-manga",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1013982,31 +1014036,6 @@
           "owner": "provider_learning",
           "productionWritesAllowed": false,
           "providerId": "cinegram",
-          "providerJsMutationAllowed": false,
-          "vendorWait": false
-        },
-        {
-          "clients": [
-            "tv"
-          ],
-          "completeOccurrences": 3,
-          "deepRetryRequested": false,
-          "failureClass": "media_extraction_gap",
-          "firstSeenAt": "2026-12-08T03:30:14.670616Z",
-          "fixtures": [
-            "jujutsu-kaisen-s01e01",
-            "mushoku-tensei-jobless-reincarnation-2021-s01e01",
-            "sakamoto-days-2025-s01e01"
-          ],
-          "incompleteOccurrences": 0,
-          "lastEvidenceComplete": true,
-          "lastRunId": "48060215401",
-          "lastSeenAt": "2026-12-08T13:09:46.507485Z",
-          "learningOnly": true,
-          "occurrences": 3,
-          "owner": "unresolved_nonblocking",
-          "productionWritesAllowed": false,
-          "providerId": "french-manga",
           "providerJsMutationAllowed": false,
           "vendorWait": false
         },
@@ -1015172,6 +1015201,29 @@
           "vendorWait": false
         },
         {
+          "providerId": "french-anime",
+          "failureClass": "native_quickjs_zero_stream",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 1,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 1,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "jujutsu-kaisen-s01e01"
+          ],
+          "firstSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastRunId": "53305943152",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
           "clients": [
             "tv"
           ],
@@ -1015193,6 +1015245,52 @@
           "providerId": "french-manga",
           "providerJsMutationAllowed": false,
           "vendorWait": false
+        },
+        {
+          "providerId": "hianime",
+          "failureClass": "media_extraction_gap",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 1,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 1,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "jujutsu-kaisen-s01e01"
+          ],
+          "firstSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastRunId": "53305943152",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
+        },
+        {
+          "providerId": "hianime",
+          "failureClass": "native_quickjs_zero_stream",
+          "owner": "unresolved_nonblocking",
+          "occurrences": 1,
+          "incompleteOccurrences": 0,
+          "completeOccurrences": 1,
+          "clients": [
+            "tv"
+          ],
+          "fixtures": [
+            "jujutsu-kaisen-s01e01"
+          ],
+          "firstSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastSeenAt": "2027-01-02T15:16:41.103341Z",
+          "lastRunId": "53305943152",
+          "learningOnly": true,
+          "providerJsMutationAllowed": false,
+          "productionWritesAllowed": false,
+          "deepRetryRequested": false,
+          "vendorWait": false,
+          "lastEvidenceComplete": true
         },
         {
           "clients": [
@@ -1015633,7 +1015731,6 @@
         }
       ],
       "importedRunIds": [
-        "35467604636",
         "35468487542",
         "42417126840",
         "42418304867",
@@ -1015732,11 +1015829,12 @@
         "53299972553",
         "53305943232",
         "53305943020",
-        "53307242170"
+        "53307242170",
+        "53305943152"
       ],
       "lastRunOwnershipCounts": {
         "provider_learning": 2,
-        "unresolved_nonblocking": 24
+        "unresolved_nonblocking": 34
       },
       "labEmulationExcluded": 0,
       "policy": {
