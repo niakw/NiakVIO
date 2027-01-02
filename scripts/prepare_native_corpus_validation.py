@@ -89,6 +89,95 @@ def provider_literal(providers: list[dict]) -> str:
     return ",\n        ".join(rows)
 
 
+def canonical_fixture_metadata(fixture: dict) -> dict:
+    """Build the Core-shaped TMDB metadata for one canonical fixture.
+
+    This is the fixture's own title/year identity. It never invents a language,
+    genre, country or popularity score; empty structural lists satisfy Core's
+    metadata contract without changing semantic facts.
+    """
+    tmdb_id = str(fixture.get("tmdbId") or "").strip()
+    if not tmdb_id:
+        return {}
+    canonical_type = fixture_runtime_media_type(fixture)
+    namespace = "movie" if canonical_type == "movie" else "tv"
+    input_type = str(
+        fixture.get("mediaType") or fixture.get("type") or fixture.get("category") or "movie"
+    ).strip().lower()
+    supplied = fixture.get("tmdbMetadata") or fixture.get("metadata") or {}
+    if not isinstance(supplied, dict):
+        supplied = {}
+    title = str(
+        supplied.get("title") or supplied.get("name") or fixture.get("title")
+        or fixture.get("name") or fixture.get("slug") or ""
+    ).strip()
+    if not title:
+        return {}
+    metadata = dict(supplied)
+    metadata["id"] = int(tmdb_id) if tmdb_id.isdigit() else tmdb_id
+    metadata["title"] = title
+    metadata["name"] = str(supplied.get("name") or supplied.get("title") or title).strip()
+    metadata["original_title"] = str(
+        supplied.get("original_title") or supplied.get("original_name") or title
+    ).strip()
+    metadata["original_name"] = str(
+        supplied.get("original_name") or supplied.get("original_title") or metadata["name"]
+    ).strip()
+    raw_year = metadata.get("year") if metadata.get("year") not in (None, "") else fixture.get("year")
+    try:
+        year = int(raw_year)
+    except (TypeError, ValueError):
+        year = 0
+    if year > 0:
+        date = f"{year:04d}-01-01"
+        metadata.setdefault("release_date", date)
+        metadata.setdefault("first_air_date", date)
+        if not metadata.get("year"):
+            metadata["year"] = year
+    aliases: list[str] = []
+    supplied_aliases = supplied.get("aliases")
+    alias_sources = [
+        *(supplied_aliases if isinstance(supplied_aliases, list) else [supplied_aliases]),
+        title, metadata["original_title"], metadata["name"], metadata["original_name"],
+    ]
+    for value in alias_sources:
+        text = str(value or "").strip()
+        if text and text not in aliases:
+            aliases.append(text)
+    metadata["aliases"] = aliases
+    for field in ("genres", "keywords"):
+        if not isinstance(metadata.get(field), list):
+            metadata[field] = []
+    metadata["canonicalMediaType"] = canonical_type
+    metadata["nuvioInputMediaType"] = input_type
+    metadata["__nuvioTmdbId"] = tmdb_id
+    metadata["__nuvioTmdbNamespace"] = namespace
+    return metadata
+
+
+def canonical_hydration_suffix(fixture: dict) -> str:
+    """Test-only JS suffix that hydrates Core's cache in place after bundle load.
+
+    Each Core bundle owns a closure-local media cache and exposes the same
+    object as __nuvioTmdbMetadataCacheV1. Replacing that global would leave the
+    closure stale, so this suffix mutates the existing object after Core has
+    initialized it and before the host invokes getStreams.
+    """
+    metadata = canonical_fixture_metadata(fixture)
+    if not metadata:
+        return ""
+    key = f"{metadata['__nuvioTmdbNamespace']}:{metadata['__nuvioTmdbId']}"
+    payload = json.dumps(metadata, ensure_ascii=False, separators=(",", ":"))
+    return (
+        "\n;/* NIAKVIO_CANONICAL_TMDB_HYDRATION_V1 */\n"
+        "(function(g){try{"
+        "var c=g.__nuvioTmdbMetadataCacheV1;"
+        "if(c&&typeof c===\"object\")"
+        f"c[{json.dumps(key)}]={{state:\"ok\",metadata:{payload}}};"
+        "}catch(_e){}})(typeof globalThis!==\"undefined\"?globalThis:this);\n"
+    )
+
+
 def common_fixture_values(fixture: dict) -> dict[str, str]:
     season = fixture.get("season")
     episode = fixture.get("episode")
@@ -613,6 +702,7 @@ def android_test(fixture: dict, providers: list[dict], client: str) -> str:
         runtime_decl = ""
         execute = "PluginRuntime().executePlugin"
         imports = ""
+    hydration_suffix = canonical_hydration_suffix(fixture)
     return f'''package {package}
 
 import android.util.Log
@@ -632,9 +722,13 @@ class {klass} {{
         {provider_literal(providers)}
     )
 
-    private fun code(asset: String): String =
-        InstrumentationRegistry.getInstrumentation().context.assets
+    private val canonicalMetadataHydrationSuffix: String = {kotlin_string(hydration_suffix)}
+
+    private fun code(asset: String): String {{
+        val source = InstrumentationRegistry.getInstrumentation().context.assets
             .open("niakvio/$asset").bufferedReader().use {{ it.readText() }}
+        return source + canonicalMetadataHydrationSuffix
+    }}
 
     private fun b64(value: Any?): String = Base64.getUrlEncoder().withoutPadding()
         .encodeToString((value?.toString() ?: "").toByteArray(Charsets.UTF_8))

@@ -13,11 +13,11 @@ const context = {
   networkLimits: { maxFetches: 4, maxRedirects: 2, maxResponseBytes: 65536, maxTotalResponseBytes: 131072, maxDistinctHosts: 4 },
 };
 
-function execute(source, extraEnv = {}) {
+function execute(source, extraEnv = {}, extraContext = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nuvio-worker-invoke-'));
   const provider = path.join(dir, 'provider.js');
   fs.writeFileSync(provider, source);
-  const run = spawnSync(process.execPath, [WORKER, provider, JSON.stringify(fixture), JSON.stringify(context)], {
+  const run = spawnSync(process.execPath, [WORKER, provider, JSON.stringify(fixture), JSON.stringify({ ...context, ...extraContext })], {
     cwd: ROOT, encoding: 'utf8', timeout: 15000,
     env: { PATH: process.env.PATH || '', HOME: process.env.HOME || '', ...extraEnv },
   });
@@ -85,6 +85,39 @@ assert.equal(tmdbBootstrap.ok, true);
 assert.equal(tmdbBootstrap.invocation_diagnostics[0].result, 'empty');
 assert.ok(!JSON.stringify(tmdbBootstrap).includes('bootstrap-key'));
 assert.ok(!JSON.stringify(tmdbBootstrap).includes('bootstrap-token'));
+
+// Canonical fixture metadata must hydrate Core's closure-local TMDB cache in
+// place. This synthetic Core mirrors the real ownership boundary: the cache is
+// captured at module load, Core clears __nuvioMediaContext before getStreams,
+// and only hasTmdbMetadata()-shaped entries are accepted.
+const hydrated = execute(`
+const mediaCache = Object.create(null);
+globalThis.__nuvioTmdbMetadataCacheV1 = mediaCache;
+function hasTmdbMetadata(m) {
+  return !!m && (Array.isArray(m.genres) || Array.isArray(m.genre_ids)
+    || Array.isArray(m.genreIds) || !!m.original_language
+    || (Array.isArray(m.keywords) && m.keywords.length > 0) || !!m.keywords);
+}
+module.exports = {
+  getStreams: async function(id, type) {
+    delete globalThis.__nuvioMediaContext;
+    const row = mediaCache[type + ':' + String(id)];
+    const md = row && row.state === 'ok' ? row.metadata : null;
+    if (!hasTmdbMetadata(md)) return [];
+    if (String(id) !== '157336' || type !== 'movie') return [];
+    if (md.title !== 'Interstellar' || md.release_date !== '2014-01-01'
+        || md.first_air_date !== '2014-01-01' || md.genres.length !== 0) return [];
+    if (md.original_language || !Array.isArray(md.keywords)) return [];
+    return [{ url: 'https://media.invalid/hydrated.mp4', name: md.title, language: 'und' }];
+  },
+};
+`, {}, { fixtureMetadata: fixture, maxSettingsProfiles: 1 });
+assert.equal(hydrated.ok, true);
+assert.equal(hydrated.stream_count, 1);
+assert.equal(hydrated.environment_context.tmdb_fixture_cache_seeded, true);
+assert.equal(hydrated.invocation_diagnostics.length, 1);
+assert.equal(hydrated.invocation_diagnostics[0].name, 'positional_with_settings');
+assert.equal(hydrated.invocation_diagnostics[0].result, 'streams');
 
 const broken = execute(`module.exports={getStreams:async function(id,type){const e=new Error('provider exploded');e.code='SAMPLE_RUNTIME';throw e;}};`);
 assert.equal(broken.ok, false);
