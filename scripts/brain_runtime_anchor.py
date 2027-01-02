@@ -48,13 +48,14 @@ def minimized_runtime_anchor(source: str, hardened: str, find: str) -> str:
     wanted = minimize_text(find).text.strip()
     if not wanted or normalized.count(wanted) != 1:
         raise ValueError('generated Bloc anchor absent or ambiguous after canonical normalization')
-    left_tokens = list(re.finditer(r'\S+', source))
-    right_tokens = list(re.finditer(r'\S+', normalized))
+    token_pattern = re.compile(r'[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|\S')
+    left_tokens = list(token_pattern.finditer(source))
+    right_tokens = list(token_pattern.finditer(normalized))
     matcher = SequenceMatcher(None, [row.group() for row in left_tokens],
                               [row.group() for row in right_tokens], autojunk=False)
     blocks = matcher.get_opcodes()
 
-    def offset(position):
+    def offset(position, right_edge=False):
         for kind, a, b, c, d in blocks:
             if c == d:
                 continue
@@ -63,6 +64,9 @@ def minimized_runtime_anchor(source: str, hardened: str, find: str) -> str:
                 for index in range(c, d):
                     token = right_tokens[index]
                     if token.start() <= position <= token.end():
+                        if (not right_edge and position == token.end() and index < d - 1
+                                and right_tokens[index + 1].start() == position):
+                            continue
                         return left_tokens[a + index - c].start() + position - token.start()
             if position == start and a < len(left_tokens):
                 return left_tokens[a].start()
@@ -71,7 +75,7 @@ def minimized_runtime_anchor(source: str, hardened: str, find: str) -> str:
         raise ValueError('generated Bloc boundary crosses a canonical rewrite')
 
     start = normalized.index(wanted)
-    left, right = offset(start), offset(start + len(wanted))
+    left, right = offset(start), offset(start + len(wanted), right_edge=True)
     if right <= left:
         raise ValueError('generated Bloc anchor has no original composition bytes')
     anchor = source[left:right]
