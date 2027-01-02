@@ -66,7 +66,7 @@ var pick=null;for(var i=0;i<eps.length;i++){if(eps[i].season===q.season&&eps[i].
 var grant=await mintGrant(q,pageUrl,pick.url);if(!grant)return[];
 var master=await get(grant.url,pageUrl,{accept:"application/vnd.apple.mpegurl,*/*",timeout:c.timeout});if(!master||!master.ok||!/^\s*#EXTM3U/i.test(master.text||"")||master.text.indexOf("#EXT-X-STREAM-INF")<0)return[];
 var quality=qualityOf(master.text);var label="Papadustream - "+quality;var epTitle=pick.title?" - "+pick.title:"";
-return[{name:label,title:"Papadustream S"+String(q.season).padStart(2,"0")+"E"+String(q.episode).padStart(2,"0")+epTitle,url:grant.url,quality:quality,language:languageOf(master.text),provider:"papadustream",isDirect:true,headers:{"User-Agent":c.ua,"Referer":pageUrl,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.semantic,niakvioIdentitySeason:q.type==="tv"?q.season:0,niakvioIdentityEpisode:q.type==="tv"?q.episode:0,niakvioPresentationOnly:true}]}
+return[{name:label,title:"Papadustream S"+String(q.season).padStart(2,"0")+"E"+String(q.episode).padStart(2,"0")+epTitle,url:grant.url,quality:quality,language:languageOf(master.text),provider:"papadustream",isDirect:true,headers:{"User-Agent":c.ua,"Referer":pageUrl,"Accept":"*/*"},niakvioIdentityAuthority:"tmdb-direct-route-v1",niakvioIdentitySourceTitle:(q.aliases[0]||""),niakvioIdentityTmdbId:q.tmdbId,niakvioIdentityMediaType:q.semantic,niakvioIdentitySeason:q.type==="tv"?q.season:0,niakvioIdentityEpisode:q.type==="tv"?q.episode:0,niakvioPresentationOnly:true}]}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"papadustream",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''

@@ -40,7 +40,7 @@ options = {
 patched = module.apply(base, options)
 assert "NIAKVIO_HLS_TS_WRAPPED_AAC_RENDITION_V20" in patched
 assert module.apply(patched, options) == patched, "HLS managed Lego must reach fixed point"
-assert "function tsElementaryProof(bytes)" in patched
+assert "function tsElementaryProof(bytes,allowVideoOnly)" in patched
 assert "aac_ts_audio_unverified" in patched
 assert "audioPresent===true" in patched
 
@@ -111,9 +111,9 @@ globalThis.fetch=async function(url,init){
  if(u.endsWith('video.m3u8'))return response(u,'application/vnd.apple.mpegurl',videoMedia);
  if(/\/(?:fr|en)\.m3u8$/.test(u))return response(u,'application/vnd.apple.mpegurl',
     audioMedia(u.endsWith('/fr.m3u8')?'fr':'en'));
- if(/\/video-00[01]\.ts$/.test(u))return response(u,'video/mp2t','',videoTs);
+ if(/\/video-00[01]\.ts$/.test(u))return response(u,'video/mp2t','',mode==='split-audio'?videoOnlyTs:videoTs);
  if(/\/(?:fr|en)-00[01]\.aac$/.test(u)){
-  const bytes=mode==='ts-audio'?audioTs:
+  const bytes=mode==='ts-audio'||mode==='split-audio'?audioTs:
     mode==='adts'?rawAdts:
     mode==='video-only'?videoOnlyTs:
     mode==='sync-only'?syncOnlyTs:
@@ -124,10 +124,10 @@ globalThis.fetch=async function(url,init){
 };
 PATCHED
 (async()=>{
- for(const candidate of ['ts-audio','adts','video-only','sync-only','html']){
+ for(const candidate of ['ts-audio','adts','split-audio','video-only','sync-only','html']){
   mode=candidate;calls=[];
   const rows=await globalThis.getStreams('157336','movie');
-  const accepted=candidate==='ts-audio'||candidate==='adts';
+  const accepted=candidate==='ts-audio'||candidate==='adts'||candidate==='split-audio';
   assert.equal(rows.length,accepted?1:0,candidate+' returned wrong row count');
   assert.equal(calls.filter(x=>/video-00[01]\.ts$/.test(x.url)).length,2,
     'must validate video transport before rendition: '+candidate);
@@ -140,7 +140,7 @@ PATCHED
      'do not expose temporary signed master proof');
   }
  }
- console.log('FIELD_HLS_TS_WRAPPED_AAC_V20 real_ts_audio=true adts=true video_only_rejected=true sync_only_rejected=true html_rejected=true two_languages_probed=true');
+ console.log('FIELD_HLS_TS_WRAPPED_AAC_V20 real_ts_audio=true adts=true split_audio_video_only_accepted=true video_only_rejected=true sync_only_rejected=true html_rejected=true two_languages_probed=true');
 })().catch(e=>{console.error(e);process.exit(1)});
 """
 with tempfile.NamedTemporaryFile("w", suffix=".cjs", encoding="utf-8", delete=False) as f:

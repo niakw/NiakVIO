@@ -1716,11 +1716,58 @@ function installSettingsAccessors(settings) {
   }
 }
 
+// Build Core-shaped canonical TMDB metadata from the fixture's own identity.
+// Empty genres/keywords arrays satisfy Core's hasTmdbMetadata() contract
+// without inventing a language, genre, country or score.
+function canonicalFixtureMetadata(fixture, metadata, namespace, canonicalType, inputType) {
+  const supplied = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
+    ? { ...metadata } : {};
+  const id = String(supplied.__nuvioTmdbId ?? supplied.id ?? fixture?.tmdbId ?? '').trim();
+  const title = String(supplied.title || supplied.name
+    || fixture?.title || fixture?.name || fixture?.label || fixture?.slug || '').trim();
+  if (!id || !title) return {};
+  const canonical = { ...supplied };
+  canonical.id = /^\d+$/.test(id) ? Number(id) : id;
+  canonical.title = title;
+  canonical.name = String(supplied.name || supplied.title || title).trim();
+  canonical.original_title = String(supplied.original_title || supplied.original_name || title).trim();
+  canonical.original_name = String(supplied.original_name || supplied.original_title || canonical.name).trim();
+  const rawYear = canonical.year ?? fixture?.year;
+  const year = Number.isFinite(Number(rawYear)) ? Number(rawYear) : 0;
+  if (year > 0) {
+    const date = String(Math.trunc(year)).padStart(4, '0') + '-01-01';
+    if (!canonical.release_date) canonical.release_date = date;
+    if (!canonical.first_air_date) canonical.first_air_date = date;
+    if (!canonical.year) canonical.year = Math.trunc(year);
+  }
+  const aliases = [];
+  const aliasSources = [
+    ...(Array.isArray(supplied.aliases) ? supplied.aliases : [supplied.aliases]),
+    title, canonical.original_title, canonical.name, canonical.original_name,
+  ];
+  for (const value of aliasSources) {
+    const text = String(value ?? '').trim();
+    if (text && !aliases.includes(text)) aliases.push(text);
+  }
+  canonical.aliases = aliases;
+  for (const field of ['genres', 'keywords']) {
+    if (!Array.isArray(canonical[field])) canonical[field] = [];
+  }
+  canonical.canonicalMediaType = canonical.canonicalMediaType || canonicalType;
+  canonical.nuvioInputMediaType = canonical.nuvioInputMediaType || inputType;
+  canonical.__nuvioTmdbId = id;
+  canonical.__nuvioTmdbNamespace = namespace;
+  return canonical;
+}
+
 // TestBench fixture metadata must enter Core's own authoritative TMDB cache.
- // The Core intentionally clears the provisional global media context before
- // every getStreams invocation. Seeding only __nuvioMediaContext therefore
- // silently loses the title and produces an empty detail slug. This is a
- // test-only replay seed; never count it as network or native media evidence.
+// The Core intentionally clears the provisional global media context before
+// every getStreams invocation. Seeding only __nuvioMediaContext therefore
+// silently loses the title and produces an empty detail slug. Each Core bundle
+// keeps a closure-local media cache exposed as the same global object, so the
+// entry MUST be written in place; replacing the global leaves Core stale.
+// This is a test-only replay seed; never count it as network or native media
+// evidence.
 function seedTmdbReplayFixture(fixture, metadata, namespace) {
   const id = String(fixture?.tmdbId ?? '').trim();
   const declared = String(metadata?.__nuvioTmdbId ?? metadata?.id ?? '').trim();
@@ -1732,7 +1779,6 @@ function seedTmdbReplayFixture(fixture, metadata, namespace) {
   const cache = globalThis.__nuvioTmdbMetadataCacheV1;
   if (!cache || typeof cache !== 'object') return false;
   const key = namespace + ':' + id;
-  if (Object.prototype.hasOwnProperty.call(cache, key)) return false;
   cache[key] = { state: 'ok', metadata: { ...metadata } };
   return true;
 }
@@ -1902,14 +1948,15 @@ async function main() {
   fixture.mediaType = canonicalType;
   fixture.type = canonicalType;
   if (canonicalType === 'anime') fixture.category = 'anime';
-  const fixtureMetadata = context.fixtureMetadata && typeof context.fixtureMetadata === 'object'
-    ? { ...context.fixtureMetadata }
-    : {};
   const tmdbNamespace = canonicalType === 'movie' ? 'movie' : 'tv';
+  let fixtureMetadata = {};
+  if (context.fixtureMetadata && typeof context.fixtureMetadata === 'object') {
+    const declaredNamespace = String(context.fixtureMetadata.__nuvioTmdbNamespace || tmdbNamespace).trim();
+    fixtureMetadata = canonicalFixtureMetadata(
+      fixture, context.fixtureMetadata, declaredNamespace, canonicalType, inputType,
+    );
+  }
   if (Object.keys(fixtureMetadata).length) {
-    fixtureMetadata.__nuvioTmdbNamespace = fixtureMetadata.__nuvioTmdbNamespace || tmdbNamespace;
-    fixtureMetadata.__nuvioTmdbId = fixtureMetadata.__nuvioTmdbId || String(fixture.tmdbId || '');
-    fixtureMetadata.canonicalMediaType = fixtureMetadata.canonicalMediaType || canonicalType;
     fixture.tmdbMetadata = fixtureMetadata;
     fixture.tmdbNamespace = tmdbNamespace;
     globalThis.__nuvioMediaContext = {

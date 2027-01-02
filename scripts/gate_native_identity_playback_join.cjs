@@ -220,10 +220,11 @@ function main(){
   function identityForNative(key,streamSha){
     const exact=identityByStream.get(streamSha);
     if(exact)return {row:exact,scope:'exact_url'};
-    // Signed provider URLs may rotate only their query token between Node and
-    // native sessions. Correlate by the stable source-resource digest
-    // (origin+path) ONLY when both sides expose it and the Node row already
-    // carries independently verified source-owned catalogue identity.
+    // Signed provider URLs may rotate query and path tokens between Node and
+    // native sessions. Correlate by the shared source-resource digest
+    // (origin + canonical path with ephemeral token segments normalized) ONLY
+    // when both sides expose it and the Node row already carries independently
+    // verified source-owned catalogue identity.
     const resourceSha=nativeResources.get(key);
     const resource=shaOk(resourceSha)?identityByResource.get(resourceSha):null;
     if(resource)return {row:resource,scope:'origin_path'};

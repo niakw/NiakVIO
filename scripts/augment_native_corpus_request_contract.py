@@ -290,7 +290,9 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
         if (guestSelected) {
             // Complete optional official first-run selections. Do not select
             // unrelated UI labels or infer a usable session from a keypress.
-            for (label in listOf("Essential", "Continue", "Profile 1")) {
+            // Real TV artifacts show the post-guest "Set up add-ons" page:
+            // "Continue for now" must be selected before home exists.
+            for (label in listOf("Continue for now", "Essential", "Continue", "Profile 1")) {
                 val deadline = System.currentTimeMillis() + 4_000L
                 while (System.currentTimeMillis() < deadline) {
                     if (tvGuestHomeVisible(device)) {

@@ -560,6 +560,35 @@ assert "complete=false" in unknown_player_timeout.stdout
 for secret in ("https://", "token=", stream_sha, provider_sha):
     assert secret not in (good.stdout+unknown.stdout+direct_observation.stdout+reader_timeout.stdout)
 
+# Signed provider URLs can rotate both query and path tokens between Node and
+# native sessions (papadustream /hls/p/<ts>/<token>/.../<imdb>/<s>/<e>/... and
+# movix /e2/<ts>/.../<token>?...). The shared resource digest must normalize
+# only ephemeral token segments while preserving route/episode identity.
+digest_probe = subprocess.run([
+    "node", "-e",
+    "const {canonicalResourcePath,streamResourceSha256}=require('./scripts/native_provider_identity_sidecar.cjs');"
+    "const papa1='https://www.example.test/hls/p/1798924352/ONspoi24Mf0_e7yXBAK18w/s2/serial/tt0903747/1/1/playlist.m3u8';"
+    "const papa2='https://www.example.test/hls/p/1798924355/KrOD7r3CKHF8G4jR7lGmyA/s2/serial/tt0903747/1/1/playlist.m3u8';"
+    "const papaNext='https://www.example.test/hls/p/1798924355/KrOD7r3CKHF8G4jR7lGmyA/s2/serial/tt0903747/1/2/playlist.m3u8';"
+    "const movix1='https://94.131.217.39/e2/1798967429/1798924229/1798926029/135.148.52/16276/20261227/I8JA0wurTtrBmPyf8?token=AAA';"
+    "const movix2='https://94.131.217.39/e2/1798967438/1798924238/1798926038/135.148.52/16276/20261227/96A2gR4VJht-5LWSU?token=BBB';"
+    "const movixOther='https://cdn2.example.test/e2/1798967438/1798924238/1798926038/135.148.52/16276/20261227/96A2gR4VJht-5LWSU?token=BBB';"
+    "console.log(JSON.stringify({"
+    "papaSame:streamResourceSha256(papa1)===streamResourceSha256(papa2),"
+    "papaNext:streamResourceSha256(papa1)===streamResourceSha256(papaNext),"
+    "papaPath:canonicalResourcePath(new URL(papa1).pathname),"
+    "movixSame:streamResourceSha256(movix1)===streamResourceSha256(movix2),"
+    "movixOther:streamResourceSha256(movix1)===streamResourceSha256(movixOther),"
+    "shortNumbers:streamResourceSha256('https://www.example.test/hls/p/1/2/playlist.m3u8')"
+    "!==streamResourceSha256('https://www.example.test/hls/p/2/1/playlist.m3u8')}));"
+], cwd=ROOT, text=True, capture_output=True, check=True)
+digest = json.loads(digest_probe.stdout)
+assert digest["papaSame"] is True
+assert digest["papaNext"] is False
+assert digest["papaPath"] == "/hls/p/~signed/~signed/s2/serial/tt0903747/1/1/playlist.m3u8"
+assert digest["movixSame"] is True and digest["movixOther"] is False
+assert digest["shortNumbers"] is True
+
 
 # Old logs lacking a canonical route/index must remain insufficient proof.
 legacy = run_join(base_sidecar, native_log().replace("request_type=anime ", ""))

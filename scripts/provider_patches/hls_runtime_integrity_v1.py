@@ -237,7 +237,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
   function tsPayloadOffset(bytes,o){if(!bytes||o<0||o+4>bytes.length||bytes[o]!==0x47)return-1;var afc=(bytes[o+3]>>4)&3;if(afc===0||afc===2)return-1;var p=o+4;if(afc===3){if(p>=bytes.length)return-1;p+=1+Number(bytes[p]||0)}return p<o+188&&p<bytes.length?p:-1}
   function tsPid(bytes,o){return ((bytes[o+1]&31)<<8)|bytes[o+2]}
   function tsPsiSection(bytes,pid,tableId){var base=tsPacketStart(bytes),n=bytes&&bytes.length||0;if(base<0)return null;var acc=[],started=false,expected=0;for(var o=base;o+188<=n;o+=188){if(bytes[o]!==0x47)break;if(tsPid(bytes,o)!==pid)continue;var p=tsPayloadOffset(bytes,o);if(p<0)continue;var pusi=(bytes[o+1]&64)!==0;if(pusi){var pointer=Number(bytes[p]||0);p+=1+pointer;acc=[];started=true;expected=0}if(!started||p>=o+188)continue;for(var i=p;i<o+188&&i<n;i++)acc.push(bytes[i]);if(!expected&&acc.length>=3)expected=3+(((acc[1]&15)<<8)|acc[2]);if(expected&&acc.length>=expected){var sec=new Uint8Array(acc.slice(0,expected));if(sec[0]===tableId)return sec;started=false;acc=[];expected=0}}return null}
-  function tsElementaryProof(bytes){var pat=tsPsiSection(bytes,0,0);if(!pat)return{state:"unknown",reason:"ts_pat_unavailable"};var patEnd=Math.max(8,pat.length-4),pmtPid=-1;for(var i=8;i+3<patEnd;i+=4){var program=(pat[i]<<8)|pat[i+1];if(program!==0){pmtPid=((pat[i+2]&31)<<8)|pat[i+3];break}}if(pmtPid<0)return{state:"unknown",reason:"ts_pmt_pid_unavailable"};var pmt=tsPsiSection(bytes,pmtPid,2);if(!pmt||pmt.length<16)return{state:"unknown",reason:"ts_pmt_unavailable"};var infoLen=((pmt[10]&15)<<8)|pmt[11],end=Math.max(12,pmt.length-4),pos=12+infoLen,hasVideo=false,hasAudio=false,hasPrivate=false;while(pos+4<end){var type=pmt[pos],esLen=((pmt[pos+3]&15)<<8)|pmt[pos+4];if(type===0x01||type===0x02||type===0x10||type===0x1b||type===0x24||type===0x42||type===0xea)hasVideo=true;else if(type===0x03||type===0x04||type===0x0f||type===0x11||type===0x81||type===0x87)hasAudio=true;else if(type===0x06)hasPrivate=true;pos+=5+esLen}if(hasVideo&&!hasAudio&&!hasPrivate)return{state:"invalid",reason:"ts_audio_missing"};return{state:"valid",kind:"mpegts",audioPresent:hasAudio||null,videoPresent:hasVideo||null}}
+  function tsElementaryProof(bytes,allowVideoOnly){var pat=tsPsiSection(bytes,0,0);if(!pat)return{state:"unknown",reason:"ts_pat_unavailable"};var patEnd=Math.max(8,pat.length-4),pmtPid=-1;for(var i=8;i+3<patEnd;i+=4){var program=(pat[i]<<8)|pat[i+1];if(program!==0){pmtPid=((pat[i+2]&31)<<8)|pat[i+3];break}}if(pmtPid<0)return{state:"unknown",reason:"ts_pmt_pid_unavailable"};var pmt=tsPsiSection(bytes,pmtPid,2);if(!pmt||pmt.length<16)return{state:"unknown",reason:"ts_pmt_unavailable"};var infoLen=((pmt[10]&15)<<8)|pmt[11],end=Math.max(12,pmt.length-4),pos=12+infoLen,hasVideo=false,hasAudio=false,hasPrivate=false;while(pos+4<end){var type=pmt[pos],esLen=((pmt[pos+3]&15)<<8)|pmt[pos+4];if(type===0x01||type===0x02||type===0x10||type===0x1b||type===0x24||type===0x42||type===0xea)hasVideo=true;else if(type===0x03||type===0x04||type===0x0f||type===0x11||type===0x81||type===0x87)hasAudio=true;else if(type===0x06)hasPrivate=true;pos+=5+esLen}if(hasVideo&&!hasAudio&&!hasPrivate&&!allowVideoOnly)return{state:"invalid",reason:"ts_audio_missing"};return{state:"valid",kind:"mpegts",audioPresent:hasAudio||null,videoPresent:hasVideo||null}}
   function hasAdtsSync(bytes){var n=Math.min(bytes&&bytes.length||0,128);for(var i=0;i+1<n;i++)if(bytes[i]===0xff&&(bytes[i+1]&0xf0)===0xf0&&(bytes[i+1]&0x06)===0)return true;return false}
   function hasMp4Box(bytes){if(!bytes||bytes.length<8)return false;for(var o=0;o+8<=bytes.length&&o<64;o+=4){var a=String.fromCharCode(bytes[o+4]||0,bytes[o+5]||0,bytes[o+6]||0,bytes[o+7]||0);if(a==="ftyp"||a==="styp"||a==="moof"||a==="moov")return true}return false}
   function nonMediaPayload(bytes,contentType){var ct=String(contentType||"").toLowerCase(),p=asciiPrefix(bytes,160);if(/text\/html|application\/(?:json|problem\+json)|text\/plain|application\/xhtml\+xml/.test(ct))return true;return /^<!doctype\s+html|^<html\b|^<\?xml\b|^\{|^\[/.test(p)}
@@ -245,7 +245,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
   function mediaUris(body,base,limit){var lines=clean(body).split(/\r?\n/),out=[],cap=Math.max(1,Number(limit||2)||2);for(var i=0;i<lines.length;i++){var v=clean(lines[i]);if(!v||v.charAt(0)==="#")continue;var u=absolute(v,base);if(u&&out.indexOf(u)<0)out.push(u);if(out.length>=cap)break}return out}
   function firstMediaUri(body,base){var rows=mediaUris(body,base,1);return rows.length?rows[0]:""}
   function playlistEncrypted(body){var lines=clean(body).match(/#EXT-X-KEY\s*:[^\n\r]*/gi)||[];for(var i=0;i<lines.length;i++){var m=lines[i].match(/METHOD\s*=\s*([^,\s]+)/i),method=clean(m&&m[1]).toUpperCase();if(method&&method!=="NONE")return true}return false}
-  function segmentProof(bytes,contentType,url,hasMap,encrypted){
+  function segmentProof(bytes,contentType,url,hasMap,encrypted,allowVideoOnly){
     if(nonMediaPayload(bytes,contentType))return {state:"invalid",reason:"segment_non_media_payload"};
     if(!bytes||!bytes.length)return {state:"unknown",reason:"segment_bytes_unavailable"};
     if(encrypted)return {state:"unknown",reason:"encrypted_segment"};
@@ -270,7 +270,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
       return {state:"invalid",reason:"aac_sync_missing"};
     }
     var ts=/\.ts(?:[?#]|$)/i.test(u)||/video\/(?:mp2t|mpegts)|application\/(?:mp2t|mpegts)/i.test(ct);
-    if(ts){if(!hasTsSync(bytes))return{state:"invalid",reason:"ts_sync_missing"};var elementary=tsElementaryProof(bytes);return elementary.state==="invalid"?elementary:{state:"valid",kind:"mpegts",audioPresent:elementary.audioPresent,videoPresent:elementary.videoPresent}}
+    if(ts){if(!hasTsSync(bytes))return{state:"invalid",reason:"ts_sync_missing"};var elementary=tsElementaryProof(bytes,allowVideoOnly);return elementary.state==="invalid"?elementary:{state:"valid",kind:"mpegts",audioPresent:elementary.audioPresent,videoPresent:elementary.videoPresent}}
     var fragmented=hasMap||/\.(?:m4s|mp4)(?:[?#]|$)/i.test(u)||/video\/mp4|application\/mp4/i.test(ct);
     if(fragmented)return hasMp4Box(bytes)?{state:"valid",kind:"fmp4"}:{state:"invalid",reason:"fmp4_signature_missing"};
     return {state:"unknown",reason:"segment_container_unknown"};
@@ -301,14 +301,14 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     }
     return checked?{state:"valid",reason:"aes_key_proved"}:{state:"none",reason:"no_key"};
   }
-  async function proveMediaPlaylist(body,playlistUrl,stream,referer){
+  async function proveMediaPlaylist(body,playlistUrl,stream,referer,allowVideoOnly){
     var keyProof=await aesKeyProof(body,playlistUrl,stream,referer);
     if(keyProof.state==="invalid")return keyProof;
     var encrypted=playlistEncrypted(body),init=mapUri(body,playlistUrl),targets=mediaUris(body,playlistUrl,2),initProof=null;
     if(init){
       var initResult=await fetchBounded(init,stream,referer,4096,config.nativeProbeTimeoutMs||config.timeoutMs);
       if(initResult.state==="invalid")return initResult;if(initResult.state!=="ok")return {state:"unknown",reason:initResult.reason||"init_fetch_unknown"};
-      var initBytes=await responseBytes(initResult,4096);initProof=segmentProof(initBytes,initResult.contentType,initResult.url||init,true,encrypted);
+      var initBytes=await responseBytes(initResult,4096);initProof=segmentProof(initBytes,initResult.contentType,initResult.url||init,true,encrypted,allowVideoOnly);
       if(initProof.state==="invalid")return initProof;
     }
     if(!targets.length)return initProof||{state:"unknown",reason:"segment_uri_missing"};
@@ -319,7 +319,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
       if(result.state==="invalid"){if(i===0)return result;continue}
       if(result.state!=="ok"){if(i===0)return {state:"unknown",reason:result.reason||"segment_fetch_unknown"};continue}
       var bytes=await responseBytes(result,sampleCap),ended=(typeof Date!=="undefined"&&Date.now)?Date.now():started,elapsed=Math.max(1,Number(ended-started)||1);
-      var proof=segmentProof(bytes,result.contentType,result.url||targets[i],!!init,encrypted);
+      var proof=segmentProof(bytes,result.contentType,result.url||targets[i],!!init,encrypted,allowVideoOnly);
       if(i===0)firstProof=proof;
       if(proof.state==="invalid"){if(i===0)return proof;continue}
       if(proof.state==="valid"){success+=1;totalBytes+=Number(bytes&&bytes.length||0)||0;totalElapsed+=elapsed}
@@ -375,7 +375,9 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
           if(!firstInvalid)firstInvalid={state:"invalid",reason:"vod_duration_too_short",durationSeconds:childTiny};
           continue;
         }
-        var childProof=await proveMediaPlaylist(childBody,childBase,stream,referer);
+        // A master that declares separate AUDIO renditions carries video-only
+        // MPEG-TS variants; audio is proved by proveAudioRenditions below.
+        var childProof=await proveMediaPlaylist(childBody,childBase,stream,referer,audio.length>0);
         if(childProof.state==="valid"){
           var audioProof=await proveAudioRenditions(audio,stream,base);
           if(audioProof.state==="invalid")return audioProof;
