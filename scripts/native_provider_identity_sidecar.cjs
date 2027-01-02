@@ -35,11 +35,22 @@ const OBSERVATION_PHASES=Object.freeze([
   'content_lookup','origin_probe','other',
 ]);
 function sha256(value){return crypto.createHash('sha256').update(value).digest('hex')}
+function canonicalResourcePath(pathname){
+  // Keep stable route/episode segments; normalize only clearly ephemeral
+  // signed tokens (long mixed alphanumeric segments or 10+ digit Unix
+  // timestamps). Query strings are already excluded by URL.pathname.
+  return String(pathname||'').split('/').map(segment=>{
+    const signed=segment.length>=16&&/^[A-Za-z0-9_-]+$/.test(segment)
+      &&/[A-Za-z]/.test(segment)&&/[0-9]/.test(segment);
+    const timestamp=segment.length>=10&&/^[0-9]+$/.test(segment);
+    return signed||timestamp?'~signed':segment;
+  }).join('/');
+}
 function streamResourceSha256(value){
   try{
     const url=new URL(String(value||'').trim());
     if(url.protocol!=='http:'&&url.protocol!=='https:')return '';
-    return sha256(url.origin+url.pathname);
+    return sha256(url.origin+canonicalResourcePath(url.pathname));
   }catch(_error){return '';}
 }
 function resolveProviderBudget(root,env=process.env){
@@ -709,9 +720,9 @@ function main(){
     return {
       index,
       streamSha256:sha256(address),
-      // Stable source-resource digest (scheme://host[:port] + path). Signed
-      // query tokens may rotate between Node and native sessions; raw URLs and
-      // query strings are never retained or exposed.
+      // Stable source-resource digest (scheme://host[:port] + canonical
+      // path). Signed query and path tokens may rotate between Node and native
+      // sessions; raw URLs and query strings are never retained or exposed.
       streamResourceSha256:streamResourceSha256(address),
       status:identity.status,
       reason:safeReason(identity.reason),
@@ -805,7 +816,7 @@ function main(){
 if(require.main===module){
   try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\/\/\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
 }
-module.exports={findFixture,safeReason,sha256,streamResourceSha256,workerContext,diagnosticSummary,shouldProbeMinimal,
+module.exports={findFixture,safeReason,sha256,canonicalResourcePath,streamResourceSha256,workerContext,diagnosticSummary,shouldProbeMinimal,
   resolveProviderBudget,diagnosticPhase,emptyPhaseDiagnostics,sidecarBlockingStage,
   readOwnedProviderBytes,readPublishedProviderBytes,withPinnedProviderSnapshot,
   PROVIDER_ATTEMPT_MAX,HOST_HEALTH_MAX_ENTRIES,hostHash,createHostHealthMemory,

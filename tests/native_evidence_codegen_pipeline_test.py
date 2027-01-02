@@ -135,7 +135,10 @@ with tempfile.TemporaryDirectory() as tmp_raw:
     assert "return tvGuestNode(device, label) == null || tvGuestHomeVisible(device)" in tv_out
     assert "selection_mode=dpad_focus_verified" in tv_out
     assert 'val guestLabel = "Continue without account"' in tv_out
-    assert 'listOf("Essential", "Continue", "Profile 1")' in tv_out
+    assert 'listOf("Continue for now", "Essential", "Continue", "Profile 1")' in tv_out
+    assert "private fun canonicalResourcePath(path: String): String" in tv_out
+    assert 'Regex("[^/]+").replace(path)' in tv_out
+    assert '"~signed"' in tv_out
     assert "prepareTvGuestSession(instrumentation)" in tv_out
     assert "FIELD_NATIVE_TV_ONBOARDING client=tv state=" in tv_out
     assert "auth_still_visible=" in tv_out

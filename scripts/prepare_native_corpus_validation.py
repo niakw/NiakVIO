@@ -277,9 +277,23 @@ TRANSPORT_HELPERS = r'''
 
     private fun hostOnly(raw: String): String = try { java.net.URI(raw).host.orEmpty().lowercase() } catch (_: Throwable) { "" }
 
-    // Stable source-resource digest (scheme://host[:port] + path) matching
-    // Node's URL.origin + URL.pathname. Signed query tokens are deliberately
-    // excluded; raw URLs and query strings are never emitted.
+    // Keep stable route/episode segments; normalize only clearly ephemeral
+    // signed tokens (long mixed alphanumeric segments or 10+ digit Unix
+    // timestamps), matching Node's canonicalResourcePath exactly.
+    private fun canonicalResourcePath(path: String): String =
+        Regex("[^/]+").replace(path) { match ->
+            val segment = match.value
+            val signed = segment.length >= 16 && segment.all { ch ->
+                ch in 'A'..'Z' || ch in 'a'..'z' || ch in '0'..'9' || ch == '_' || ch == '-'
+            } && segment.any { it in 'A'..'Z' || it in 'a'..'z' } &&
+                segment.any { it in '0'..'9' }
+            val timestamp = segment.length >= 10 && segment.all { it in '0'..'9' }
+            if (signed || timestamp) "~signed" else segment
+        }
+
+    // Stable source-resource digest (scheme://host[:port] + canonical path)
+    // matching Node's URL.origin + canonicalResourcePath(URL.pathname).
+    // Signed query/path tokens are excluded; raw URLs never emitted.
     private fun originPathSha256(raw: String): String = try {
         val uri = java.net.URI(raw)
         val scheme = uri.scheme.orEmpty().lowercase()
@@ -287,7 +301,7 @@ TRANSPORT_HELPERS = r'''
             val host = uri.host.orEmpty().lowercase()
             val defaultPort = (scheme == "https" && uri.port == 443) || (scheme == "http" && uri.port == 80)
             val port = if (uri.port > 0 && !defaultPort) ":" + uri.port else ""
-            val path = uri.rawPath?.takeIf { it.isNotEmpty() } ?: "/"
+            val path = canonicalResourcePath(uri.rawPath?.takeIf { it.isNotEmpty() } ?: "/")
             sha256(scheme + "://" + host + port + path)
         }
     } catch (_: Throwable) { "" }
