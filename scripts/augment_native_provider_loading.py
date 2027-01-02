@@ -358,9 +358,10 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
     // Test-owned synthetic runtime controls. They never request real media,
     // never alter provider bytes and never claim playback authority. They only
     // distinguish a paused search gate from QuickJS/fetch/repository failure.
+    // They use only public PluginRepository/AddonPlatform APIs so the diagnostic
+    // cannot fail to compile on an internal runtime declaration.
     private fun probeOfficialMobileRuntime() {{
         val immediateCode = "module.exports.getStreams = function() {{ return [{{title:'control',url:'https://example.invalid/runtime-control.mp4'}}]; }};"
-        val awaitedCode = "module.exports.getStreams = async function() {{ await Promise.resolve(1); return [{{title:'control',url:'https://example.invalid/runtime-control.mp4'}}]; }};"
         val synthetic = PluginScraper(
             id = "niakvio-test-only-control:runtime-control",
             repositoryUrl = repositoryManifestUrl,
@@ -377,8 +378,7 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
             formats = null,
             code = immediateCode,
         )
-        val probeRuntime = com.nuvio.app.features.plugins.runtime.PluginRuntime
-        fun runBounded(label: String, block: suspend () -> List<PluginRuntimeResult>) {{
+        fun runBounded(label: String, block: suspend () -> Any) {{
             val started = System.currentTimeMillis()
             val executor = java.util.concurrent.Executors.newSingleThreadExecutor {{ runnable ->
                 Thread(runnable, "niakvio-runtime-probe-" + label).apply {{ isDaemon = true }}
@@ -387,8 +387,8 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
                 runBlocking {{ block() }}
             }})
             val outcome = try {{
-                val rows = future.get(8_000L, java.util.concurrent.TimeUnit.MILLISECONDS)
-                "count=" + rows.size
+                val result = future.get(8_000L, java.util.concurrent.TimeUnit.MILLISECONDS)
+                if (result is List<*>) "count=" + result.size else "text_len=" + result.toString().length
             }} catch (timeout: java.util.concurrent.TimeoutException) {{
                 future.cancel(true)
                 "timeout_ms=8000"
@@ -399,27 +399,11 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
             }}
             emit("FIELD_NATIVE_MOBILE_RUNTIME_PROBE label=$label duration_ms=" + (System.currentTimeMillis() - started) + " outcome64=" + b64(outcome) + " proof_authority=false")
         }}
-        runBounded("direct_immediate_no_pause") {{
-            probeRuntime.executePlugin(
-                code = immediateCode,
-                tmdbId = "1",
-                mediaType = "movie",
-                season = null,
-                episode = null,
-                scraperId = synthetic.id,
-                respectSearchPause = false,
-            )
+        runBounded("http_manifest_fetch") {{
+            com.nuvio.app.features.addons.httpGetText("https://raw.githubusercontent.com/niakw/NiakVIO/main/package.json")
         }}
-        runBounded("direct_awaited_no_pause") {{
-            probeRuntime.executePlugin(
-                code = awaitedCode,
-                tmdbId = "1",
-                mediaType = "movie",
-                season = null,
-                episode = null,
-                scraperId = synthetic.id,
-                respectSearchPause = false,
-            )
+        runBounded("http_provider_fetch") {{
+            com.nuvio.app.features.addons.httpGetText("https://movix.taxi/")
         }}
         runBounded("repository_default_respect_pause") {{
             PluginRepository.executeScraper(synthetic, "1", "movie", null, null).getOrThrow()
