@@ -94,11 +94,11 @@ for marker in (
     'androidx.media3.common.C.TRACK_TYPE_AUDIO',
     'androidx.media3.common.C.TRACK_TYPE_TEXT',
     'group.isTrackSelected(track)', 'group.isTrackSupported(track)',
-    'media3_track_state=${reader.media3TrackState}',
-    'media3_audio_selected=${reader.media3AudioSelected}',
-    'media3_text_selected=${reader.media3TextSelected}',
-    'media3_audio_languages64=${b64(reader.media3AudioLanguages)}',
-    'media3_text_languages64=${b64(reader.media3TextLanguages)}',
+    'media3_track_state=${acceptedReader.media3TrackState}',
+    'media3_audio_selected=${acceptedReader.media3AudioSelected}',
+    'media3_text_selected=${acceptedReader.media3TextSelected}',
+    'media3_audio_languages64=${b64(acceptedReader.media3AudioLanguages)}',
+    'media3_text_languages64=${b64(acceptedReader.media3TextLanguages)}',
 ):
     assert marker in tv, marker
 assert tv.index('val media3Tracks = probeTvAttachedMedia3Tracks') < tv.index(
@@ -172,12 +172,12 @@ assert "names.any { it == surface }" in tv
 assert "locale.isO3Language.equals(code" in tv
 assert 'Regex("""(?i)(?:^|[^a-z])' not in tv
 assert "containsMatchIn(lowered)" not in tv
-assert "audio_track_count=${reader.audioTrackCount}" in tv
-assert "subtitle_track_count=${reader.subtitleTrackCount}" in tv
-assert "video_height=${reader.videoHeight}" in tv
-assert "diagnostic_first_frame_ms=${reader.diagnosticFirstFrameMs}" in tv
-assert "diagnostic_played=${reader.diagnosticPlayed}" in tv
-assert "diagnostic_late_format=${reader.diagnosticLateFormat}" in tv
+assert "audio_track_count=${acceptedReader.audioTrackCount}" in tv
+assert "subtitle_track_count=${acceptedReader.subtitleTrackCount}" in tv
+assert "video_height=${acceptedReader.videoHeight}" in tv
+assert "diagnostic_first_frame_ms=${acceptedReader.diagnosticFirstFrameMs}" in tv
+assert "diagnostic_played=${acceptedReader.diagnosticPlayed}" in tv
+assert "diagnostic_late_format=${acceptedReader.diagnosticLateFormat}" in tv
 assert "initialDiagnostics.videoResolution.isNullOrBlank()" in tv
 assert "withTimeoutOrNull(0L)" in tv
 assert "__PLAYER_VISIBLE_HOLD_MS__" not in tv
@@ -289,10 +289,13 @@ assert "getAudioTracks()" in mobile
 assert "getSubtitleTracks()" in mobile
 assert "controllerRef.get()?.playbackEngine?.name" in mobile
 assert "snapshot?.videoHeight" in mobile
-assert "audio_track_count=${reader.audioTrackCount}" in mobile
-assert "subtitle_track_count=${reader.subtitleTrackCount}" in mobile
-assert "video_height=${reader.videoHeight}" in mobile
-assert "audio_track_languages64=${b64(reader.audioTrackLanguages)}" in mobile
+assert "audio_track_count=${acceptedReader.audioTrackCount}" in mobile
+assert "subtitle_track_count=${acceptedReader.subtitleTrackCount}" in mobile
+assert "video_height=${acceptedReader.videoHeight}" in mobile
+assert "audio_track_languages64=${b64(acceptedReader.audioTrackLanguages)}" in mobile
+assert "fallbackReader" in mobile
+assert "AndroidPlaybackEngine.Libmpv" in mobile
+assert "acceptedReader = fallbackReader?.takeIf" in mobile
 assert "audio_track_count=${transport.audioTrackCount}" in mobile
 assert "audio_track_languages64=${b64(transport.audioTrackLanguages)}" in mobile
 assert "FIELD_NATIVE_PLAYER_ENTRY client=mobile" in mobile

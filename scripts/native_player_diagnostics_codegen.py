@@ -1009,9 +1009,9 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
             if (terminalState == "success" && audioTracks.isEmpty()) {
                 // ExoPlayer can expose video dimensions before its HLS audio
                 // playlist media tracks materialize in currentTracks. Wait a
-                // bounded time for the production controller to report audio
-                // instead of recording a false zero-track observation.
-                for (attempt in 0 until 64) {
+                // short bounded time; the production Libmpv fallback handles
+                // engines that never expose audio groups for this source.
+                for (attempt in 0 until 16) {
                     if (audioTracks.isNotEmpty()) break
                     Thread.sleep(125L)
                     snapshot = snapshotRef.get() ?: snapshot
@@ -1165,6 +1165,29 @@ def augment_android_test(
         .replace("__EXPECTED_MINUTES__", str(expected))
         .replace("__ENGINE_COMPARE_BLOCK__", engine_compare)
     )
+    auto_reader_line = (
+        "val reader = probeNativePlayer(row.url, row.headers, row.type, "
+        + str(expected) + ")"
+    )
+    if new.count(auto_reader_line) != 1:
+        raise ValueError(f"auto mobile reader anchor missing or ambiguous for {client}")
+    if client == "mobile":
+        accepted_reader_block = (
+            "\n"
+            "                    val fallbackReader = if (reader.state == \"ready\" && reader.audioTrackCount == 0) {\n"
+            "                        probeNativePlayer(row.url, row.headers, row.type, "
+            + str(expected)
+            + ", AndroidPlaybackEngine.Libmpv)\n"
+            "                    } else null\n"
+            "                    val acceptedReader = fallbackReader?.takeIf { it.state == \"ready\" && it.audioTrackCount > 0 } ?: reader"
+        )
+    else:
+        accepted_reader_block = "\n                    val acceptedReader = reader"
+    new = new.replace(auto_reader_line, auto_reader_line + accepted_reader_block, 1)
+    emit_start = new.index('emit("FIELD_NATIVE_PLAYER ')
+    emit_end = new.index("\n", emit_start)
+    emit_line = new[emit_start:emit_end].replace("reader.", "acceptedReader.")
+    new = new[:emit_start] + emit_line + new[emit_end:]
     if client == "tv":
         # Native screenshots are keyed to the exact corpus fixture. Mobile
         # keeps its separate official PlatformPlayerSurface probe unchanged.
@@ -1175,17 +1198,17 @@ def augment_android_test(
         # Attach observations to the already-scoped official FIELD_NATIVE_PLAYER,
         # not to a standalone UI log that might be attributed to another source.
         new = new.replace(
-            " subtitle_track_labels64=${b64(reader.subtitleTrackLabels)}",
-            " subtitle_track_labels64=${b64(reader.subtitleTrackLabels)}"
-            " media3_track_state=${reader.media3TrackState}"
-            " media3_audio_formats=${reader.media3AudioFormats}"
-            " media3_audio_supported=${reader.media3AudioSupported}"
-            " media3_audio_selected=${reader.media3AudioSelected}"
-            " media3_audio_languages64=${b64(reader.media3AudioLanguages)}"
-            " media3_text_formats=${reader.media3TextFormats}"
-            " media3_text_supported=${reader.media3TextSupported}"
-            " media3_text_selected=${reader.media3TextSelected}"
-            " media3_text_languages64=${b64(reader.media3TextLanguages)}",
+            " subtitle_track_labels64=${b64(acceptedReader.subtitleTrackLabels)}",
+            " subtitle_track_labels64=${b64(acceptedReader.subtitleTrackLabels)}"
+            " media3_track_state=${acceptedReader.media3TrackState}"
+            " media3_audio_formats=${acceptedReader.media3AudioFormats}"
+            " media3_audio_supported=${acceptedReader.media3AudioSupported}"
+            " media3_audio_selected=${acceptedReader.media3AudioSelected}"
+            " media3_audio_languages64=${b64(acceptedReader.media3AudioLanguages)}"
+            " media3_text_formats=${acceptedReader.media3TextFormats}"
+            " media3_text_supported=${acceptedReader.media3TextSupported}"
+            " media3_text_selected=${acceptedReader.media3TextSelected}"
+            " media3_text_languages64=${b64(acceptedReader.media3TextLanguages)}",
         )
     return source.replace(old, new, 1)
 
