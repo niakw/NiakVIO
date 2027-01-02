@@ -18,7 +18,7 @@ from provider_patch_blocks import has_managed_fix, replace_managed_fix, strip_le
 MARKER = "NUVIO_GLOBAL_RUNTIME_COMPAT_V1"
 MANAGED_FIX_ID = "CORE.RUNTIME_COMPAT.V1"
 RESERVED_KEY = "__nuvioGlobalRuntimeCompatV1"
-REVISION = 2
+REVISION = 3
 
 
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
@@ -145,6 +145,79 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
   if(typeof g.clearTimeout!=="function")g.clearTimeout=function(){};
   if(typeof g.setInterval!=="function")g.setInterval=function(){return 0;};
   if(typeof g.clearInterval!=="function")g.clearInterval=function(){};
+
+  // NuvioMobile QuickJS backs setTimeout with a host __plugin_sleep coroutine
+  // job. QuickJS-kt waits for every active host job before evaluation returns,
+  // so a cleared 25s deadline timer still keeps a provider call open until the
+  // full delay and exhausts the 25s budget. Rebuild timers on short host slices
+  // so real delays work, clearTimeout stops the sleep promptly and the captured
+  // result releases any remaining deadline timers.
+  var __nuvioLeakyTimer=false;
+  try{
+    __nuvioLeakyTimer=typeof g.setTimeout==="function"&&String(g.setTimeout).indexOf("__plugin_sleep")>=0;
+  }catch(_timerError){}
+  if(__nuvioLeakyTimer&&typeof __plugin_sleep==="function"){
+    var __nuvioTimers=Object.create(null);
+    var __nuvioTimerSeq=0;
+    var __nuvioTimerActive=false;
+    function __nuvioTimerNext(){
+      var now=Date.now();
+      var min=null;
+      for(var id in __nuvioTimers){
+        var entry=__nuvioTimers[id];
+        if(!entry)continue;
+        var due=entry.due-now;
+        if(min===null||due<min)min=due;
+      }
+      if(min===null)return null;
+      return Math.max(0,Math.min(50,Math.ceil(min)));
+    }
+    function __nuvioTimerPump(){
+      var wait=__nuvioTimerNext();
+      if(wait===null){__nuvioTimerActive=false;return;}
+      __plugin_sleep(wait).then(function(){
+        var now=Date.now();
+        for(var id in __nuvioTimers){
+          var entry=__nuvioTimers[id];
+          if(!entry||entry.due>now)continue;
+          if(entry.interval){entry.due=now+Math.max(1,entry.delay);}
+          else{delete __nuvioTimers[id];}
+          try{entry.callback.apply(g,entry.args);}catch(_callbackError){}
+        }
+        __nuvioTimerPump();
+      },function(){__nuvioTimerActive=false;});
+    }
+    function __nuvioTimerSchedule(callback,delay,args,interval){
+      if(typeof callback!=="function")throw new TypeError("Timer callback must be a function");
+      var id=++__nuvioTimerSeq;
+      var duration=Number(delay);
+      if(!isFinite(duration)||duration<0)duration=0;
+      duration=Math.min(Math.floor(duration),60000);
+      if(interval&&duration<1)duration=1;
+      __nuvioTimers[id]={callback:callback,args:args,due:Date.now()+duration,delay:duration,interval:interval};
+      if(!__nuvioTimerActive){__nuvioTimerActive=true;__nuvioTimerPump();}
+      return id;
+    }
+    function __nuvioTimerClear(id){delete __nuvioTimers[id];}
+    g.setTimeout=function(callback,delay){
+      return __nuvioTimerSchedule(callback,delay,Array.prototype.slice.call(arguments,2),false);
+    };
+    g.setInterval=function(callback,delay){
+      return __nuvioTimerSchedule(callback,delay,Array.prototype.slice.call(arguments,2),true);
+    };
+    g.clearTimeout=__nuvioTimerClear;
+    g.clearInterval=__nuvioTimerClear;
+    try{g.__nuvioGlobalRuntimeCompatV1.mobileTimerShim=true}catch(_timerMarkError){}
+    if(typeof g.__capture_result==="function"&&!g.__capture_result.__nuvioMobileTimerCaptureV1){
+      var __nuvioOriginalCapture=g.__capture_result;
+      var __nuvioCapture=function(){
+        for(var id in __nuvioTimers)delete __nuvioTimers[id];
+        return __nuvioOriginalCapture.apply(this,arguments);
+      };
+      __nuvioCapture.__nuvioMobileTimerCaptureV1=true;
+      try{g.__capture_result=__nuvioCapture;}catch(_captureError){}
+    }
+  }
 })(typeof globalThis!=="undefined"?globalThis:this);
 '''
     return replace_managed_fix(

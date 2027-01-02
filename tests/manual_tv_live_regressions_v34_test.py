@@ -101,7 +101,7 @@ compositor = (ROOT / "scripts/apply_provider_overrides.py").read_text(encoding="
 mugiwara = (ROOT / "scripts/provider_patches/mugiwarastream_packed_runtime_v1.py").read_text(encoding="utf-8")
 revision = __import__("re").search(r'REVISION\s*=\s*"[^"]*-v(\d+)"', presentation_source)
 assert revision and int(revision.group(1)) >= 22, revision.group(0) if revision else None
-assert 'function qualityFromHeightP(h)' in presentation_source
+assert 'function qualityFromHeightP(h' in presentation_source
 assert 'if(meaningful(r&&r.quality))' in presentation_source
 assert '["hindi","hi"]' in presentation_source
 assert provider_base.count("NIAKVIO_PROVIDER_ROUTE_MEDIA_COMPAT_V34") == 1

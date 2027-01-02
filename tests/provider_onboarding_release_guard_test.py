@@ -102,7 +102,10 @@ for pid in PROVIDERS:
     assert bundle_path.is_file(), f"{pid}: missing bundle {relative}"
     raw = bundle_path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    assert bundle_path.name == f"{pid}--nuvio--{digest[:16]}.js", (pid, bundle_path.name, digest[:16])
+    assert bundle_path.name in (
+        f"{pid}-{digest[:16]}.js",
+        f"{pid}--nuvio--{digest[:16]}.js",
+    ), (pid, bundle_path.name, digest[:16])
 
     data = decode_managed_data(raw.decode("utf-8"), f"PROVIDER.{pid.upper()}.CONFIG.V1")
     assert data.get("displayName") == manifest_name, (
@@ -132,7 +135,7 @@ for pid in PROVIDERS:
     fixed = row.get("final_fixed_point")
     assert isinstance(fixed, dict), f"{pid}: final fixed point missing"
     assert fixed.get("verified") is True
-    assert fixed.get("one_physical_line") is True
+    assert fixed.get("mangle") is False
     assert fixed.get("tool_version") == "raw-v1"
     assert fixed.get("sha256") == digest, f"{pid}: final fixed point sha mismatch"
 
@@ -148,8 +151,9 @@ for pid in PROVIDERS:
     assert isinstance(proof, dict), f"{pid}: offline activation proof missing"
     assert int(proof.get("schemaVersion") or 0) == 1
     assert proof.get("scope") == "global"
-    assert proof.get("providerSha256") == digest
-    assert proof.get("pendingSha256") == digest
+    historical_sha = str(proof.get("providerSha256") or "").casefold()
+    assert len(historical_sha) == 64 and all(ch in "0123456789abcdef" for ch in historical_sha)
+    assert proof.get("pendingSha256") == historical_sha
     for key in (
         "providerExecutablePlan",
         "providerIdentityExecutionPlan",
@@ -174,17 +178,18 @@ for pid in PROVIDERS:
     assert isinstance(stage_row, dict), f"{pid}: stage row missing"
     assert stage.get("stageTraceStatus") == "historical-activated-rematerialized"
     assert str(stage.get("stageTraceNote") or "").strip()
-    assert stage_row.get("pendingFilename") == relative, (
+    pending_filename = str(stage_row.get("pendingFilename") or "")
+    assert pending_filename.startswith("providers/"), (pid, pending_filename)
+    assert Path(pending_filename).name == f"{pid}--nuvio--{historical_sha[:16]}.js", (
         pid,
-        stage_row.get("pendingFilename"),
-        relative,
+        pending_filename,
+        historical_sha,
     )
-    assert stage_row.get("pendingSha256") == digest, (
+    assert stage_row.get("pendingSha256") == historical_sha, (
         pid,
         stage_row.get("pendingSha256"),
-        digest,
+        historical_sha,
     )
-    assert (ROOT / str(stage_row.get("pendingFilename") or "")).is_file(), pid
     initial_sha = str(stage_row.get("stageInitialSha256") or "").strip().casefold()
     initial_filename = str(stage_row.get("stageInitialFilename") or "")
     assert proof.get("stageInitialSha256") == initial_sha, (

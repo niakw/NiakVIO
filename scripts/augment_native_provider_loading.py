@@ -362,13 +362,13 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
     // cannot fail to compile on an internal runtime declaration.
     private fun probeOfficialMobileRuntime() {{
         val immediateCode = "module.exports.getStreams = function() {{ return [{{title:'control',url:'https://example.invalid/runtime-control.mp4'}}]; }};"
-        val synthetic = PluginScraper(
-            id = "niakvio-test-only-control:runtime-control",
+        fun controlScraper(suffix: String, codeValue: String) = PluginScraper(
+            id = "niakvio-test-only-control:" + suffix,
             repositoryUrl = repositoryManifestUrl,
-            name = "runtime-control",
+            name = suffix,
             description = "",
             version = "0",
-            filename = "runtime-control.js",
+            filename = suffix + ".js",
             supportedTypes = listOf("movie"),
             enabled = true,
             manifestEnabled = true,
@@ -376,9 +376,10 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
             logo = null,
             contentLanguage = emptyList(),
             formats = null,
-            code = immediateCode,
+            code = codeValue,
         )
-        fun runBounded(label: String, block: suspend () -> Any) {{
+        val synthetic = controlScraper("runtime-control", immediateCode)
+        fun runBounded(label: String, timeoutMs: Long = 8_000L, block: suspend () -> Any) {{
             val started = System.currentTimeMillis()
             val executor = java.util.concurrent.Executors.newSingleThreadExecutor {{ runnable ->
                 Thread(runnable, "niakvio-runtime-probe-" + label).apply {{ isDaemon = true }}
@@ -387,11 +388,11 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
                 runBlocking {{ block() }}
             }})
             val outcome = try {{
-                val result = future.get(8_000L, java.util.concurrent.TimeUnit.MILLISECONDS)
+                val result = future.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
                 if (result is List<*>) "count=" + result.size else "text_len=" + result.toString().length
             }} catch (timeout: java.util.concurrent.TimeoutException) {{
                 future.cancel(true)
-                "timeout_ms=8000"
+                "timeout_ms=" + timeoutMs
             }} catch (error: Throwable) {{
                 "error=" + error.javaClass.simpleName + ":" + (error.message ?: "")
             }} finally {{
@@ -411,6 +412,30 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
         PluginRepository.setLocalPluginSearchPaused(false)
         runBounded("repository_after_unpause") {{
             PluginRepository.executeScraper(synthetic, "1", "movie", null, null).getOrThrow()
+        }}
+        runBounded("repository_async_immediate") {{
+            val asyncSynthetic = controlScraper(
+                "runtime-async",
+                "module.exports.getStreams = async function() {{ await Promise.resolve(); return [{{title:'control',url:'https://example.invalid/runtime-async.mp4'}}]; }};",
+            )
+            PluginRepository.executeScraper(asyncSynthetic, "1", "movie", null, null).getOrThrow()
+        }}
+        runBounded("repository_async_fetch") {{
+            val fetchSynthetic = controlScraper(
+                "runtime-fetch",
+                "module.exports.getStreams = async function() {{ var r = await fetch('https://movix.taxi/'); var t = await r.text(); return [{{title:'fetch-'+t.length,url:'https://example.invalid/runtime-fetch.mp4'}}]; }};",
+            )
+            PluginRepository.executeScraper(fetchSynthetic, "1", "movie", null, null).getOrThrow()
+        }}
+        val probeScraper = PluginRepository.uiState.value.scrapers
+            .filter {{ it.repositoryUrl == repositoryManifestUrl && it.enabled && it.supportedTypes.any {{ type -> type.equals("tv", ignoreCase = true) }} }}
+            .sortedBy {{ it.id }}
+            .firstOrNull()
+        if (probeScraper != null) {{
+            emit("FIELD_NATIVE_MOBILE_RUNTIME_PROBE_TARGET label=repository_real_provider_tv provider64=${{b64(probeScraper.id)}}")
+            runBounded("repository_real_provider_tv", 12_000L) {{
+                PluginRepository.executeScraper(probeScraper, "106379", "tv", 1, 1).getOrThrow()
+            }}
         }}
         emit("FIELD_NATIVE_MOBILE_RUNTIME_PROBE_COMPLETE client={client} fixture=$fixtureSlugForLoad test_only=true proof_authority=false")
     }}

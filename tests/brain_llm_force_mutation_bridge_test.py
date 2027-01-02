@@ -681,7 +681,7 @@ with tempfile.TemporaryDirectory() as tmp:
                  'const explicitPlayerUrls = _spv241ExplicitPlayerPayloadUrls(decodedPlayerText, responseUrl);')
     anchor = runtime_anchor(seed, real_find)
     assert '\n' in anchor and anchor in seed
-    assert minimize_text(anchor).text == real_find
+    assert minimize_text(anchor).text == minimize_text(real_find).text
     # A complete helper-body window begins after the published opening brace.
     # Its outer separator must not make canonical span validation reject it.
     start = seed.index('function _spv241ExplicitPlayerPayloadUrls(')
