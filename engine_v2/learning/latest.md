@@ -623,8 +623,8 @@ No raw URLs, tokens, header values, cookies, private notes or spreadsheet text a
 <!-- NATIVE_READER_BACKLOG_BEGIN -->
 ## Native reader bug backlog
 
-Open reader bugs: **1875**  
-Resolved reader bugs retained: **125**  
+Open reader bugs: **1876**  
+Resolved reader bugs retained: **124**  
 Open external/context candidates: **0**
 
 | Provider | Client | Fixture | Failure | Scope | Count |
@@ -637,7 +637,6 @@ Open external/context candidates: **0**
 | `cineby` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 44 |
 | `cineby` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 44 |
 | `cineby` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 44 |
-| `french-manga` | mobile | jujutsu-kaisen-s01e01 | `playback_runtime_setup` | client_or_core | 105 |
 | `french-manga` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 110 |
 | `hdhub4u` | mobile | breaking-bad-s01e01 | `playback_runtime_setup` | client_or_core | 36 |
 | `hdhub4u` | mobile | sinners-2025 | `playback_runtime_setup` | client_or_core | 65 |
@@ -709,5 +708,6 @@ Open external/context candidates: **0**
 | `dooflix` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
 | `dooflix` | desktop | sinners-2025 | `runtime_contract_drift` | client_or_core | 8 |
 | `dulourd` | desktop | breaking-bad-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
+| `dulourd` | desktop | jujutsu-kaisen-s01e01 | `runtime_contract_drift` | client_or_core | 8 |
 
 <!-- NATIVE_READER_BACKLOG_END -->
