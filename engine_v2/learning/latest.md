@@ -623,8 +623,8 @@ No raw URLs, tokens, header values, cookies, private notes or spreadsheet text a
 <!-- NATIVE_READER_BACKLOG_BEGIN -->
 ## Native reader bug backlog
 
-Open reader bugs: **1815**  
-Resolved reader bugs retained: **185**  
+Open reader bugs: **1819**  
+Resolved reader bugs retained: **181**  
 Open external/context candidates: **0**
 
 | Provider | Client | Fixture | Failure | Scope | Count |
