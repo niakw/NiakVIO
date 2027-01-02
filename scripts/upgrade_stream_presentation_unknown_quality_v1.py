@@ -39,7 +39,7 @@ def validate() -> None:
     if text.count(MARKER) != 1:
         raise AssertionError("stream presentation must delete unresolved raw quality exactly once")
     for token in (
-        'if(f.quality)out.quality=f.quality;',
+        'if(tvQuality)out.quality=tvQuality;',
         'else if("quality" in out)delete out.quality;',
         'if(!f.quality&&("resolution" in out)&&!meaningful(out.resolution))delete out.resolution;',
         'out.title=provider+(f.quality?" - "+qualityLabel(f.quality):"")',
