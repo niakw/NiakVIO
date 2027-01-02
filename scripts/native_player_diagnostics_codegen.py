@@ -924,10 +924,10 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
             val launcherQuery = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val launcherActivities = context.packageManager.queryIntentActivities(launcherQuery, 0)
             val foregroundPackage = runCatching {
-                instrumentation.uiAutomation.rootInActiveWindow?.packageName
+                instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()
             }.getOrNull()?.takeIf { it.isNotBlank() }
                 ?: runCatching {
-                    instrumentation.uiAutomation.windows.firstOrNull { it.isActive }?.root?.packageName
+                    instrumentation.uiAutomation.windows.firstOrNull { it.isActive }?.root?.packageName?.toString()
                 }.getOrNull()?.takeIf { it.isNotBlank() }
                 ?: context.applicationInfo.packageName.removeSuffix(".test")
             val launchActivity = launcherActivities
