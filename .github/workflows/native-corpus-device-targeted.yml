@@ -739,6 +739,12 @@ jobs:
 
       - name: Execute six works across every provider in isolated Mobile emulator
         if: matrix.device == 'mobile'
+        # Mirror the bounded single-provider budget used by the TV lab. The
+        # default 25s corpus guard stays in place for every non-targeted run.
+        env:
+          NIAKVIO_ANDROID_PROVIDER_TIMEOUT_MS: ${{ matrix.provider != 'declared-type' && '60000' || '' }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
