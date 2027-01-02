@@ -26,7 +26,7 @@ for marker in (
     "var out=Object.assign({},r)",
     "out.title=provider+",
     "out.name=out.title",
-    "out.quality=f.quality",
+    "out.quality=tvQuality",
     "out.language=f.language||null",
     "out.description=lines.join",
     "if(out.description)out.size=out.description",
