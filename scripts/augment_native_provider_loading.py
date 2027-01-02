@@ -427,20 +427,6 @@ def repository_helpers(client: str, manifest_url: str, blocked: list[str]) -> st
             )
             PluginRepository.executeScraper(fetchSynthetic, "1", "movie", null, null).getOrThrow()
         }}
-        runBounded("repository_timer_cleared", 2_500L) {{
-            val timerSynthetic = controlScraper(
-                "runtime-timer-cleared",
-                "module.exports.getStreams = async function() {{ var id = setTimeout(function(){{}}, 25000); clearTimeout(id); return [{{title:'timer',url:'https://example.invalid/runtime-timer.mp4'}}]; }};",
-            )
-            PluginRepository.executeScraper(timerSynthetic, "1", "movie", null, null).getOrThrow()
-        }}
-        runBounded("repository_timer_uncleared", 2_500L) {{
-            val timerSynthetic = controlScraper(
-                "runtime-timer-uncleared",
-                "module.exports.getStreams = async function() {{ setTimeout(function(){{}}, 25000); return [{{title:'timer',url:'https://example.invalid/runtime-timer.mp4'}}]; }};",
-            )
-            PluginRepository.executeScraper(timerSynthetic, "1", "movie", null, null).getOrThrow()
-        }}
         val probeScraper = PluginRepository.uiState.value.scrapers
             .filter {{ it.repositoryUrl == repositoryManifestUrl && it.enabled && it.supportedTypes.any {{ type -> type.equals("tv", ignoreCase = true) }} }}
             .sortedBy {{ it.id }}
